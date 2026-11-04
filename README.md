@@ -72,6 +72,6 @@ This project was primarily designed using the assistance of AI. All art assets w
 
 ## Why use AI, and what does it mean for this project in particular?
 
-I've been progamming for over twenty years. At first I was hesitant to use AI, but dipped I my toe in the water with some smaller tools to see how well it actually performed. In a matter of minutes to hours I found myself with functional and stable tools that did things I wouldn't have even known where to start with. This project is the result of my experience with experimenting with AI over several dozen personal projects and tools.
+I've been progamming for over twenty years. At first I was hesitant to use AI, but I dipped my toe in the water with some smaller tools to see how well it actually performed. In a matter of minutes to hours I found myself with functional and stable tools that did things I wouldn't have even known where to start with. This project is the result of my experience with experimenting with AI over several dozen personal projects and tools.
 
 I sincerely hope that this project can serve as an example of AI being capable of creating applications that don't amount to what people refer to as "AI slop".
