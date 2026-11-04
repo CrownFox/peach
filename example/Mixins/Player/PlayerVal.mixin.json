@@ -1,0 +1,8 @@
+{
+  "formatVersion": 2,
+  "id": "a00b6550-8465-4681-a0a4-d52c6be653ad",
+  "type": "mixin",
+  "name": "PlayerVal",
+  "shape": "inline",
+  "source": "---@input key\n\n-- An input is a line at the top, such as ---@input name\nfunction value()\n  return game.state.characters:get(\"player\"):get(key)\nend"
+}

@@ -114,7 +114,7 @@ class Root {
 }
 
 class Component extends Root {
-  static override own = [...boxEntries, ...presenceEntries, onMouseDown, onMouseUp, onMouseEnter, onMouseLeave, removeEntry]
+  static override own = [...boxEntries, ...presenceEntries, onLoad, onMouseDown, onMouseUp, onMouseEnter, onMouseLeave, removeEntry]
 }
 
 class FileAsset extends Root {
@@ -192,7 +192,7 @@ class PageViewer extends Component {
     { name: 'get', label: 'get(field)', kind: 'call', insertText: 'get("${1:field}")', detail: 'Page data for the loaded page.' },
     { name: 'getInput', label: 'getInput(key)', kind: 'call', insertText: 'getInput("${1:key}")', detail: 'Text in a field or dropdown on the page.' },
     { name: 'progressive', kind: 'property', detail: 'True streams the page in. False shows it all at once.' },
-    { name: 'scrollable', kind: 'property', detail: 'True scrolls. False hides the rest of the page.' },
+    { name: 'scrollable', kind: 'property', detail: 'True scrolls. False hides the rest of the page. A page opens at the top.' },
     { name: 'rate', kind: 'property', detail: 'Characters per second while streaming.' },
     { name: 'finished', kind: 'property', detail: 'True when streaming has finished. It cannot be set.' },
     { name: 'start', label: 'start()', kind: 'call', insertText: 'start()', detail: 'Turns streaming on and starts from the first character.' },
@@ -294,6 +294,11 @@ export function componentSurface(type: MenuComponent['type']): { shared: ApiEntr
   const ownNames = new Set(own.map((entry) => entry.name))
   const shared = ctor.chain().filter((entry) => !ownNames.has(entry.name) && (ctor.box || !boxKeys.has(entry.name)))
   return { shared, own }
+}
+
+export function componentProperty(type: MenuComponent['type'], key: string): boolean {
+  const surface = componentSurface(type)
+  return [...surface.shared, ...surface.own].some((entry) => entry.kind === 'property' && entry.name === key)
 }
 
 export function canvasSurface(kind: 'menu' | 'scene'): { shared: ApiEntry[]; own: ApiEntry[] } {
@@ -450,7 +455,7 @@ function canvasDoc(kind: 'menu' | 'scene', note = ''): ScriptDoc {
   }
 }
 
-const pageLoad: ApiEntry = { name: 'onLoad', label: 'onLoad(parent)', kind: 'event', detail: 'Runs when the page is shown. parent is the page viewer.' }
+const pageLoad: ApiEntry = { name: 'onLoad', label: 'onLoad()', kind: 'event', detail: 'Runs when the page is shown. parent is the page viewer.' }
 const visibleEvent: ApiEntry = { name: 'visible', label: 'visible()', kind: 'event', detail: 'Return true to show the block. self is the page viewer.' }
 const valueEvent: ApiEntry = { name: 'value', label: 'value()', kind: 'event', detail: 'The text that replaces the insert. self is the page viewer.' }
 
@@ -479,7 +484,14 @@ export function scriptDocs(assets: readonly Asset[], key: string): ScriptDoc[] {
     const event = hook === 'visible' ? visibleEvent : valueEvent
     return [{ title: hook === 'visible' ? 'Condition' : 'Evaluate', note: '', blocks: [{ label: 'Page', entries: [event] }, pageViewerParent()] }]
   }
-  if (key.startsWith('asset:')) return scriptAssetDocs(assets, key.slice(6))
+  if (key.startsWith('asset:')) {
+    const id = key.slice(6)
+    const mixin = assets.find((asset) => asset.id === id && asset.type === 'mixin')
+    if (mixin?.type === 'mixin') {
+      return [{ title: 'Mixin', note: `${mixin.name} replaces its insert with the text value() returns. self is the page viewer. An input is a line at the top, such as ---@input name.`, blocks: [{ label: 'Page', entries: [valueEvent] }, pageViewerParent()] }]
+    }
+    return scriptAssetDocs(assets, id)
+  }
   return [unusedScript()]
 }
 

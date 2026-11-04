@@ -74,6 +74,12 @@ const editingFieldId = computed(() => {
 })
 const scriptKey = computed(() => (project.workspace.activeTab.startsWith('script:') ? project.workspace.activeTab.slice(7) : ''))
 const scriptReference = computed(() => (scriptKey.value ? scriptDocs(project.assets, scriptKey.value) : []))
+const mixinAsset = computed(() => {
+  const key = scriptKey.value
+  if (!key.startsWith('asset:')) return null
+  const asset = project.asset(key.slice(6))
+  return asset?.type === 'mixin' ? asset : null
+})
 const focused = computed(() => {
   if (project.workspace.activeTab !== 'editor') return null
   const id = project.focusedWindow?.assetId ?? null
@@ -190,6 +196,13 @@ function setFont(event: Event): void {
   patchButton((component) => {
     component.fontFamily = (event.target as HTMLSelectElement).value
   })
+}
+
+function setMixinShape(event: Event): void {
+  const mixin = mixinAsset.value
+  const value = (event.target as HTMLSelectElement).value
+  if (!mixin) return
+  project.setMixinShape(mixin.id, value === 'paragraph' ? 'paragraph' : 'inline')
 }
 
 function setFontSize(event: Event): void {
@@ -762,7 +775,14 @@ function patchButton(recipe: (component: ButtonComponent) => void): void {
     </template>
 
     <template v-else-if="scriptKey">
-      <p>Script</p>
+      <p>{{ mixinAsset ? 'Mixin' : 'Script' }}</p>
+      <label v-if="mixinAsset" class="field">
+        <span class="field-label">Shape</span>
+        <select :value="mixinAsset.shape" @change="setMixinShape">
+          <option value="inline">Inline</option>
+          <option value="paragraph">Paragraph</option>
+        </select>
+      </label>
       <section v-for="doc in scriptReference" :key="doc.title" class="script-api">
         <p>{{ doc.title }}</p>
         <p v-if="doc.note" class="tree-hint">{{ doc.note }}</p>

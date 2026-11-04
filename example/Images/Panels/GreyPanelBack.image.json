@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "id": "3f5616a3-1ac9-4a80-af74-7a115e5f0b4b",
+  "type": "image",
+  "name": "GreyPanelBack",
+  "file": "Images/Panels/panelback.png",
+  "width": 480,
+  "height": 480,
+  "format": "png"
+}

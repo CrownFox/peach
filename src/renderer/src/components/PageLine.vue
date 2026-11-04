@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
-import { caretInParagraphs, htmlToParagraphs, paragraphsToHtml, type EditableParagraph } from '@/pageEdit'
+import { caretInParagraphs, htmlToParagraphs, paragraphsToHtml, type EditableParagraph, type MixinChip } from '@/pageEdit'
 import type { PageRun } from '@shared/types'
 
 const props = defineProps<{
@@ -8,12 +8,14 @@ const props = defineProps<{
   generation: number
   selectedId: string
   imageUrl: (id: string | null) => string
+  mixinChip?: (mixinId: string | null) => MixinChip | null
 }>()
 const emit = defineEmits<{
   update: [paragraphs: EditableParagraph[]]
   select: [id: string]
   split: [index: number, offset: number, paragraphs: EditableParagraph[]]
   merge: [index: number, paragraphs: EditableParagraph[]]
+  openMixin: [id: string]
 }>()
 const root = ref<HTMLElement | null>(null)
 
@@ -29,7 +31,7 @@ function previousRuns(): PageRun[] {
 
 function write(): void {
   if (!root.value) return
-  root.value.innerHTML = paragraphsToHtml(props.paragraphs, props.imageUrl)
+  root.value.innerHTML = paragraphsToHtml(props.paragraphs, props.imageUrl, props.mixinChip)
   markSelected()
 }
 
@@ -45,7 +47,27 @@ onMounted(write)
 watch(() => props.generation, write)
 watch(() => props.selectedId, () => markSelected())
 
+function rememberMixin(event: Event): void {
+  const target = event.target
+  if (!(target instanceof HTMLInputElement) || !target.dataset.mixinInput) return
+  const id = target.closest('[data-doodad-id]')?.getAttribute('data-doodad-id')
+  const name = target.dataset.mixinInput
+  if (!id) return
+  target.size = Math.max(target.value.length, target.placeholder.length, 1)
+  for (const paragraph of props.paragraphs) {
+    for (const run of paragraph.runs) {
+      if (run.type === 'mixin' && run.id === id) run.values = { ...run.values, [name]: target.value }
+    }
+  }
+}
+
+function onInput(event: Event): void {
+  rememberMixin(event)
+  sync()
+}
+
 function onKey(event: KeyboardEvent): void {
+  if (event.target instanceof HTMLInputElement && event.target.dataset.mixinInput) return
   const key = event.key.toLowerCase()
   if ((event.ctrlKey || event.metaKey) && key === 'b') {
     event.preventDefault()
@@ -71,6 +93,18 @@ function onKey(event: KeyboardEvent): void {
   }
 }
 
+function onMouseDown(event: MouseEvent): void {
+  if (event.target instanceof HTMLInputElement && event.target.dataset.mixinInput) event.stopPropagation()
+}
+
+function onDoubleClick(event: MouseEvent): void {
+  const target = event.target
+  const element = target instanceof HTMLElement ? target : target instanceof Node ? target.parentElement : null
+  if (!element?.closest('.mixin-name')) return
+  const id = element.closest('[data-doodad-id]')?.getAttribute('data-doodad-id')
+  if (id) emit('openMixin', id)
+}
+
 function onClick(event: MouseEvent): void {
   const target = event.target
   const element = target instanceof HTMLElement ? target : target instanceof Node ? target.parentElement : null
@@ -93,8 +127,10 @@ defineExpose({ command, element: root, currentParagraphs, sync })
     contenteditable="true"
     spellcheck="true"
     role="textbox"
-    @input="sync"
+    @input="onInput"
+    @mousedown="onMouseDown"
     @keydown="onKey"
     @click="onClick"
+    @dblclick="onDoubleClick"
   ></div>
 </template>

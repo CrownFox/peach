@@ -154,14 +154,33 @@ function drawNode(
     }
     paintFace(target, node, images, w, h, layoutScale)
     paintMeter(target, node, w, h)
-    paintWords(target, node, w, h)
+    if (node.kind !== 'button') paintWords(target, node, w, h)
     target.restore()
+  }
+  const paintButtonText = (): void => {
+    if (node.kind !== 'button') return
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.save()
+    const clip = insetBox(node.clip, w, h)
+    ctx.beginPath()
+    ctx.rect(clip.x, clip.y, clip.w, clip.h)
+    ctx.clip()
+    if (node.flipX || node.flipY) {
+      ctx.translate(w / 2, h / 2)
+      ctx.scale(node.flipX ? -1 : 1, node.flipY ? -1 : 1)
+      ctx.translate(-w / 2, -h / 2)
+    }
+    paintWords(ctx, node, w, h)
+    ctx.restore()
+    ctx.restore()
   }
   if (node.color.toLowerCase() === '#ffffff') {
     ctx.save()
     ctx.translate(x, y)
     paint(ctx)
     ctx.restore()
+    paintButtonText()
     return
   }
   const layer = document.createElement('canvas')
@@ -183,6 +202,7 @@ function drawNode(
   layerCtx.setTransform(1, 0, 0, 1, 0, 0)
   layerCtx.drawImage(mask, 0, 0)
   ctx.drawImage(layer, x, y, w, h)
+  paintButtonText()
 }
 
 function paintFace(

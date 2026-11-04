@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { componentProperties, scriptProperties } from './scriptProperties'
+import { componentProperties, mixinInputs, scriptProperties } from './scriptProperties'
 
 describe('script properties', () => {
   it('reads property lines from the top of a script', () => {
@@ -26,8 +26,29 @@ end
     ])
   })
 
+  it('ignores a property named parent, self, or new', () => {
+    expect(scriptProperties('---@property parent boolean "Parent"\n---@property title string "Title"\n')).toEqual([
+      { name: 'title', type: 'string', label: 'Title' }
+    ])
+  })
+
   it('ignores a property type the editor does not know', () => {
     expect(scriptProperties('---@property speed number "Speed"\n')).toEqual([])
+  })
+
+  it('reads mixin inputs from the top and skips a later line', () => {
+    const source = `-- a note
+---@input speaker
+---@input speaker
+---@input title
+
+function value()
+  return speaker
+end
+---@input later
+`
+    expect(mixinInputs(source)).toEqual([{ name: 'speaker' }, { name: 'title' }])
+    expect(scriptProperties(source)).toEqual([])
   })
 
   it('reads string, integer, and float properties', () => {

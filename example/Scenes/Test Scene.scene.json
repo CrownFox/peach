@@ -1,0 +1,4358 @@
+{
+  "formatVersion": 2,
+  "id": "ba9110d7-36d3-4069-9e2f-fc8f177f001e",
+  "name": "Test Scene",
+  "width": 768,
+  "height": 704,
+  "gridSize": 32,
+  "snapToGrid": true,
+  "scriptId": null,
+  "script": "function onLoad()\nend\n\nfunction onUpdate(dt)\nend\n\nfunction onMouseDown()\n  local mousePos = self.getMousePosition()\n\n  local barrel = self.zfield.new.composite(\"Composites/Props/Barrel\")\n  barrel.x = mousePos.x\n  barrel.y = mousePos.y\n  barrel.z = barrel.y\nend",
+  "components": [
+    {
+      "id": "63eef3cc-d5f1-4c77-a256-245048aac121",
+      "name": "Ground",
+      "x": 0,
+      "y": 0,
+      "width": 768,
+      "height": 704,
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "type": "tilemap",
+      "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195",
+      "tileWidth": 0,
+      "tileHeight": 0,
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "tileX": 6,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "tileX": 5,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "tileX": 4,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "tileX": 6,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "tileX": 7,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "tileX": 4,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "tileX": 1,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "tileX": 2,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "tileX": 6,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 5,
+          "tileX": 5,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "tileX": 7,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "tileX": 2,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 5,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "tileX": 6,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "tileX": 7,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 1,
+          "tileX": 7,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "tileX": 6,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "tileX": 5,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "tileX": 4,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 6,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 6,
+          "tileX": 6,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 6,
+          "tileX": 4,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 5,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 6,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 6,
+          "tileX": 7,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 2,
+          "tileX": 3,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 1,
+          "tileX": 2,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "tileX": 5,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 0,
+          "tileX": 0,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 1,
+          "tileX": 7,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 2,
+          "tileX": 6,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 3,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 10,
+          "tileX": 6,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 11,
+          "tileX": 5,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 14,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 15,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 16,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 17,
+          "tileX": 7,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 18,
+          "tileX": 6,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 19,
+          "tileX": 5,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 20,
+          "tileX": 4,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 21,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 21,
+          "tileX": 4,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 20,
+          "tileX": 3,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 19,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 17,
+          "tileX": 0,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 15,
+          "tileX": 6,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 14,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 12,
+          "tileX": 3,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 11,
+          "tileX": 2,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 10,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 3,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 2,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 0,
+          "tileX": 7,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 0,
+          "tileX": 2,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 2,
+          "tileX": 4,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 3,
+          "tileX": 7,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 7,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 8,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 9,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 12,
+          "tileX": 6,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 14,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 16,
+          "tileX": 2,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 17,
+          "tileX": 5,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 18,
+          "tileX": 4,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 19,
+          "tileX": 7,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 20,
+          "tileX": 6,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 21,
+          "tileX": 1,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 21,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 20,
+          "tileX": 5,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 18,
+          "tileX": 7,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 16,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 12,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 11,
+          "tileX": 4,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 9,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 8,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 7,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 3,
+          "tileX": 4,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 2,
+          "tileX": 7,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 1,
+          "tileX": 6,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 0,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 0,
+          "tileX": 4,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 1,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 3,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 7,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 8,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 11,
+          "tileX": 1,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 17,
+          "tileX": 3,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 18,
+          "tileX": 2,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 19,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 20,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 21,
+          "tileX": 7,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 21,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 20,
+          "tileX": 7,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 19,
+          "tileX": 6,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 18,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 17,
+          "tileX": 4,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 16,
+          "tileX": 3,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 14,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 12,
+          "tileX": 7,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 11,
+          "tileX": 6,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 10,
+          "tileX": 5,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "tileX": 6,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "tileX": 5,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "tileX": 3,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "tileX": 6,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 1,
+          "tileX": 1,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "tileX": 0,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 3,
+          "tileX": 3,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 10,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 11,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 16,
+          "tileX": 6,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 17,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 18,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 19,
+          "tileX": 3,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 20,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 21,
+          "tileX": 5,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 21,
+          "tileX": 6,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 12,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 11,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 10,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 9,
+          "tileX": 2,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 8,
+          "tileX": 5,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 6,
+          "tileX": 7,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "tileX": 1,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "tileX": 0,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "tileX": 3,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 7,
+          "tileX": 1,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 9,
+          "tileX": 7,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 10,
+          "tileX": 6,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 13,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 14,
+          "tileX": 2,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 15,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 17,
+          "tileX": 7,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 18,
+          "tileX": 6,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 19,
+          "tileX": 5,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 20,
+          "tileX": 4,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 21,
+          "tileX": 3,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 21,
+          "tileX": 4,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 20,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 19,
+          "tileX": 2,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 18,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 17,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 16,
+          "tileX": 7,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 15,
+          "tileX": 6,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 14,
+          "tileX": 5,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 13,
+          "tileX": 4,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 12,
+          "tileX": 3,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 10,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 9,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 8,
+          "tileX": 7,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 7,
+          "tileX": 6,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 7,
+          "tileX": 3,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 9,
+          "tileX": 5,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 11,
+          "tileX": 7,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 12,
+          "tileX": 6,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 13,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 14,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 15,
+          "tileX": 3,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 16,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 17,
+          "tileX": 5,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 18,
+          "tileX": 4,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 20,
+          "tileX": 6,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 21,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 21,
+          "tileX": 2,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 20,
+          "tileX": 5,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 19,
+          "tileX": 4,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 17,
+          "tileX": 6,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 16,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 15,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 13,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 12,
+          "tileX": 5,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 11,
+          "tileX": 4,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 10,
+          "tileX": 7,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 8,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 7,
+          "tileX": 5,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 8,
+          "tileX": 4,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 9,
+          "tileX": 3,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 10,
+          "tileX": 2,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 12,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 14,
+          "tileX": 6,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 16,
+          "tileX": 4,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 18,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 19,
+          "tileX": 1,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 20,
+          "tileX": 0,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 21,
+          "tileX": 7,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 21,
+          "tileX": 0,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 20,
+          "tileX": 7,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 19,
+          "tileX": 6,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 18,
+          "tileX": 5,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 17,
+          "tileX": 4,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 16,
+          "tileX": 3,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 15,
+          "tileX": 2,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 14,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 12,
+          "tileX": 7,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 10,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 9,
+          "tileX": 4,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 7,
+          "tileX": 7,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 8,
+          "tileX": 6,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 9,
+          "tileX": 1,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 10,
+          "tileX": 0,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 11,
+          "tileX": 3,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 12,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 13,
+          "tileX": 5,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 14,
+          "tileX": 4,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 15,
+          "tileX": 7,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 16,
+          "tileX": 6,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 17,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 18,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 19,
+          "tileX": 3,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 20,
+          "tileX": 2,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 0,
+          "y": 21,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 21,
+          "tileX": 6,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 20,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 19,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 18,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 17,
+          "tileX": 2,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 15,
+          "tileX": 4,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 11,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 10,
+          "tileX": 3,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 9,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 8,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 7,
+          "tileX": 4,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 3,
+          "tileX": 3,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 2,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 1,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 0,
+          "tileX": 6,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 0,
+          "tileX": 3,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 1,
+          "tileX": 4,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 2,
+          "tileX": 5,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 3,
+          "tileX": 6,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 4,
+          "tileX": 7,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 5,
+          "tileX": 0,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 6,
+          "tileX": 1,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 7,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 8,
+          "tileX": 3,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 9,
+          "tileX": 4,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 11,
+          "tileX": 6,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 12,
+          "tileX": 7,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 13,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 14,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 16,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 17,
+          "tileX": 4,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 18,
+          "tileX": 5,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 20,
+          "tileX": 7,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 21,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 21,
+          "tileX": 5,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 20,
+          "tileX": 2,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 19,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 18,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 17,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 16,
+          "tileX": 6,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 15,
+          "tileX": 7,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 14,
+          "tileX": 4,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 21,
+          "tileX": 7,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 20,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 19,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 18,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 17,
+          "tileX": 3,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 15,
+          "tileX": 5,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 14,
+          "tileX": 6,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 11,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 10,
+          "tileX": 2,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 9,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 8,
+          "tileX": 4,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 7,
+          "tileX": 5,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 6,
+          "tileX": 6,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 5,
+          "tileX": 7,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 4,
+          "tileX": 0,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 2,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 0,
+          "tileX": 4,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 0,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 1,
+          "tileX": 6,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 2,
+          "tileX": 7,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 3,
+          "tileX": 4,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 4,
+          "tileX": 5,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 5,
+          "tileX": 2,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 6,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 8,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 9,
+          "tileX": 6,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 10,
+          "tileX": 7,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 11,
+          "tileX": 4,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 12,
+          "tileX": 5,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 13,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 14,
+          "tileX": 3,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 15,
+          "tileX": 0,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 16,
+          "tileX": 1,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 17,
+          "tileX": 6,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 19,
+          "tileX": 4,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 20,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 21,
+          "tileX": 2,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 21,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 20,
+          "tileX": 6,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 19,
+          "tileX": 7,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 18,
+          "tileX": 4,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 17,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 16,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 15,
+          "tileX": 3,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 14,
+          "tileX": 0,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 13,
+          "tileX": 1,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 12,
+          "tileX": 6,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 10,
+          "tileX": 4,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 8,
+          "tileX": 2,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 6,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 5,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 4,
+          "tileX": 6,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 3,
+          "tileX": 7,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 2,
+          "tileX": 4,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 1,
+          "tileX": 5,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 0,
+          "tileX": 7,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 1,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 2,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 3,
+          "tileX": 2,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 4,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 5,
+          "tileX": 4,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 6,
+          "tileX": 5,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 7,
+          "tileX": 6,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 8,
+          "tileX": 7,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 9,
+          "tileX": 0,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 10,
+          "tileX": 1,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 11,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 13,
+          "tileX": 4,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 15,
+          "tileX": 6,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 16,
+          "tileX": 7,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 18,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 19,
+          "tileX": 2,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 20,
+          "tileX": 3,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 21,
+          "tileX": 4,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 21,
+          "tileX": 3,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 20,
+          "tileX": 4,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 19,
+          "tileX": 5,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 18,
+          "tileX": 6,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 17,
+          "tileX": 7,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 16,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 15,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 14,
+          "tileX": 2,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 13,
+          "tileX": 3,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 12,
+          "tileX": 4,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 11,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 10,
+          "tileX": 6,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 9,
+          "tileX": 7,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 8,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 7,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 6,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 5,
+          "tileX": 3,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 4,
+          "tileX": 4,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 3,
+          "tileX": 5,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 2,
+          "tileX": 6,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 1,
+          "tileX": 7,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 22,
+          "y": 0,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 0,
+          "tileX": 5,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 1,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 2,
+          "tileX": 3,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 3,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 4,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 5,
+          "tileX": 6,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 6,
+          "tileX": 7,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 7,
+          "tileX": 4,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 8,
+          "tileX": 5,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 9,
+          "tileX": 2,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 10,
+          "tileX": 3,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 11,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 12,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 13,
+          "tileX": 6,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 14,
+          "tileX": 7,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 15,
+          "tileX": 4,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 16,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 17,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 18,
+          "tileX": 3,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 19,
+          "tileX": 0,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 20,
+          "tileX": 1,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 23,
+          "y": 21,
+          "tileX": 6,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 15,
+          "tileX": 7,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 9,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 9,
+          "y": 9,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 9,
+          "y": 8,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 8,
+          "y": 8,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 8,
+          "y": 7,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 8,
+          "y": 6,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 9,
+          "y": 6,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 9,
+          "y": 7,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 14,
+          "y": 6,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 13,
+          "y": 6,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 12,
+          "y": 6,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 11,
+          "y": 6,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 10,
+          "y": 6,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 13,
+          "y": 7,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 14,
+          "y": 7,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 14,
+          "y": 8,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 14,
+          "y": 9,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 13,
+          "y": 9,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 13,
+          "y": 8,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "tileX": 7,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 4,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 4,
+          "tileX": 5,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 4,
+          "tileX": 6,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 4,
+          "tileX": 3,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 4,
+          "tileX": 4,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 4,
+          "tileX": 1,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 5,
+          "tileX": 6,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 5,
+          "tileX": 3,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 5,
+          "tileX": 4,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 5,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 5,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 5,
+          "tileX": 7,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 5,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 5,
+          "tileX": 5,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 5,
+          "tileX": 6,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 19,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 18,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 11,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 16,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 16,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 8,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 13,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 12,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 1,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 3,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 10,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 10,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 13,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 8,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 5,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 15,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 14,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 18,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 10,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 3,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 12,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 13,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 8,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 14,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 10,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 17,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 15,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 15,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 11,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 1,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 1,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 17,
+          "tileX": 0,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 4,
+          "y": 19,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 11,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 6,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 1,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 9,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 12,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 17,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 16,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 14,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 9,
+          "tileX": 2,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 9,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 2,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 19,
+          "y": 7,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 21,
+          "y": 14,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 19,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 15,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 18,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 1,
+          "y": 11,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 15,
+          "tileX": 5,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 12,
+          "tileX": 4,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 14,
+          "tileX": 5,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 5,
+          "y": 11,
+          "tileX": 6,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 12,
+          "tileX": 7,
+          "tileY": 0,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 6,
+          "y": 16,
+          "tileX": 5,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 7,
+          "tileX": 6,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 14,
+          "tileX": 7,
+          "tileY": 1,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 11,
+          "tileX": 4,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 12,
+          "tileX": 6,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 12,
+          "tileX": 7,
+          "tileY": 2,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 3,
+          "y": 7,
+          "tileX": 4,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 20,
+          "y": 7,
+          "tileX": 5,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 2,
+          "y": 15,
+          "tileX": 6,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 18,
+          "y": 16,
+          "tileX": 7,
+          "tileY": 3,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 4,
+          "tileX": 1,
+          "tileY": 6,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 5,
+          "tileX": 0,
+          "tileY": 5,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 6,
+          "tileX": 1,
+          "tileY": 5,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 7,
+          "tileX": 0,
+          "tileY": 4,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 8,
+          "tileX": 1,
+          "tileY": 4,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 9,
+          "tileX": 0,
+          "tileY": 7,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 11,
+          "tileX": 0,
+          "tileY": 6,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 12,
+          "tileX": 1,
+          "tileY": 6,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 15,
+          "y": 13,
+          "tileX": 1,
+          "tileY": 4,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 11,
+          "y": 13,
+          "tileX": 1,
+          "tileY": 6,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 10,
+          "y": 13,
+          "tileX": 0,
+          "tileY": 4,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 8,
+          "y": 13,
+          "tileX": 0,
+          "tileY": 5,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 14,
+          "tileX": 0,
+          "tileY": 4,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 15,
+          "tileX": 1,
+          "tileY": 5,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 17,
+          "tileX": 1,
+          "tileY": 6,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 18,
+          "tileX": 0,
+          "tileY": 6,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 20,
+          "tileX": 1,
+          "tileY": 7,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 19,
+          "tileX": 0,
+          "tileY": 4,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 9,
+          "y": 13,
+          "tileX": 1,
+          "tileY": 5,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 12,
+          "y": 13,
+          "tileX": 1,
+          "tileY": 5,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 14,
+          "y": 13,
+          "tileX": 0,
+          "tileY": 5,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 16,
+          "tileX": 4,
+          "tileY": 6,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 7,
+          "y": 13,
+          "tileX": 4,
+          "tileY": 7,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 13,
+          "y": 13,
+          "tileX": 1,
+          "tileY": 6,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 13,
+          "tileX": 0,
+          "tileY": 7,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 16,
+          "y": 10,
+          "tileX": 3,
+          "tileY": 6,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        },
+        {
+          "x": 17,
+          "y": 10,
+          "tileX": 6,
+          "tileY": 6,
+          "tilesetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195"
+        }
+      ]
+    },
+    {
+      "id": "d559902f-3cfa-4c2f-ac71-003f817d715b",
+      "name": "Walls",
+      "x": 0,
+      "y": 0,
+      "width": 768,
+      "height": 704,
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {
+        "dash": 700
+      },
+      "tint": "#ffffff",
+      "visible": true,
+      "type": "tilemap",
+      "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942",
+      "tileWidth": 0,
+      "tileHeight": 0,
+      "cells": [
+        {
+          "x": 14,
+          "y": 10,
+          "tileX": 3,
+          "tileY": 3,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 14,
+          "y": 8,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 14,
+          "y": 7,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 14,
+          "y": 6,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 14,
+          "y": 4,
+          "tileX": 3,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 13,
+          "y": 4,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 12,
+          "y": 4,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 10,
+          "y": 4,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 8,
+          "y": 7,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 8,
+          "y": 8,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 8,
+          "y": 11,
+          "tileX": 1,
+          "tileY": 4,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 9,
+          "y": 11,
+          "tileX": 3,
+          "tileY": 4,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 9,
+          "y": 10,
+          "tileX": 3,
+          "tileY": 3,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 9,
+          "y": 9,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 9,
+          "y": 8,
+          "tileX": 3,
+          "tileY": 2,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 9,
+          "y": 7,
+          "tileX": 4,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 13,
+          "y": 7,
+          "tileX": 8,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 13,
+          "y": 8,
+          "tileX": 8,
+          "tileY": 2,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 13,
+          "y": 9,
+          "tileX": 8,
+          "tileY": 3,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 13,
+          "y": 10,
+          "tileX": 1,
+          "tileY": 3,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 13,
+          "y": 11,
+          "tileX": 1,
+          "tileY": 4,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 10,
+          "y": 8,
+          "tileX": 2,
+          "tileY": 4,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 12,
+          "y": 8,
+          "tileX": 2,
+          "tileY": 4,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 11,
+          "y": 8,
+          "tileX": 6,
+          "tileY": 7,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 11,
+          "y": 4,
+          "tileX": 13,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 8,
+          "y": 6,
+          "tileX": 9,
+          "tileY": 2,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 8,
+          "y": 9,
+          "tileX": 9,
+          "tileY": 3,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 14,
+          "y": 9,
+          "tileX": 10,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 10,
+          "y": 7,
+          "tileX": 5,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 12,
+          "y": 7,
+          "tileX": 7,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 14,
+          "y": 11,
+          "tileX": 13,
+          "tileY": 4,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 8,
+          "y": 10,
+          "tileX": 12,
+          "tileY": 3,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 11,
+          "y": 7,
+          "tileX": 6,
+          "tileY": 6,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        }
+      ]
+    },
+    {
+      "id": "e54266dd-47fe-49d3-b189-74d69f859ffa",
+      "name": "Z field",
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "handle": "zfield",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "type": "zField",
+      "children": [
+        {
+          "id": "b899d52f-379f-4ac6-bc3a-ca6e97804525",
+          "name": "Player",
+          "x": 368,
+          "y": 416,
+          "width": 32,
+          "height": 96,
+          "handle": "greatball",
+          "scriptId": null,
+          "script": "",
+          "properties": {
+            "speed": 150,
+            "dash": 500,
+            "accel": 1200,
+            "deccel": 900,
+            "rspeed": 250,
+            "maxstam": 100,
+            "runlength": 3,
+            "windlength": 1,
+            "stamregen": 2
+          },
+          "tint": "#ffffff",
+          "visible": true,
+          "type": "composite",
+          "compositeId": "110149d7-494a-4582-b7d5-6ab10abd921b",
+          "enabled": true,
+          "z": 0
+        },
+        {
+          "id": "ddb93007-07c2-4fda-8741-9c046f5d44d9",
+          "name": "Barrel",
+          "x": 304,
+          "y": 405,
+          "width": 32,
+          "height": 64,
+          "handle": "",
+          "scriptId": null,
+          "script": "",
+          "properties": {},
+          "tint": "#ffffff",
+          "visible": true,
+          "type": "composite",
+          "compositeId": "be038144-7a96-49b6-90e8-0ee14dc12158",
+          "enabled": true,
+          "z": 0
+        },
+        {
+          "id": "f4059e85-6960-4e9f-a353-63d4bb9aac36",
+          "name": "Barrel 2",
+          "x": 400,
+          "y": 309,
+          "width": 32,
+          "height": 64,
+          "handle": "",
+          "scriptId": null,
+          "script": "",
+          "properties": {},
+          "tint": "#ffffff",
+          "visible": true,
+          "type": "composite",
+          "compositeId": "be038144-7a96-49b6-90e8-0ee14dc12158",
+          "enabled": true,
+          "z": 0
+        },
+        {
+          "id": "d07199a4-83ed-444a-9c0f-eb28811d7fc2",
+          "name": "Barrel 3",
+          "x": 432,
+          "y": 501,
+          "width": 32,
+          "height": 64,
+          "handle": "",
+          "scriptId": null,
+          "script": "",
+          "properties": {},
+          "tint": "#ffffff",
+          "visible": true,
+          "type": "composite",
+          "compositeId": "be038144-7a96-49b6-90e8-0ee14dc12158",
+          "enabled": true,
+          "z": 0
+        }
+      ]
+    },
+    {
+      "id": "0f144688-c4ab-4f30-9ed4-b0d243740cd3",
+      "name": "Collider",
+      "x": 256,
+      "y": 192,
+      "width": 64,
+      "height": 192,
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "solid"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "63c7d0e7-ca78-4047-b04d-47ec388b0040",
+      "name": "Collider 2",
+      "x": 320,
+      "y": 192,
+      "width": 96,
+      "height": 96,
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "solid"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "e6d3ab71-aa0b-4a7d-9a76-509954d085f2",
+      "name": "Collider 3",
+      "x": 416,
+      "y": 192,
+      "width": 64,
+      "height": 192,
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "solid"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ad375ee1-d887-45d4-b669-ff59583fa13f",
+      "name": "Walls overlay ground",
+      "x": 192,
+      "y": 96,
+      "width": 352,
+      "height": 352,
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "type": "tilemap",
+      "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942",
+      "tileWidth": 0,
+      "tileHeight": 0,
+      "cells": [
+        {
+          "x": 3,
+          "y": 1,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 6,
+          "y": 1,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "tileX": 0,
+          "tileY": 0,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 8,
+          "y": 1,
+          "tileX": 2,
+          "tileY": 0,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "tileX": 0,
+          "tileY": 1,
+          "tilesetId": "38ac60f3-bf4a-4368-a43c-fd961335836c"
+        }
+      ]
+    },
+    {
+      "id": "f0f988fc-3a5b-4a36-8941-9ab8f2aa4384",
+      "name": "Walls overlay",
+      "x": 0,
+      "y": 0,
+      "width": 608,
+      "height": 480,
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "type": "tilemap",
+      "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942",
+      "tileWidth": 0,
+      "tileHeight": 0,
+      "cells": [
+        {
+          "x": 14,
+          "y": 4,
+          "tileX": 3,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 13,
+          "y": 4,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 12,
+          "y": 4,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 10,
+          "y": 4,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "tileX": 2,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "tileX": 1,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 11,
+          "y": 4,
+          "tileX": 13,
+          "tileY": 1,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 8,
+          "y": 5,
+          "tileX": 1,
+          "tileY": 2,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        },
+        {
+          "x": 14,
+          "y": 5,
+          "tileX": 10,
+          "tileY": 3,
+          "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
+        }
+      ]
+    }
+  ],
+  "type": "scene",
+  "persistent": true
+}

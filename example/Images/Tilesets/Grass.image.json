@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "id": "cb5aa758-673d-4818-bf1c-12cce13d689e",
+  "type": "image",
+  "name": "Grass",
+  "file": "Images/Tilesets/TX Tileset Grass.png",
+  "width": 256,
+  "height": 256,
+  "format": "png"
+}

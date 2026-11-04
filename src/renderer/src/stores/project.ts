@@ -256,7 +256,7 @@ export const useProjectStore = defineStore('project', {
       } else if (asset.type === 'scene') {
         if (!this.workspace.openSceneIds.includes(id)) this.workspace.openSceneIds.push(id)
         this.workspace.activeTab = `scene:${id}`
-      } else if (asset.type === 'script') {
+      } else if (asset.type === 'script' || asset.type === 'mixin') {
         this.openScriptTab(`asset:${id}`)
         return
       } else {
@@ -292,10 +292,15 @@ export const useProjectStore = defineStore('project', {
       })
       this.closeScriptTab(`component:${menuId}:${componentId}`)
     },
+    setMixinShape(id: string, shape: 'inline' | 'paragraph') {
+      this.patchAsset(id, (asset) => {
+        if (asset.type === 'mixin') asset.shape = shape
+      })
+    },
     setScriptSource(key: string, source: string) {
       if (key.startsWith('asset:')) {
         this.patchAsset(key.slice(6), (asset) => {
-          if (asset.type === 'script') asset.source = source
+          if (asset.type === 'script' || asset.type === 'mixin') asset.source = source
         })
         return
       }
@@ -358,7 +363,10 @@ export const useProjectStore = defineStore('project', {
       }
     },
     scriptTabAlive(key: string): boolean {
-      if (key.startsWith('asset:')) return this.asset(key.slice(6))?.type === 'script'
+      if (key.startsWith('asset:')) {
+        const kind = this.asset(key.slice(6))?.type
+        return kind === 'script' || kind === 'mixin'
+      }
       if (key.startsWith('menu:')) return this.asset(key.slice(5))?.type === 'menu'
       if (key.startsWith('composite:')) return this.asset(key.slice(10))?.type === 'composite'
       if (key.startsWith('scene:')) return this.asset(key.slice(6))?.type === 'scene'
@@ -385,7 +393,8 @@ export const useProjectStore = defineStore('project', {
     scriptSource(key: string): string {
       if (key.startsWith('asset:')) {
         const asset = this.asset(key.slice(6))
-        return asset?.type === 'script' ? asset.source : ''
+        if (asset?.type === 'script' || asset?.type === 'mixin') return asset.source
+        return ''
       }
       if (key.startsWith('menu:')) {
         const asset = this.asset(key.slice(5))

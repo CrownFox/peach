@@ -1,0 +1,20 @@
+{
+  "formatVersion": 2,
+  "id": "27112d9d-6b56-4956-8d05-9cd3a99e8f4f",
+  "type": "button",
+  "name": "GreenButton",
+  "mode": "nine-panel",
+  "slices": {
+    "left": 9,
+    "right": 7,
+    "top": 9,
+    "bottom": 16
+  },
+  "edgeFill": "stretch",
+  "centerFill": "stretch",
+  "states": {
+    "default": "90b2af12-3cfc-479d-9409-33688da8d351",
+    "pressed": null,
+    "disabled": null
+  }
+}

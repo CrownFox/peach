@@ -104,12 +104,17 @@ function placeNode(container: HTMLElement, el: HTMLElement, index: number): void
   else container.append(el)
 }
 
-function applyRenderColor(el: HTMLElement, color: string): void {
-  if (color === '#ffffff') {
+function applyRenderColor(el: HTMLElement, face: HTMLElement, picture: HTMLElement, node: SceneNode): void {
+  const filter = node.color.toLowerCase() === '#ffffff' ? '' : `url(#${tintFilterId(node.color)})`
+  if (node.kind === 'button') {
     el.style.filter = ''
+    face.style.filter = filter
+    picture.style.filter = filter
     return
   }
-  el.style.filter = `url(#${tintFilterId(color)})`
+  el.style.filter = filter
+  face.style.filter = ''
+  picture.style.filter = ''
 }
 
 function tintFilterId(color: string): string {
@@ -181,7 +186,7 @@ function paintNode(
   const usesControl = node.visible && interactive && node.enabled && node.control !== null
   const usesPage = node.page !== null
   el.style.pointerEvents = node.visible && ((interactive && node.enabled && (node.kind === 'button' || node.kind === 'image')) || usesControl || (interactive && node.enabled && usesPage)) ? 'auto' : 'none'
-  applyRenderColor(el, node.color)
+  applyRenderColor(el, face, picture, node)
 
   missing.style.display = node.missing ? 'flex' : 'none'
   missing.textContent = node.missing ?? ''
@@ -663,7 +668,7 @@ function paintPage(
   view.dataset.inputScope = node.id
   if (!node.scrollable) view.scrollTop = 0
   const stamp = JSON.stringify(node.page)
-  if (view.dataset.stamp === stamp) {
+  if (view.dataset.stamp === stamp && view.dataset.pageKey === node.pageKey) {
     lockPageInputs(view, node.enabled)
     restorePageField(view, node.id, focus)
     return
@@ -674,19 +679,40 @@ function paintPage(
   const key = live?.dataset.pageInput || saved?.key || ''
   const start = live instanceof HTMLInputElement ? live.selectionStart : (saved?.start ?? null)
   const end = live instanceof HTMLInputElement ? live.selectionEnd : (saved?.end ?? null)
-  const follow = view.scrollHeight - view.clientHeight - view.scrollTop <= 2
+  const anchor = pageScrollAnchor(
+    {
+      pageKey: view.dataset.pageKey ?? '',
+      scrollTop: view.scrollTop,
+      scrollHeight: view.scrollHeight,
+      clientHeight: view.clientHeight
+    },
+    node.pageKey,
+    node.scrollable
+  )
   view.dataset.stamp = stamp
+  view.dataset.pageKey = node.pageKey
   view.replaceChildren()
   if (node.page.missing && node.page.blocks.length === 0) {
     const note = document.createElement('div')
     note.className = 'page-missing'
     note.textContent = node.page.missing
     view.append(note)
-    return
+  } else {
+    for (const block of node.page.blocks) appendPageBlock(view, block, base, resolveUrl, node.id, node.enabled, onValue)
+    placePageField(view, key, start, end)
   }
-  for (const block of node.page.blocks) appendPageBlock(view, block, base, resolveUrl, node.id, node.enabled, onValue)
-  placePageField(view, key, start, end)
-  if (follow && node.scrollable) view.scrollTop = view.scrollHeight
+  view.scrollTop = anchor.follow ? view.scrollHeight : anchor.scrollTop
+}
+
+export function pageScrollAnchor(
+  previous: { pageKey: string; scrollTop: number; scrollHeight: number; clientHeight: number },
+  pageKey: string,
+  scrollable: boolean
+): { scrollTop: number; follow: boolean } {
+  if (!scrollable || previous.pageKey !== pageKey) return { scrollTop: 0, follow: false }
+  const room = previous.scrollHeight - previous.clientHeight
+  if (room > 2 && room - previous.scrollTop <= 2) return { scrollTop: previous.scrollTop, follow: true }
+  return { scrollTop: previous.scrollTop, follow: false }
 }
 
 function restorePageField(view: HTMLElement, nodeId: string, focus: PageFieldFocus | null): void {

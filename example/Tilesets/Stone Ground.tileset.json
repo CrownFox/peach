@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "id": "38ac60f3-bf4a-4368-a43c-fd961335836c",
+  "type": "tileset",
+  "name": "Stone Ground",
+  "imageId": "f8eaf7be-efcb-46d9-9b40-0ee55c20ddf0",
+  "tileWidth": 32,
+  "tileHeight": 32,
+  "merges": []
+}

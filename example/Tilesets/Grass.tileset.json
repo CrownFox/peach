@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "id": "3d3d5add-cc98-40c5-ab10-1b4a0e272195",
+  "type": "tileset",
+  "name": "Grass",
+  "imageId": "cb5aa758-673d-4818-bf1c-12cce13d689e",
+  "tileWidth": 32,
+  "tileHeight": 32,
+  "merges": []
+}

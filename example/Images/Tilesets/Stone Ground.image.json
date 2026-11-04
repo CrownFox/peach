@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "id": "f8eaf7be-efcb-46d9-9b40-0ee55c20ddf0",
+  "type": "image",
+  "name": "Stone Ground",
+  "file": "Images/Tilesets/TX Tileset Stone Ground.png",
+  "width": 256,
+  "height": 256,
+  "format": "png"
+}

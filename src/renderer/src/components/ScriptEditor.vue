@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { editor } from 'monaco-editor/editor/editor.api.js'
 import { useProjectStore } from '@/stores/project'
 import { monacoApi, setScriptHints, type ScriptHints } from '@/script/monaco'
+import { scriptFunctions } from '@shared/scriptSuggest'
 import { componentProperties } from '@shared/scriptProperties'
 import { isCanvas, type CanvasAsset } from '@shared/types'
 import { canvasComponents, findComponent } from '@shared/zField'
@@ -23,7 +24,14 @@ function componentHandles(canvas: CanvasAsset, seen = new Set<string>()): Script
     const handle: ScriptHints['handles'][number] = { name: component.handle, type: component.type }
     if (component.type === 'composite' && component.compositeId) {
       const asset = project.asset(component.compositeId)
-      if (asset?.type === 'composite') handle.children = componentHandles(asset, next)
+      if (asset?.type === 'composite') {
+        handle.children = componentHandles(asset, next)
+        const functions = scriptFunctions(`${referencedScript(asset.scriptId)}\n${asset.script}`)
+        if (functions.length) handle.functions = functions
+      }
+    } else {
+      const functions = scriptFunctions(`${referencedScript(component.scriptId)}\n${component.script}`)
+      if (functions.length) handle.functions = functions
     }
     if (component.type === 'sceneViewer' && component.sceneId) {
       const asset = project.asset(component.sceneId)
@@ -67,6 +75,7 @@ function hintsFor(tab: string): ScriptHints {
     return {
       handles: composite ? componentHandles(composite) : [],
       self: 'composite',
+      parent: 'canvas',
       suggestProperties: true,
       propertySources: [referencedScript(composite?.scriptId ?? null)]
     }
@@ -91,7 +100,8 @@ function hintsFor(tab: string): ScriptHints {
         children: scene?.type === 'scene' ? componentHandles(scene) : [],
         suggestProperties: true,
         propertySources: [referencedScript(component.scriptId)],
-        outerProperties
+        outerProperties,
+        parent: canvas?.type === 'menu' || canvas?.type === 'scene' || canvas?.type === 'composite' ? canvas.type : undefined
       }
     }
     return { handles, self: 'any' }
@@ -100,6 +110,7 @@ function hintsFor(tab: string): ScriptHints {
   if (tab.startsWith('doodad:')) return { handles: [], self: 'pageViewer' }
   if (tab.startsWith('asset:')) {
     const id = tab.slice(6)
+    if (project.asset(id)?.type === 'mixin') return { handles: [], self: 'pageViewer', suggestInputs: true }
     const handles: ScriptHints['handles'] = []
     for (const asset of project.assets) {
       if (!isCanvas(asset)) continue

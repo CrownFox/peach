@@ -121,6 +121,63 @@ describe('books', () => {
     expect(played.blocks.some((block) => block.type === 'conditional')).toBe(false)
   })
 
+  it('joins an inline mixin into the paragraph and gives a paragraph mixin its own line', () => {
+    const page = {
+      id: 'p',
+      name: 'Page',
+      values: {},
+      script: '',
+      blocks: [
+        {
+          type: 'paragraph' as const,
+          align: 'center' as const,
+          runs: [
+            { type: 'text' as const, text: 'Before', marks: plainMarks() },
+            { type: 'mixin' as const, id: 'line', mixinId: 'quote', values: { speaker: 'Ada' } as Record<string, string> },
+            { type: 'text' as const, text: 'After', marks: plainMarks() },
+            { type: 'mixin' as const, id: 'block', mixinId: 'aside', values: {} as Record<string, string> }
+          ]
+        }
+      ]
+    }
+    const faces = [
+      { id: 'quote', name: 'Quote', shape: 'inline' as const },
+      { id: 'aside', name: 'Aside', shape: 'paragraph' as const }
+    ]
+    const preview = previewDisplay(page, [], faces)
+    expect(JSON.stringify(preview)).toContain('Quote')
+    expect(JSON.stringify(preview)).toContain('Aside')
+    const played = playDisplay(page, [], {}, new Map(), new Map([['line', 'Ada\nsaid'], ['block', 'one\r\ntwo']]), faces)
+    expect(played.blocks).toEqual([
+      {
+        type: 'paragraph',
+        align: 'center',
+        runs: [
+          { type: 'text', text: 'Before', marks: plainMarks() },
+          { type: 'text', text: 'Ada said', marks: plainMarks() },
+          { type: 'text', text: 'After', marks: plainMarks() }
+        ]
+      },
+      {
+        type: 'paragraph',
+        align: 'center',
+        runs: [{ type: 'text', text: 'one\ntwo', marks: plainMarks() }]
+      }
+    ])
+    expect(played.blocks.some((block) => block.type === 'conditional')).toBe(false)
+  })
+
+  it('copies mixin input text onto the clone', () => {
+    const run = { type: 'mixin' as const, id: 'm', mixinId: 'quote', values: { speaker: 'Ada' } }
+    const blocks: PageBlock[] = [{ type: 'paragraph', align: 'start', runs: [run] }]
+    const copy = cloneBlocks(blocks, () => 'fresh')
+    const copied = copy[0]
+    if (copied?.type !== 'paragraph' || copied.runs[0]?.type !== 'mixin') throw new Error('expected a mixin')
+    copied.runs[0].values.speaker = 'Bea'
+    expect(run.values.speaker).toBe('Ada')
+    expect(copied.runs[0].id).toBe('fresh')
+  })
+
   it('splits around a doodad and gives a copy new ids', () => {
     const runs = [
       { type: 'text' as const, text: 'Hi', marks: plainMarks() },

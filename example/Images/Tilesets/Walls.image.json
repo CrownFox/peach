@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "id": "79ab7fec-6aaa-4b7e-bcf4-80ac0b10337f",
+  "type": "image",
+  "name": "Walls",
+  "file": "Images/Tilesets/TX Tileset Wall.png",
+  "width": 512,
+  "height": 512,
+  "format": "png"
+}

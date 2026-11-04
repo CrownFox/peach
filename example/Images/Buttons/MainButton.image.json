@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "id": "754e318e-2cb5-4e07-a248-e3b1161c2511",
+  "type": "image",
+  "name": "MainButton",
+  "file": "Images/Buttons/button.png",
+  "width": 285,
+  "height": 94,
+  "format": "png"
+}

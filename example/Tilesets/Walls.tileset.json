@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "id": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942",
+  "type": "tileset",
+  "name": "Walls",
+  "imageId": "79ab7fec-6aaa-4b7e-bcf4-80ac0b10337f",
+  "tileWidth": 32,
+  "tileHeight": 32,
+  "merges": []
+}

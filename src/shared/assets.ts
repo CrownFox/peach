@@ -1,4 +1,4 @@
-import { coercePageValue, emptyPage, pageFieldType, pageImageEm, pageValue, plainMarks, valueScript, visibleScript } from './books'
+import { coercePageValue, emptyPage, mixinScript, pageFieldType, pageImageEm, pageValue, plainMarks, valueScript, visibleScript } from './books'
 import { coerceFieldValue } from './collections'
 import { componentColor } from './color'
 import { DEFAULT_FONT_FAMILY } from './fonts'
@@ -14,7 +14,7 @@ import {
   sanitizeFileStem,
   uniqueName
 } from './paths'
-import { FORMAT_VERSION, DEFAULT_MENU_HEIGHT, DEFAULT_MENU_WIDTH, MIN_COMPOSITE_SIZE, MIN_MENU_HEIGHT, MIN_MENU_WIDTH, type Asset, type AssetType, type ButtonAsset, type ButtonComponent, type ButtonSlices, type SliceFill, type ChoiceOption, type ColliderComponent, type ZFieldComponent, type CollectionAsset, type CollectionEntry, type CollectionField, type ComponentBase, type CompositeAsset, type CompositeComponent, type DropdownComponent, type ImageAsset, type ImageComponent, type LabelAlignX, type LabelAlignY, type LabelComponent, type MenuAsset, type MenuComponent, type MeterComponent, type PanelAsset, type PanelComponent, type ProjectMeta, type SceneAsset, type SceneViewerComponent, type ScriptAsset, type TileCell, type TileComponent, type TilemapComponent, type TileSpan, type TilesetAsset, type SliderComponent, type TextAreaComponent, type TextComponent, type ToggleComponent, type ToggleGroupComponent } from './types'
+import { FORMAT_VERSION, DEFAULT_MENU_HEIGHT, DEFAULT_MENU_WIDTH, MIN_COMPOSITE_SIZE, MIN_MENU_HEIGHT, MIN_MENU_WIDTH, type Asset, type AssetType, type ButtonAsset, type ButtonComponent, type ButtonSlices, type SliceFill, type ChoiceOption, type ColliderComponent, type ZFieldComponent, type CollectionAsset, type CollectionEntry, type CollectionField, type ComponentBase, type CompositeAsset, type CompositeComponent, type DropdownComponent, type ImageAsset, type ImageComponent, type LabelAlignX, type LabelAlignY, type LabelComponent, type MenuAsset, type MenuComponent, type MeterComponent, type PanelAsset, type PanelComponent, type ProjectMeta, type SceneAsset, type SceneViewerComponent, type MixinAsset, type ScriptAsset, type TileCell, type TileComponent, type TilemapComponent, type TileSpan, type TilesetAsset, type SliderComponent, type TextAreaComponent, type TextComponent, type ToggleComponent, type ToggleGroupComponent } from './types'
 import { DEFAULT_TEXT_RATE, type BookAsset, type BookChapter, type BookPage, type PageBlock, type PageField, type PageMarks, type PageParagraph, type PageRun, type PageViewerComponent } from './types'
 import { canvasComponents } from './zField'
 
@@ -110,6 +110,10 @@ export function createScriptAsset(id: string, name: string, relativePath: string
   }
 }
 
+export function createMixinAsset(id: string, name: string, relativePath: string): MixinAsset {
+  return { id, type: 'mixin', name, relativePath, shape: 'inline', source: mixinScript }
+}
+
 export function createPanelAsset(id: string, name: string, relativePath: string): PanelAsset {
   return {
     id,
@@ -151,6 +155,7 @@ export function createAsset(type: AssetType, name: string, relativePath: string,
   if (type === 'image') return createImageAsset(id, name, relativePath)
   if (type === 'button') return createButtonAsset(id, name, relativePath)
   if (type === 'script') return createScriptAsset(id, name, relativePath)
+  if (type === 'mixin') return createMixinAsset(id, name, relativePath)
   if (type === 'panel') return createPanelAsset(id, name, relativePath)
   if (type === 'collection') return createCollectionAsset(id, name, relativePath)
   if (type === 'book') return createBookAsset(id, name, relativePath)
@@ -517,6 +522,15 @@ function parseRun(value: unknown): PageRun | null {
     return { type: 'image', id, imageId: idOrNull(value.imageId), ...(height ? { height } : {}) }
   }
   if (value.type === 'evaluate') return { type: 'evaluate', id, script: str(value.script, valueScript) }
+  if (value.type === 'mixin') {
+    const values: Record<string, string> = {}
+    if (isRecord(value.values)) {
+      for (const [key, item] of Object.entries(value.values)) {
+        if (typeof item === 'string') values[key] = item
+      }
+    }
+    return { type: 'mixin', id, mixinId: idOrNull(value.mixinId), values }
+  }
   if (value.type === 'textInput') return { type: 'textInput', id, key: str(value.key), placeholder: str(value.placeholder), style: str(value.style) }
   if (value.type === 'dropdown') {
     const options = Array.isArray(value.options) ? value.options.filter((item): item is string => typeof item === 'string' && item.length > 0) : []
@@ -651,6 +665,9 @@ export function parseAsset(value: unknown, relativePath: string): Asset {
   }
   if (type === 'script') {
     return { id, type: 'script', name, relativePath, source: str(value.source) }
+  }
+  if (type === 'mixin') {
+    return { id, type: 'mixin', name, relativePath, shape: value.shape === 'paragraph' ? 'paragraph' : 'inline', source: str(value.source, mixinScript) }
   }
   if (type === 'panel') {
     return {
@@ -1124,7 +1141,11 @@ function remapId(id: string | null, idMap: Map<string, string>): string | null {
 }
 
 function remapBook(asset: BookAsset, idMap: Map<string, string>): BookAsset {
-  const mapRun = (run: PageRun): PageRun => (run.type === 'image' ? { ...run, imageId: remapId(run.imageId, idMap) } : run)
+  const mapRun = (run: PageRun): PageRun => {
+    if (run.type === 'image') return { ...run, imageId: remapId(run.imageId, idMap) }
+    if (run.type === 'mixin') return { ...run, mixinId: remapId(run.mixinId, idMap) }
+    return run
+  }
   const mapParagraph = (paragraph: PageParagraph): PageParagraph => ({ ...paragraph, runs: paragraph.runs.map(mapRun) })
   const mapBlock = (block: PageBlock): PageBlock =>
     block.type === 'conditional' ? { ...block, blocks: block.blocks.map(mapParagraph) } : mapParagraph(block)
@@ -1225,7 +1246,7 @@ function duplicateAsset(
     }
   }
   if (asset.type === 'book') return { ...JSON.parse(JSON.stringify(asset)) as BookAsset, id, name, relativePath }
-  if (asset.type === 'button' || asset.type === 'script' || asset.type === 'panel' || asset.type === 'collection' || asset.type === 'tileset') {
+  if (asset.type === 'button' || asset.type === 'script' || asset.type === 'mixin' || asset.type === 'panel' || asset.type === 'collection' || asset.type === 'tileset') {
     return { ...asset, id, name, relativePath }
   }
   return {

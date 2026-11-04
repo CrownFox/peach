@@ -52,6 +52,7 @@ function withFieldAdds(component: MenuComponent, added: AddedMap | undefined, pa
 
 export function handleProblem(handle: string): string | null {
   if (handle === 'new') return 'new is reserved.'
+  if (handle === 'parent') return 'parent is reserved.'
   if (!isScriptHandle(handle)) return 'A script id uses letters, numbers, and underscores, and cannot start with a number.'
   return null
 }
@@ -69,10 +70,11 @@ export function handleFromName(name: string, fallback: string): string {
 }
 
 export function nextHandle(desired: string, used: ReadonlySet<string>): string {
+  const taken = (name: string): boolean => used.has(name) || name === 'new' || name === 'parent'
   const base = isScriptHandle(desired) ? desired : 'piece'
-  if (!used.has(base)) return base
+  if (!taken(base)) return base
   let index = 2
-  while (used.has(`${base}${index}`)) index += 1
+  while (taken(`${base}${index}`)) index += 1
   return `${base}${index}`
 }
 

@@ -161,6 +161,7 @@ input, textarea { user-select: text; }
 .badge[data-type="button"] { color: var(--gold); }
 .badge[data-type="image"] { color: var(--green); }
 .badge[data-type="script"] { color: #8eb4e8; }
+.badge[data-type="mixin"] { color: #e7a0c4; font-size: 10px; }
 .badge[data-type="panel"] { color: #d7a98a; }
 .badge[data-type="collection"] { color: #c4b5e0; }
 .badge[data-type="book"] { color: #e7c27a; }
@@ -193,6 +194,11 @@ input, textarea { user-select: text; }
   position: absolute; top: 0; left: calc(100% - 4px); min-width: 160px; max-height: min(420px, calc(100vh - 16px)); overflow: auto;
 }
 .context-menu.context-submenu.open-left { left: auto; right: calc(100% - 4px); }
+.mixin-folder { position: relative; }
+.mixin-folder > .context-submenu { display: none; }
+.mixin-folder:hover > .context-submenu,
+.mixin-folder:focus-within > .context-submenu { display: block; }
+.mixin-empty { margin: 4px 8px; color: var(--faint); }
 .menu-sep { height: 1px; margin: 4px 0; background: var(--line); }
 
 .editor-workspace { position: absolute; inset: 0; display: flex; flex-direction: column; }
@@ -447,6 +453,15 @@ input, textarea { user-select: text; }
 .doodad-image { background: #efe4d2; color: #5c4632; border: 1px dashed #b89a72; }
 .doodad-image img { height: 1.3em; width: auto; border-radius: 3px; }
 .doodad-evaluate { background: #ece4f6; color: #5b4580; }
+.doodad-mixin { gap: 0; padding: 0 2px; background: transparent; border-radius: 0; color: #5c4632; }
+.mixin-cap { display: inline-block; width: 0.72em; height: 0.72em; box-sizing: border-box; border: 2px solid currentColor; border-radius: 50%; }
+.mixin-cap-start { border-right-color: transparent; }
+.mixin-cap-end { border-left-color: transparent; }
+.mixin-name { padding: 0 6px; }
+.mixin-gap { display: inline-flex; align-items: center; }
+.mixin-bar { width: 1px; align-self: stretch; background: currentColor; margin: 2px 4px; }
+.mixin-input { field-sizing: content; border: 0; background: transparent; font: inherit; font-weight: 600; color: inherit; min-width: 1ch; padding: 0; margin: 0; }
+.mixin-input::placeholder { color: #a89888; font-weight: 500; }
 .doodad-mark { font-family: Georgia, serif; font-style: italic; }
 .doodad-text { background: #e7f0ea; color: #2f5d45; }
 .doodad-dropdown { background: #e7eef6; color: #2d4f73; }

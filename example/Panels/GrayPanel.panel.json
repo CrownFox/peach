@@ -1,0 +1,15 @@
+{
+  "formatVersion": 2,
+  "id": "3730d64f-ecfb-4321-b0c4-672aee1ed525",
+  "type": "panel",
+  "name": "GrayPanel",
+  "imageId": "10b011cc-84a9-4b67-9c55-b99529c7030c",
+  "slices": {
+    "left": 11,
+    "right": 11,
+    "top": 11,
+    "bottom": 12
+  },
+  "edgeFill": "tile",
+  "centerFill": "tile"
+}

@@ -1,0 +1,15 @@
+{
+  "formatVersion": 2,
+  "id": "0f3a3cc6-0a36-4ee5-848d-1ff6fe545450",
+  "type": "panel",
+  "name": "TextBox",
+  "imageId": "7f82d924-149e-45b5-b501-d23fb9833519",
+  "slices": {
+    "left": 14,
+    "right": 19,
+    "top": 15,
+    "bottom": 20
+  },
+  "edgeFill": "stretch",
+  "centerFill": "stretch"
+}

@@ -1,0 +1,792 @@
+{
+  "formatVersion": 2,
+  "id": "56200192-4b93-44cd-bcf9-60494f88bd57",
+  "type": "book",
+  "name": "Intro",
+  "fields": [
+    {
+      "id": "58dadb02-69ae-442c-96a0-8a24f2e1d6f3",
+      "name": "Nav1",
+      "type": "text",
+      "default": "Next"
+    },
+    {
+      "id": "714daf0e-e679-4d4b-87a6-fc32bad71eaf",
+      "name": "Nav1Page",
+      "type": "bookPage",
+      "default": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}"
+    },
+    {
+      "id": "a65c6df7-4efb-4674-b3c1-8116ac285884",
+      "name": "Nav2",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "id": "40a2bfb7-2ed8-411f-9d3a-0004e09cb586",
+      "name": "Nav2Page",
+      "type": "bookPage",
+      "default": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}"
+    },
+    {
+      "id": "e3a26f13-7b58-4305-a26c-9cda5d5c90c6",
+      "name": "Nav3",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "id": "bd226fb7-f123-49bd-a75e-99ed2c751333",
+      "name": "Nav3Page",
+      "type": "bookPage",
+      "default": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}"
+    },
+    {
+      "id": "69da2719-1c0e-414d-8a08-cdb7ad485d3d",
+      "name": "Nav4",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "id": "6995890d-d690-40b0-9dd8-66393554b869",
+      "name": "Nav4Page",
+      "type": "bookPage",
+      "default": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}"
+    },
+    {
+      "id": "ca1c0372-a54d-4ee0-ab2a-585113d30728",
+      "name": "Nav5",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "id": "e528a724-2964-43a0-946d-bb31543657ea",
+      "name": "Nav5Page",
+      "type": "bookPage",
+      "default": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}"
+    },
+    {
+      "id": "ca8294fe-c7d7-4be6-9af2-51783309487f",
+      "name": "Nav6",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "id": "5a05297e-9cb9-4065-aef0-db87edb633ea",
+      "name": "Nav6Page",
+      "type": "bookPage",
+      "default": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}"
+    },
+    {
+      "id": "bfecca66-b110-4553-ad24-4722c2e682ff",
+      "name": "Nav7",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "id": "cf21e95d-c80e-4b60-b452-0cc165dbc161",
+      "name": "Nav7Page",
+      "type": "bookPage",
+      "default": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}"
+    },
+    {
+      "id": "a2ced8aa-4cb7-4659-8d8f-2d435c84fa3c",
+      "name": "Nav8",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "id": "f0779b59-acba-43d4-b79e-dfde35f0169d",
+      "name": "Nav8Page",
+      "type": "bookPage",
+      "default": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}"
+    },
+    {
+      "id": "66a5894f-9402-483b-8b77-ee6f1b3848e3",
+      "name": "Nav9",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "id": "726e6edb-c8b3-4bea-b561-ea020381728a",
+      "name": "Nav9Page",
+      "type": "bookPage",
+      "default": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}"
+    },
+    {
+      "id": "4c5ab790-51e1-4fb9-9747-1996d2ea8855",
+      "name": "Nav10",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "id": "27b502ba-3f10-4be9-ba54-07f3a1e703c5",
+      "name": "Nav10Page",
+      "type": "bookPage",
+      "default": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "32d41c26-9b3e-43ac-bea2-ea22740a06ad",
+      "name": "Preamble",
+      "pages": [
+        {
+          "id": "f17a8072-9ba9-4bb4-a354-49a15841daf6",
+          "name": "Page1",
+          "values": {
+            "58dadb02-69ae-442c-96a0-8a24f2e1d6f3": "Next",
+            "714daf0e-e679-4d4b-87a6-fc32bad71eaf": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page2\"}",
+            "a65c6df7-4efb-4674-b3c1-8116ac285884": "",
+            "40a2bfb7-2ed8-411f-9d3a-0004e09cb586": "",
+            "e3a26f13-7b58-4305-a26c-9cda5d5c90c6": "",
+            "bd226fb7-f123-49bd-a75e-99ed2c751333": "",
+            "69da2719-1c0e-414d-8a08-cdb7ad485d3d": "",
+            "6995890d-d690-40b0-9dd8-66393554b869": "",
+            "ca1c0372-a54d-4ee0-ab2a-585113d30728": "",
+            "e528a724-2964-43a0-946d-bb31543657ea": ""
+          },
+          "script": "function onLoad(parent)\r\nend\r\n",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "You find yourself in complete darkness, surrounded by vast emptiness and silence.",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "No matter how hard you try you find yourself unable to recall how you arrived here. Were you always here? Where is here?",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "After several moments of continued silence, you consider what it is you do know.",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "4a1e13df-1ab4-4cd5-90ad-f18761474a07",
+          "name": "Page2",
+          "values": {
+            "58dadb02-69ae-442c-96a0-8a24f2e1d6f3": "Next",
+            "714daf0e-e679-4d4b-87a6-fc32bad71eaf": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page3\"}",
+            "a65c6df7-4efb-4674-b3c1-8116ac285884": "",
+            "40a2bfb7-2ed8-411f-9d3a-0004e09cb586": "",
+            "e3a26f13-7b58-4305-a26c-9cda5d5c90c6": "",
+            "bd226fb7-f123-49bd-a75e-99ed2c751333": "",
+            "69da2719-1c0e-414d-8a08-cdb7ad485d3d": "",
+            "6995890d-d690-40b0-9dd8-66393554b869": "",
+            "ca1c0372-a54d-4ee0-ab2a-585113d30728": "",
+            "e528a724-2964-43a0-946d-bb31543657ea": ""
+          },
+          "script": "function onLoad(parent)\r\n  function parent:submit()\r\n    local name = parent:getInput(\"name\")\r\n    local surname = parent:getInput(\"surname\")\r\n    local gender = parent:getInput(\"gender\")\r\n\r\n    local characters = game.state.characters\r\n\r\n    local player = characters:get(\"player\")\r\n    player:set(\"Name\", name)\r\n    player:set(\"Surname\", surname)\r\n    player:set(\"Gender\", gender)\r\n  end\r\nend",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "\"What is my name?\"",
+                  "marks": {
+                    "bold": false,
+                    "italic": true,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "Name:",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                },
+                {
+                  "type": "textInput",
+                  "id": "c2a0b396-576b-4321-a46c-5ea852a3ecfa",
+                  "key": "name",
+                  "placeholder": "Kelvin",
+                  "style": ""
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "Last Name:",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                },
+                {
+                  "type": "textInput",
+                  "id": "5cc45dbd-7355-4dda-91a6-cdb59709024e",
+                  "key": "surname",
+                  "placeholder": "Extreme",
+                  "style": ""
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "\"Am I a man? Am I a woman? Am I something else entirely?\"",
+                  "marks": {
+                    "bold": false,
+                    "italic": true,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "Gender: ",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                },
+                {
+                  "type": "dropdown",
+                  "id": "c2e7c192-137d-45af-89b6-b16c0becf427",
+                  "key": "gender",
+                  "options": [
+                    "Male",
+                    "Female",
+                    "Non-Binary"
+                  ],
+                  "style": "box-shadow: 0px 0px 5px white;"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "4a36fbdc-fae4-499d-9573-64f061f05aca",
+          "name": "Page3",
+          "values": {
+            "58dadb02-69ae-442c-96a0-8a24f2e1d6f3": "Next",
+            "714daf0e-e679-4d4b-87a6-fc32bad71eaf": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page4\"}",
+            "a65c6df7-4efb-4674-b3c1-8116ac285884": "",
+            "40a2bfb7-2ed8-411f-9d3a-0004e09cb586": "",
+            "e3a26f13-7b58-4305-a26c-9cda5d5c90c6": "",
+            "bd226fb7-f123-49bd-a75e-99ed2c751333": "",
+            "69da2719-1c0e-414d-8a08-cdb7ad485d3d": "",
+            "6995890d-d690-40b0-9dd8-66393554b869": "",
+            "ca1c0372-a54d-4ee0-ab2a-585113d30728": "",
+            "e528a724-2964-43a0-946d-bb31543657ea": ""
+          },
+          "script": "function onLoad(parent)\nend\n",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "After several more moments of silence, \"Hello, ",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                },
+                {
+                  "type": "mixin",
+                  "id": "b92d527b-6432-47e8-84d9-4e51285f3923",
+                  "mixinId": "a00b6550-8465-4681-a0a4-d52c6be653ad",
+                  "values": {
+                    "key": "Name"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "\" calls out an unearthly voice, sending chills down your spine. Before the realization that you're not alone can settle in you feel the sudden grasp of gravity and begin to plummet into the never ending darkness beneath you.",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d7de8d19-e7d0-4049-8a92-dcfbfac497ca",
+          "name": "Page4",
+          "values": {
+            "58dadb02-69ae-442c-96a0-8a24f2e1d6f3": "Tell them your name",
+            "714daf0e-e679-4d4b-87a6-fc32bad71eaf": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/GaveName\"}",
+            "a65c6df7-4efb-4674-b3c1-8116ac285884": "Stay silent",
+            "40a2bfb7-2ed8-411f-9d3a-0004e09cb586": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/StayedSilent\"}",
+            "e3a26f13-7b58-4305-a26c-9cda5d5c90c6": "",
+            "bd226fb7-f123-49bd-a75e-99ed2c751333": "",
+            "69da2719-1c0e-414d-8a08-cdb7ad485d3d": "",
+            "6995890d-d690-40b0-9dd8-66393554b869": "",
+            "ca1c0372-a54d-4ee0-ab2a-585113d30728": "",
+            "e528a724-2964-43a0-946d-bb31543657ea": ""
+          },
+          "script": "function onLoad(parent)\nend\n",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "You jolt awake, sitting upright. Heart racing, you glance around at your surroundings. Fields of flowers surround you, reaching all the way to the horizon. There isn't a single tree or mountain to be seen. Only a young woman standing next to an older man. Her eyes meet yours and, with a start, she nudges the old man beside her. \"Hey,",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": " ",
+                  "marks": {
+                    "bold": true,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": " ",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                },
+                {
+                  "type": "mixin",
+                  "id": "1beb7d36-7a81-46fa-bd66-e94dc2fc0df4",
+                  "mixinId": "12d55efa-4684-422c-b2f4-01803d50d368",
+                  "values": {
+                    "male": "he's",
+                    "female": "she's",
+                    "other": "they're"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": " awake\" she mutters with her face askew in the direction of the man.",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "The man's face crinkles into a smile as he briskly approaches. He squats down to get a closer look at you before he begins to speak. \"Looks like you win the bet,\" he says. \"I was sure ",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                },
+                {
+                  "type": "mixin",
+                  "id": "e6f6689d-cf6e-4be5-95f3-19b7921b3c1d",
+                  "mixinId": "12d55efa-4684-422c-b2f4-01803d50d368",
+                  "values": {
+                    "male": "he was",
+                    "female": "she was",
+                    "other": "they were"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": " dead.\"",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "\"Well, obviously not,\" the young woman responds as she catches up. Her eyes remain fixed on yours as she apologizes. \"Sorry, you're the first person we've seen in this place since we found it. Eric just assumed you'd be dead if you were laying around here. Can you speak?\"",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "e2c476eb-5d44-4b86-b18e-be8badac3d2f",
+          "name": "GaveName",
+          "values": {
+            "58dadb02-69ae-442c-96a0-8a24f2e1d6f3": "Next",
+            "714daf0e-e679-4d4b-87a6-fc32bad71eaf": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "a65c6df7-4efb-4674-b3c1-8116ac285884": "",
+            "40a2bfb7-2ed8-411f-9d3a-0004e09cb586": "",
+            "e3a26f13-7b58-4305-a26c-9cda5d5c90c6": "",
+            "bd226fb7-f123-49bd-a75e-99ed2c751333": "",
+            "69da2719-1c0e-414d-8a08-cdb7ad485d3d": "",
+            "6995890d-d690-40b0-9dd8-66393554b869": "",
+            "ca1c0372-a54d-4ee0-ab2a-585113d30728": "",
+            "e528a724-2964-43a0-946d-bb31543657ea": ""
+          },
+          "script": "function onLoad()\nend\n",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "\"",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                },
+                {
+                  "type": "mixin",
+                  "id": "d27fedf1-02b6-47b3-a3ab-7bb15cd41578",
+                  "mixinId": "a00b6550-8465-4681-a0a4-d52c6be653ad",
+                  "values": {
+                    "key": "Name"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": ",\" you say as you begin to struggle your way up off the ground.",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "Eric quickly rises to the ground, reaches his hand out, and helps pull you up to your feet. The young woman lets out a relieved sigh.",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "\"How did you get here?\" She asks, to which you respond, \"I don't know.\"",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "152d0397-3014-4367-970b-7cd42e04e95f",
+          "name": "StayedSilent",
+          "values": {
+            "58dadb02-69ae-442c-96a0-8a24f2e1d6f3": "Give them your name",
+            "714daf0e-e679-4d4b-87a6-fc32bad71eaf": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/GaveName\"}",
+            "a65c6df7-4efb-4674-b3c1-8116ac285884": "",
+            "40a2bfb7-2ed8-411f-9d3a-0004e09cb586": "",
+            "e3a26f13-7b58-4305-a26c-9cda5d5c90c6": "",
+            "bd226fb7-f123-49bd-a75e-99ed2c751333": "",
+            "69da2719-1c0e-414d-8a08-cdb7ad485d3d": "",
+            "6995890d-d690-40b0-9dd8-66393554b869": "",
+            "ca1c0372-a54d-4ee0-ab2a-585113d30728": "",
+            "e528a724-2964-43a0-946d-bb31543657ea": ""
+          },
+          "script": "function onLoad()\nend\n",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "You stare at the woman, peering into her eyes silently. Her expression shifts from one of concern for your safety to one of dawning horror. She takes a step back before speaking, \"Eric, are we sure ",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                },
+                {
+                  "type": "mixin",
+                  "id": "7b98251a-82ae-49c8-8cc4-cfeb6a692e28",
+                  "mixinId": "12d55efa-4684-422c-b2f4-01803d50d368",
+                  "values": {
+                    "male": "he's",
+                    "female": "she's",
+                    "other": "they're"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": " human?\"",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "Eric turns his attention from you to his retreating cohort before laughing. \"Oh, not at all. They're definitely a monster. Don't you see that blue aura all around them?\"",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "The young woman pauses, frowning, and stares at you for a few moments more before she speaks again. \"You're messing with me,\" she mutters.",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "You can't keep your poker face at the distress she shows. The edge of your mouth turns up in a sly smirk as the young woman shakes her nerves off.",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "After a moment to compose herself she approaches again, to ask you a similar question to before. \"Can you speak? What's your name?\"",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

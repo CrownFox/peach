@@ -1,8 +1,15 @@
 import type { MenuComponent } from './types'
 
-const colorNote = '-- self.x        horizontal position, in the same pixels as the editor\n-- self.y        vertical position, in the same pixels as the editor\n-- self.width    width. A negative width flips left to right\n-- self.height   height. A negative height flips top to bottom\n-- self.z        draw order inside a Z field. Higher draws in front\n-- self.visible  true or false. False hides this component\n-- self.enabled  true or false. False means the player cannot use this\n-- self.color    a color such as "#ff8800". White "#ffffff" leaves this unchanged\n-- self.type     the component type. It cannot be changed\n-- self.name     the name from the editor. It cannot be changed\n-- onMouseDown, onMouseUp, onMouseEnter, and onMouseLeave follow the pointer.\n-- game.getMousePosition() returns x and y on the open menu.\n'
+const colorNote = '-- self.x        horizontal position, in the same pixels as the editor\n-- self.y        vertical position, in the same pixels as the editor\n-- self.width    width. A negative width flips left to right\n-- self.height   height. A negative height flips top to bottom\n-- self.z        draw order inside a Z field. Higher draws in front\n-- self.visible  true or false. False hides this component\n-- self.enabled  true or false. False means the player cannot use this\n-- self.color    a color such as "#ff8800". White "#ffffff" leaves this unchanged\n-- self.type     the component type. It cannot be changed\n-- self.name     the name from the editor. It cannot be changed\n-- parent       the menu, scene, or composite this component sits on\n-- onMouseDown, onMouseUp, onMouseEnter, and onMouseLeave follow the pointer.\n-- game.getMousePosition() returns x and y on the open menu.\n'
 
-const buttonScript = `${colorNote}-- Called when this button is clicked.
+const componentNote = '-- function greet() can be called on this component from outside. local function stays private.\n' + colorNote
+
+const onLoadScript = `function onLoad()
+
+end
+`
+
+const buttonScript = `${componentNote}-- Called when this button is clicked.
 -- self.text           the label
 -- self.enabled        true or false. False shows the disabled image and ignores clicks.
 -- self.button         a button path, such as "ui/Continue"
@@ -10,22 +17,22 @@ const buttonScript = `${colorNote}-- Called when this button is clicked.
 -- self.pressedImage   an image path
 -- self.disabledImage  an image path
 -- self:click()        runs onInteract
-function onInteract()
+${onLoadScript}function onInteract()
 
 end
 `
 
-const imageScript = `${colorNote}-- Called when this image is clicked.
+const imageScript = `${componentNote}-- Called when this image is clicked.
 -- self.image    an image path, such as "ui/Portrait"
 -- self:click()  runs onInteract
-function onInteract()
+${onLoadScript}function onInteract()
 
 end
 `
 
 function onChangeScript(comment: string): string {
-  return `${colorNote}${comment}
-function onChange()
+  return `${componentNote}${comment}
+${onLoadScript}function onChange()
 
 end
 `
@@ -34,10 +41,10 @@ end
 export function componentScriptTemplate(type: MenuComponent['type']): string {
   if (type === 'button') return buttonScript
   if (type === 'image') return imageScript
-  if (type === 'panel') return `${colorNote}-- self.panel   a panel path, such as "ui/Frame"\n`
-  if (type === 'label') return `${colorNote}-- self.text    the label\n-- self.panel   a panel path, such as "ui/Frame"\n`
+  if (type === 'panel') return `${componentNote}-- self.panel   a panel path, such as "ui/Frame"\n${onLoadScript}`
+  if (type === 'label') return `${componentNote}-- self.text    the label\n-- self.panel   a panel path, such as "ui/Frame"\n${onLoadScript}`
   if (type === 'meter') {
-    return `${colorNote}-- self.value   a number\n-- self.min\n-- self.max\n-- self.panel   a panel path, such as "ui/Frame"\n`
+    return `${componentNote}-- self.value   a number\n-- self.min\n-- self.max\n-- self.panel   a panel path, such as "ui/Frame"\n${onLoadScript}`
   }
   if (type === 'text' || type === 'textarea') {
     return onChangeScript('-- onChange runs when the player edits this value.\n-- self.value   the text\n-- self.panel   a panel path, such as "ui/Frame"')
@@ -52,23 +59,23 @@ export function componentScriptTemplate(type: MenuComponent['type']): string {
     return onChangeScript('-- onChange runs when the player moves this slider.\n-- self.value   a number\n-- self.min\n-- self.max\n-- self.panel   a panel path, such as "ui/Frame"')
   }
   if (type === 'pageViewer') {
-    return onChangeScript('-- onChange runs when the player edits a text field or dropdown on the page.\n-- self:loadPage(book, "Chapter/Page")\n-- game.loadPage(self, bookPage)\n-- self:get("field")\n-- self:getInput("key")\n-- self.book    a book path\n-- self.page    a chapter/page path\n-- self.panel   a panel path\n-- self.progressive   true streams the page in\n-- self.scrollable   true scrolls. false hides the rest of the page\n-- self.rate   characters per second\n-- self.finished   true when the stream has finished\n-- self:start()  self:stop()  self:resume()  self:finish()')
+    return onChangeScript('-- onChange runs when the player edits a text field or dropdown on the page.\n-- self:loadPage(book, "Chapter/Page")\n-- game.loadPage(self, bookPage)\n-- self:get("field")\n-- self:getInput("key")\n-- self.book    a book path\n-- self.page    a chapter/page path\n-- self.panel   a panel path\n-- self.progressive   true streams the page in\n-- self.scrollable   true scrolls. false hides the rest of the page. A page opens at the top\n-- self.rate   characters per second\n-- self.finished   true when the stream has finished\n-- self:start()  self:stop()  self:resume()  self:finish()')
   }
-  if (type === 'composite') return `${colorNote}-- A placed composite uses the onLoad, onShow, and onUpdate on its composite asset.\n`
+  if (type === 'composite') return `${colorNote}-- A placed composite uses the onLoad, onShow, and onUpdate on its composite asset.\n-- parent is the menu, scene, or composite that copy sits on.\n`
   if (type === 'tile') {
-    return `${colorNote}-- self:setTile("tiles/Dungeon", 0, 0)\n-- self.tileset   a tileset path\n-- self.tileX   column in the tileset. 0 is the left column\n-- self.tileY   row in the tileset. 0 is the top row\n`
+    return `${componentNote}-- self:setTile("tiles/Dungeon", 0, 0)\n-- self.tileset   a tileset path\n-- self.tileX   column in the tileset. 0 is the left column\n-- self.tileY   row in the tileset. 0 is the top row\n${onLoadScript}`
   }
   if (type === 'tilemap') {
-    return `${colorNote}-- local path, column, row = self:getTile(0, 0)\n-- self:setTile(0, 0, "tiles/Dungeon", 1, 2)\n`
+    return `${componentNote}-- local path, column, row = self:getTile(0, 0)\n-- self:setTile(0, 0, "tiles/Dungeon", 1, 2)\n${onLoadScript}`
   }
   if (type === 'collider') {
-    return `${colorNote}-- local hits = self:collisionWith({"solid", "hurt"})\n-- hits[1].collider   the other collider\n-- hits[1].x   its position on this menu or scene\n-- hits[1].y\n-- self.tags   the names on this collider\n-- self.shape   "square" or "circle"\n-- self.enabled   true or false. False skips this collider\n`
+    return `${componentNote}-- local hits = self:collisionWith({"solid", "hurt"})\n-- hits[1].collider   the other collider\n-- hits[1].x   its position on this menu or scene\n-- hits[1].y\n-- self.tags   the names on this collider\n-- self.shape   "square" or "circle"\n-- self.enabled   true or false. False skips this collider\n${onLoadScript}`
   }
   if (type === 'zField') {
-    return '-- This layer has no position or size of its own. Components inside it use this canvas\'s pixels.\n-- Their z sets draw order. Higher draws in front. Equal z keeps the order in this field.\n-- self.new.label("Hi")  adds a component inside this field for the visit.\n-- self.visible  hides every component in the field.\n-- self.enabled  true or false. False skips clicks and colliders inside the field.\n-- self.color    tints those components.\n-- self.type     "zField". It cannot be changed.\n-- self.name     the name from the editor. It cannot be changed.\n'
+    return '-- This layer has no position or size of its own. Components inside it use this canvas\'s pixels.\n-- Their z sets draw order. Higher draws in front. Equal z keeps the order in this field.\n-- self.new.label("Hi")  adds a component inside this field for the visit.\n-- self.visible  hides every component in the field.\n-- self.enabled  true or false. False skips clicks and colliders inside the field.\n-- self.color    tints those components.\n-- self.type     "zField". It cannot be changed.\n-- self.name     the name from the editor. It cannot be changed.\n-- parent is the menu, scene, or composite this field sits on.\n-- function greet() can be called on this field from outside. local function stays private.\n' + onLoadScript
   }
   if (type === 'sceneViewer') {
-    return `${colorNote}-- self.viewX       left edge of the view, in scene pixels\n-- self.viewY       top edge of the view, in scene pixels\n-- self.viewWidth   scene pixels visible across the view\n-- self.viewHeight  scene pixels visible down the view\n-- self.scale       a whole number. 2 draws each scene pixel as 2 by 2\n-- self.scene       a scene path\n`
+    return `${componentNote}-- self.viewX       left edge of the view, in scene pixels\n-- self.viewY       top edge of the view, in scene pixels\n-- self.viewWidth   scene pixels visible across the view\n-- self.viewHeight  scene pixels visible down the view\n-- self.scale       a whole number. 2 draws each scene pixel as 2 by 2\n-- self.scene       a scene path\n${onLoadScript}`
   }
   return onChangeScript('-- onChange runs when the player picks an option.\n-- self.value   the selected option id\n-- self.panel   a panel path, such as "ui/Frame"')
 }

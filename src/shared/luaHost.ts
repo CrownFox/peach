@@ -23,7 +23,7 @@ import {
 } from './collections'
 import { canvasColliders, containingPoint, overlapping, type WorldCollider } from './collisions'
 import { menuPoint, surveyPointer, type MouseTarget, type Point } from './pointer'
-import { componentSharedKeys, componentSpan, readEnabled } from './runtime'
+import { componentProperty, componentSharedKeys, componentSpan, readEnabled } from './runtime'
 import { compositeById, instanceEnabled, instanceId, instanceVisible, resolvePiece, scenePieceAllows, visitPieces } from './composites'
 import { canvasComponents, directPieces, findByHandle, findInList, handleTaken } from './zField'
 import { readComponentProperty, writeComponentProperty, type SceneOverrides, type ScriptValue } from './overrides'
@@ -32,7 +32,7 @@ import { imageForTileset, indexInTileset, mapSize, paintCell, readCell, tilemapC
 import { parseSceneNodeId, parseSharedSceneId, sceneById, sharedSceneId, viewerScene } from './sceneCamera'
 import { KEYS } from './keys'
 import { type SavedOverride, type SavedPiece, type SavedScene, type SavedScriptEnv, type SavedUpvalue, type SavedValue, type SaveKind, slotNumber } from './saves'
-import { snapshotBook, clipDisplay, decodeBookPage, displayLength, doodadScripts, findPage, inputValue, pageFieldValue, playDisplay, type LoadedBook, type PageDisplay } from './books'
+import { snapshotBook, clipDisplay, decodeBookPage, displayLength, doodadScripts, findPage, inputValue, mixinFaces, mixinScripts, pageFieldValue, playDisplay, type LoadedBook, type PageDisplay } from './books'
 import { componentProperties, scriptPropertyNumber, type ScriptPropertyType } from './scriptProperties'
 import { binPlace, buildSpawned, canvasList, fieldBin, isSpawnKind, type AddedMap, type SpawnKind, type SpawnRequest } from './spawned'
 import type { Asset, BookPage, CompositeAsset, ImageAsset, MenuAsset, MenuComponent, PageField, SceneAsset } from './types'
@@ -275,6 +275,7 @@ export class LuaHost {
   private compile(frame: PlayFrame, menu: MenuAsset, stamp: string): void {
     const menuRef = this.newEnv(null)
     this.setSelf(menuRef, { kind: 'menu', frame })
+    this.setParent(menuRef, null)
     this.runSources(menuRef, sourceFor(this.hooks.assets(), menu.scriptId), menu.script, menu.name)
     const components = new Map<string, number>()
     const composites = new Map<string, number>()
@@ -301,6 +302,7 @@ export class LuaHost {
         const env = this.newEnv(parentRef)
         compositeEnvs.set(id, env)
         this.setSelf(env, { kind: 'composite', frame, instanceId: id })
+        this.setParent(env, this.containerObject(frame, parent))
         this.bindProperties(env, component, asset)
         this.runSources(env, sourceFor(this.hooks.assets(), asset.scriptId), asset.script, asset.name)
         this.compilePieces(frame, asset.components, env, id, [...stack, asset.id], componentEnvs, compositeEnvs)
@@ -308,9 +310,11 @@ export class LuaHost {
       }
       if (component.type === 'composite') continue
       const env = this.newEnv(parentRef)
+      componentEnvs.set(id, env)
+      this.setSelf(env, { kind: 'component', frame, componentId: id })
+      this.setParent(env, this.containerObject(frame, parent))
       this.bindProperties(env, component, null)
       this.runSources(env, sourceFor(this.hooks.assets(), component.scriptId), component.script, component.name)
-      componentEnvs.set(id, env)
     }
   }
 
@@ -319,15 +323,22 @@ export class LuaHost {
     if (!compiled) return
     const list = directPieces(canvasList(components, this.added.get(frame), parent, includeAdded))
     for (const component of list) {
-      if (component.type !== 'composite' || !component.compositeId || stack.includes(component.compositeId)) continue
-      const asset = compositeById(this.hooks.assets(), component.compositeId)
-      if (!asset) continue
       const id = parent ? `${parent}/${component.id}` : component.id
-      this.runCompositeLoads(frame, asset.components, id, [...stack, asset.id])
-      const env = compiled.composites.get(id)
+      if (component.type === 'composite' && component.compositeId && !stack.includes(component.compositeId)) {
+        const asset = compositeById(this.hooks.assets(), component.compositeId)
+        if (!asset) continue
+        this.runCompositeLoads(frame, asset.components, id, [...stack, asset.id])
+        const env = compiled.composites.get(id)
+        if (!env) continue
+        this.setSelf(env, { kind: 'composite', frame, instanceId: id })
+        this.callHook(env, 'onLoad', `${asset.name} onLoad`)
+        continue
+      }
+      if (component.type === 'composite') continue
+      const env = compiled.components.get(id)
       if (!env) continue
-      this.setSelf(env, { kind: 'composite', frame, instanceId: id })
-      this.callHook(env, 'onLoad', `${asset.name} onLoad`)
+      this.setSelf(env, { kind: 'component', frame, componentId: id })
+      this.callHook(env, 'onLoad', `${component.name} onLoad`)
     }
   }
 
@@ -711,6 +722,7 @@ export class LuaHost {
     const env = this.newEnv(compiled.menuRef)
     compiled.scenes.set(scene.id, { envRef: env, failed: false, loaded: restoring, stamp })
     this.setSelf(env, { kind: 'scene', frame, sceneId: scene.id })
+    this.setParent(env, null)
     this.runSources(env, sourceFor(this.hooks.assets(), scene.scriptId), scene.script, scene.name)
     this.compilePieces(frame, scene.components, env, `scene:${scene.id}`, [scene.id], compiled.components, compiled.composites)
     if (restoring && pending && this.sceneReady) {
@@ -1548,7 +1560,16 @@ export class LuaHost {
       if (script.kind === 'visible') visible.set(script.id, result === true)
       else values.set(script.id, pageText(result))
     }
-    const full = playDisplay(found.page, this.imageAssets(), inputs, visible, values)
+    for (const script of mixinScripts(found.page, this.hooks.assets())) {
+      if (script.missing) {
+        this.hooks.log('error', `${script.label}: That mixin is missing.`)
+        values.set(script.id, '')
+        continue
+      }
+      const result = this.callPageFunction(script.script, 'value', self, script.label, script.inputs, script.values)
+      values.set(script.id, pageText(result))
+    }
+    const full = playDisplay(found.page, this.imageAssets(), inputs, visible, values, mixinFaces(this.hooks.assets()))
     const reveal = this.noteReveal(frame, instanceId, displayLength(full.blocks))
     if (!this.viewerProgressive(frame, instanceId)) return full
     return clipDisplay(full, reveal.shown)
@@ -2038,12 +2059,20 @@ export class LuaHost {
     return id
   }
 
-  private callPageFunction(source: string, name: string, self: RuntimeObject, label: string): ScriptValue | undefined {
+  private callPageFunction(
+    source: string,
+    name: string,
+    self: RuntimeObject,
+    label: string,
+    inputs: readonly string[] = [],
+    values: Record<string, string> = {}
+  ): ScriptValue | undefined {
     const top = lua.lua_gettop(this.state)
     const env = this.newEnv(null)
     try {
       this.setSelf(env, self)
       this.runChunk(source, label, env)
+      this.bindMixinInputs(env, inputs, values)
       this.pushRef(env)
       lua.lua_pushstring(this.state, S(name))
       lua.lua_rawget(this.state, -2)
@@ -2069,6 +2098,16 @@ export class LuaHost {
       lua.lua_settop(this.state, top)
       this.unref(env)
     }
+  }
+
+  private bindMixinInputs(env: number, inputs: readonly string[], values: Record<string, string>): void {
+    if (inputs.length === 0) return
+    this.pushRef(env)
+    for (const name of inputs) {
+      lua.lua_pushstring(this.state, S(values[name] ?? ''))
+      lua.lua_setfield(this.state, -2, S(name))
+    }
+    lua.lua_pop(this.state, 1)
   }
 
   private collectionIndex(L: unknown): number {
@@ -2342,6 +2381,19 @@ export class LuaHost {
     return true
   }
 
+  private pushOwnFunction(envRef: number | undefined, key: string): boolean {
+    if (envRef === undefined || !key) return false
+    this.pushRef(envRef)
+    lua.lua_pushstring(this.state, S(key))
+    lua.lua_rawget(this.state, -2)
+    lua.lua_remove(this.state, -2)
+    if (!lua.lua_isfunction(this.state, -1)) {
+      lua.lua_pop(this.state, 1)
+      return false
+    }
+    return true
+  }
+
   private pushRef(ref: number): void {
     lua.lua_rawgeti(this.state, lua.LUA_REGISTRYINDEX, ref)
   }
@@ -2447,6 +2499,21 @@ export class LuaHost {
     this.pushProxy(object)
     lua.lua_setfield(this.state, -2, S('self'))
     lua.lua_pop(this.state, 1)
+  }
+
+  private setParent(envRef: number, object: RuntimeObject | null): void {
+    this.pushRef(envRef)
+    if (object) this.pushProxy(object)
+    else lua.lua_pushnil(this.state)
+    lua.lua_setfield(this.state, -2, S('parent'))
+    lua.lua_pop(this.state, 1)
+  }
+
+  private containerObject(frame: PlayFrame, parent: string): RuntimeObject {
+    if (!parent) return { kind: 'menu', frame }
+    const sceneRoot = parent.startsWith('scene:') ? parent.slice('scene:'.length) : ''
+    if (sceneRoot && !sceneRoot.includes('/')) return { kind: 'scene', frame, sceneId: sceneRoot }
+    return { kind: 'composite', frame, instanceId: parent }
   }
 
   private pushProxy(object: RuntimeObject): void {
@@ -2607,6 +2674,10 @@ export class LuaHost {
         this.pushValue(L, this.books.get(bookId)?.location ?? null)
         return 1
       }
+    }
+    if (!componentProperty(component.type, key)) {
+      const env = this.compiled.get(object.frame)?.components.get(object.componentId)
+      if (this.pushOwnFunction(env, key)) return 1
     }
     this.pushValue(L, readComponentProperty(component, object.frame.overrides[object.componentId], this.hooks.assets(), key, this.displayScale))
     return 1
@@ -2834,7 +2905,9 @@ export class LuaHost {
     const label = `${found.page.name} onLoad`
     const top = lua.lua_gettop(this.state)
     const env = this.newEnv(null)
+    const viewer: RuntimeObject = { kind: 'component', frame, componentId }
     try {
+      this.setParent(env, viewer)
       this.runChunk(source, label, env)
       this.pushRef(env)
       lua.lua_pushstring(this.state, S('onLoad'))
@@ -3247,10 +3320,16 @@ export class LuaHost {
       }
       return
     }
-    if (component.type !== 'sceneViewer') return
-    const scene = sceneById(this.hooks.assets(), component.sceneId)
-    if (scene && this.ensureScene(target.frame, scene)) this.loadScene(target.frame, scene)
-    this.runSceneShows(target.frame)
+    if (component.type === 'sceneViewer') {
+      const scene = sceneById(this.hooks.assets(), component.sceneId)
+      if (scene && this.ensureScene(target.frame, scene)) this.loadScene(target.frame, scene)
+      this.runSceneShows(target.frame)
+    }
+    const id = instanceId(target.parent, component.id)
+    const env = compiled.components.get(id)
+    if (!env) return
+    this.setSelf(env, { kind: 'component', frame: target.frame, componentId: id })
+    this.callHook(env, 'onLoad', `${component.name} onLoad`)
   }
 
   private restoreAdded(frame: PlayFrame, pieces: SavedPiece[] | undefined): void {

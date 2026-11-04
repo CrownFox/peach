@@ -1,4 +1,5 @@
-import { isAssetPageField, PAGE_VALUE_TYPES } from './books'
+import { isAssetPageField, mixinInputs, PAGE_VALUE_TYPES } from './books'
+export { mixinInputs }
 import type { AssetType, PageFieldType } from './types'
 
 export type ScriptPropertyType = PageFieldType | 'string' | 'integer' | 'float'
@@ -21,7 +22,7 @@ export function scriptProperties(source: string): ScriptProperty[] {
     const match = propertyLine.exec(line)
     if (!match) continue
     const [, name, type, label] = match
-    if (!name || !type || !propertyTypes.has(type) || seen.has(name)) continue
+    if (!name || !type || !propertyTypes.has(type) || seen.has(name) || name === 'parent' || name === 'self' || name === 'new') continue
     seen.add(name)
     found.push({ name, type: type as ScriptPropertyType, label: label || name })
   }

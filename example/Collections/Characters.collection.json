@@ -1,0 +1,96 @@
+{
+  "formatVersion": 2,
+  "id": "d4d1fe0d-89aa-4576-8516-afa222b20b21",
+  "type": "collection",
+  "name": "Characters",
+  "fields": [
+    {
+      "id": "f452bd01-b392-4ee5-ad05-b90c636e0150",
+      "name": "ID",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "9a94578f-351d-46c4-82f9-ba27b1826663",
+      "name": "Age",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "0a356a02-326b-4846-8734-39f38997506b",
+      "name": "Height",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "be0f6120-e851-4c7a-91ed-1404611ec8c6",
+      "name": "Weight",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "7cbed36a-6778-4cbf-b01a-6d75841d04ee",
+      "name": "Hair Color",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "f621a367-78c3-4dc2-91e7-1f1fca5868c0",
+      "name": "Skin Color",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "c8e9a117-ccd8-45c6-93d1-98b2c843fce7",
+      "name": "Breast Size",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "3a4d869f-5cbb-4b27-9b22-59229db47422",
+      "name": "Name",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "8615389b-e255-4733-a37e-69b5fb6568f2",
+      "name": "Surname",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "b268d66d-5c27-47de-9e19-6c764ee1ac82",
+      "name": "Gender",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    }
+  ],
+  "masterKeyId": "f452bd01-b392-4ee5-ad05-b90c636e0150",
+  "entries": [
+    {
+      "id": "09313660-f9bc-44b8-8e3a-a4e84e678e0e",
+      "values": {
+        "f452bd01-b392-4ee5-ad05-b90c636e0150": "player",
+        "9a94578f-351d-46c4-82f9-ba27b1826663": "35",
+        "0a356a02-326b-4846-8734-39f38997506b": "5'6\"",
+        "be0f6120-e851-4c7a-91ed-1404611ec8c6": "148",
+        "7cbed36a-6778-4cbf-b01a-6d75841d04ee": "Black",
+        "f621a367-78c3-4dc2-91e7-1f1fca5868c0": "Tan",
+        "c8e9a117-ccd8-45c6-93d1-98b2c843fce7": "C",
+        "3a4d869f-5cbb-4b27-9b22-59229db47422": "No",
+        "8615389b-e255-4733-a37e-69b5fb6568f2": "Name",
+        "b268d66d-5c27-47de-9e19-6c764ee1ac82": "Female"
+      }
+    }
+  ]
+}

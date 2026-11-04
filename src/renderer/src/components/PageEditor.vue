@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
-import { emptyParagraph, isAssetPageField, NEW_PAGE_IMAGE_EM, pageFieldValue, pageImageEm, pageInputKeys, PAGE_FONT_SIZES, splitRuns, valueScript, visibleScript } from '@shared/books'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { emptyParagraph, isAssetPageField, mixinInputs, NEW_PAGE_IMAGE_EM, pageFieldValue, pageImageEm, pageInputKeys, PAGE_FONT_SIZES, splitRuns, valueScript, visibleScript } from '@shared/books'
+import { mixinMenu } from '@shared/mixin'
 import { BUILTIN_FONTS } from '@shared/fonts'
 import { createId } from '@shared/ids'
 import { uniqueName } from '@shared/paths'
@@ -12,6 +13,7 @@ import { caretInParagraphs, paragraphElements, type EditableParagraph } from '@/
 import AssetSelect from './AssetSelect.vue'
 import InputStyleEditor from './InputStyleEditor.vue'
 import BookPageSelect from './BookPageSelect.vue'
+import MixinInsertMenu from './MixinInsertMenu.vue'
 import PageLine from './PageLine.vue'
 
 type Spot = { block: number; paragraph: number }
@@ -27,6 +29,9 @@ const project = useProjectStore()
 const generation = ref(0)
 const focus = ref<Spot | null>(null)
 const selectedId = ref('')
+const mixinOpen = ref(false)
+const mixinAt = ref({ x: 0, y: 0 })
+const mixinNodes = computed(() => mixinMenu(project.assets))
 const lines = new Map<string, LineApi>()
 let savedRange: Range | null = null
 
@@ -291,6 +296,72 @@ function insertDropdown(): void {
   insertRun({ type: 'dropdown', id: createId(), key: uniqueName(keys, 'choice'), options: ['Yes', 'No'], style: '' })
 }
 
+function mixinChip(mixinId: string | null): { name: string; inputs: string[] } {
+  const asset = project.asset(mixinId)
+  if (asset?.type !== 'mixin') return { name: 'Mixin', inputs: [] }
+  return { name: asset.name, inputs: mixinInputs(asset.source).map((item) => item.name) }
+}
+
+function openMixin(runId: string): void {
+  const current = page.value
+  if (!current) return
+  for (const block of current.blocks) {
+    const paragraphs = block.type === 'paragraph' ? [block] : block.blocks
+    for (const paragraph of paragraphs) {
+      const run = paragraph.runs.find((item) => item.type === 'mixin' && item.id === runId)
+      if (run?.type === 'mixin' && run.mixinId) project.openAsset(run.mixinId)
+    }
+  }
+}
+
+function toggleMixinMenu(event: MouseEvent): void {
+  const button = event.currentTarget
+  if (!(button instanceof HTMLElement)) return
+  const rect = button.getBoundingClientRect()
+  mixinAt.value = { x: rect.left, y: rect.bottom + 4 }
+  mixinOpen.value = !mixinOpen.value
+}
+
+function closeMixinMenu(event: PointerEvent): void {
+  const target = event.target
+  if (target instanceof Element && target.closest('.mixin-menu, .mixin-menu-button')) return
+  mixinOpen.value = false
+}
+
+function insertMixin(mixinId: string): void {
+  mixinOpen.value = false
+  const asset = project.asset(mixinId)
+  if (asset?.type !== 'mixin') return
+  const run: PageRun = { type: 'mixin', id: createId(), mixinId, values: {} }
+  if (asset.shape !== 'paragraph') {
+    insertRun(run)
+    return
+  }
+  const spot = focus.value ?? { block: 0, paragraph: 0 }
+  const line = lines.get(lineKey(spot.block))
+  const paragraphs = line?.currentParagraphs() ?? [{ align: 'start' as const, runs: emptyParagraph().runs }]
+  const caret = line?.element ? caretInParagraphs(line.element) : null
+  const index = Math.min(caret?.index ?? spot.paragraph, Math.max(paragraphs.length - 1, 0))
+  const current = paragraphs[index] ?? { align: 'start' as const, runs: emptyParagraph().runs }
+  const offset = caret?.offset ?? runLength(current.runs)
+  const [before, after] = splitRuns(current.runs, offset)
+  const pieces: EditableParagraph[] = []
+  if (before.some((item) => item.type !== 'text' || item.text !== '')) pieces.push({ align: current.align, runs: before })
+  pieces.push({ align: current.align, runs: [run] })
+  if (after.some((item) => item.type !== 'text' || item.text !== '')) pieces.push({ align: current.align, runs: after })
+  const next = paragraphs.map((paragraph) => ({ align: paragraph.align, runs: paragraph.runs }))
+  next.splice(index, 1, ...pieces)
+  patchPage((item) => {
+    if (item.blocks.length === 0) item.blocks.push(emptyParagraph())
+    writeParagraphs(item.blocks, spot.block, next)
+  })
+  selectedId.value = run.id
+  generation.value += 1
+}
+
+onMounted(() => document.addEventListener('pointerdown', closeMixinMenu))
+onBeforeUnmount(() => document.removeEventListener('pointerdown', closeMixinMenu))
+
 function insertCondition(): void {
   const spot = focus.value
   let index = Math.max((page.value?.blocks.length ?? 1) - 1, 0)
@@ -535,6 +606,7 @@ function onConditionClick(event: MouseEvent, id: string): void {
       <button class="btn" type="button" @mousedown.prevent @click="insertImage">Image</button>
       <button class="btn" type="button" @mousedown.prevent @click="insertCondition">Condition</button>
       <button class="btn" type="button" @mousedown.prevent @click="insertEvaluate">Evaluate</button>
+      <button class="btn mixin-menu-button" type="button" @mousedown.prevent @click="toggleMixinMenu">Mixin</button>
       <button class="btn" type="button" @mousedown.prevent @click="insertText">Text field</button>
       <button class="btn" type="button" @mousedown.prevent @click="insertDropdown">Dropdown</button>
       <button class="btn" type="button" @click="editPageScript">Page script</button>
@@ -559,6 +631,8 @@ function onConditionClick(event: MouseEvent, id: string): void {
               :generation="generation"
               :selected-id="selectedId"
               :image-url="imageUrl"
+              :mixin-chip="mixinChip"
+              @open-mixin="openMixin"
               @focusin="onFocus(group.start)"
               @keyup="onFocus(group.start)"
               @mouseup="onFocus(group.start)"
@@ -575,6 +649,8 @@ function onConditionClick(event: MouseEvent, id: string): void {
             :generation="generation"
             :selected-id="selectedId"
             :image-url="imageUrl"
+            :mixin-chip="mixinChip"
+            @open-mixin="openMixin"
             @focusin="onFocus(group.start)"
             @keyup="onFocus(group.start)"
             @mouseup="onFocus(group.start)"
@@ -601,6 +677,12 @@ function onConditionClick(event: MouseEvent, id: string): void {
             <input type="number" min="0.5" max="40" step="0.5" :value="pageImageEm(selected.run.height)" @change="setImageHeight" />
           </label>
           <p class="tree-hint">Lines of this page's text. Width follows the picture.</p>
+          <button class="btn quiet" type="button" @click="removeSelected">Remove</button>
+        </template>
+        <template v-else-if="selected?.kind === 'run' && selected.run.type === 'mixin'">
+          <p class="side-kicker">Mixin</p>
+          <p class="tree-hint">{{ mixinChip(selected.run.mixinId).name }}. Double-click the name in the page to open its script.</p>
+          <button class="btn" type="button" :disabled="!selected.run.mixinId" @click="openMixin(selected.run.id)">Edit script</button>
           <button class="btn quiet" type="button" @click="removeSelected">Remove</button>
         </template>
         <template v-else-if="selected?.kind === 'run' && selected.run.type === 'evaluate'">
@@ -669,6 +751,7 @@ function onConditionClick(event: MouseEvent, id: string): void {
         </div>
       </aside>
     </div>
+    <MixinInsertMenu v-if="mixinOpen" :nodes="mixinNodes" :style="{ left: `${mixinAt.x}px`, top: `${mixinAt.y}px` }" @pick="insertMixin" />
   </div>
   <p v-else class="tree-hint">This page is no longer in the book.</p>
 </template>

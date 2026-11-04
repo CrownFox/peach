@@ -1,0 +1,13 @@
+{
+  "formatVersion": 1,
+  "id": "07be423e-05d0-45f7-9349-19c6d337475b",
+  "type": "panel",
+  "name": "GreenPanel",
+  "imageId": "90b2af12-3cfc-479d-9409-33688da8d351",
+  "slices": {
+    "left": 9,
+    "right": 8,
+    "top": 9,
+    "bottom": 16
+  }
+}

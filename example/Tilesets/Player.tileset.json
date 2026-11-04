@@ -1,0 +1,35 @@
+{
+  "formatVersion": 2,
+  "id": "53335d54-cebe-44f8-b365-0934aa53a4a9",
+  "type": "tileset",
+  "name": "Player",
+  "imageId": "12e02752-a46c-491f-9a87-483eadc77661",
+  "tileWidth": 32,
+  "tileHeight": 32,
+  "merges": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 2
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "width": 1,
+      "height": 2
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "width": 1,
+      "height": 2
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "width": 1,
+      "height": 2
+    }
+  ]
+}

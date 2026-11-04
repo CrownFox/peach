@@ -134,7 +134,9 @@ export async function createAssetFile(
               ? 'Collection'
               : type === 'book'
                 ? 'Book'
-                : 'Image'
+                : type === 'mixin'
+                  ? 'Mixin'
+                  : 'Image'
   const stem = uniqueName(await siblingStems(parentAbs), label)
   const relative = joinPath(parentRelative, assetFileName(stem, type))
   const asset = createAsset(type, stem, relative)

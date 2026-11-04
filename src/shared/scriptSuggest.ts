@@ -1,5 +1,6 @@
 import type { MenuComponent } from './types'
 import { KEYS } from './keys'
+import { mixinInputs } from './books'
 import { propertiesInScope, type ScriptProperty } from './scriptProperties'
 import { canvasSurface, componentSurface, spawnSurface, type ApiEntry } from './runtime'
 
@@ -7,6 +8,7 @@ export type ScriptHandle = {
   name: string
   type: MenuComponent['type']
   children?: ScriptHandle[]
+  functions?: string[]
 }
 
 export type ScriptHost = 'menu' | 'scene' | 'composite' | MenuComponent['type']
@@ -16,8 +18,9 @@ export type ScriptHints = {
   self: ScriptHost | 'any'
   hosts?: ScriptHost[]
   children?: ScriptHandle[]
-  parent?: 'pageViewer'
+  parent?: 'pageViewer' | 'menu' | 'scene' | 'composite' | 'canvas'
   suggestProperties?: boolean
+  suggestInputs?: boolean
   propertySources?: string[]
   outerProperties?: ScriptProperty[]
 }
@@ -43,9 +46,9 @@ const libraries: Record<string, Suggestion[]> = {
 
 const globals: Suggestion[] = [
   { label: 'game', insertText: 'game', kind: 'field', detail: 'The game API' },
-  { label: 'self', insertText: 'self', kind: 'field', detail: 'The menu during onLoad and onUpdate, the scene or composite during onLoad, onShow, and onUpdate, or this component in onChange and onInteract' },
+  { label: 'self', insertText: 'self', kind: 'field', detail: 'This menu, scene, composite, or component' },
   { label: 'print', insertText: 'print(', kind: 'function', detail: 'Write to the game console' },
-  { label: 'onLoad', insertText: 'onLoad', kind: 'function', detail: 'Called when a menu, scene, or composite opens' },
+  { label: 'onLoad', insertText: 'onLoad', kind: 'function', detail: 'Called when this menu, scene, composite, or component opens' },
   { label: 'onShow', insertText: 'onShow', kind: 'function', detail: 'Called when a scene or composite is shown on this visit' },
   { label: 'onUpdate', insertText: 'onUpdate', kind: 'function', detail: 'Called every frame while a menu, scene, or composite is on screen' },
   { label: 'onInteract', insertText: 'onInteract', kind: 'function', detail: 'Called when a button or image is clicked' },
@@ -75,15 +78,54 @@ const globals: Suggestion[] = [
   ...KEYS.map((key) => ({ label: key.name, insertText: key.name, kind: 'field' as const, detail: key.code }))
 ]
 
+export function scriptFunctions(source: string): string[] {
+  const names: string[] = []
+  const seen = new Set<string>()
+  const add = (name: string | undefined): void => {
+    if (!name || seen.has(name)) return
+    seen.add(name)
+    names.push(name)
+  }
+  for (const line of source.split(/\r?\n/)) {
+    const named = /^\s*function\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/.exec(line)
+    if (named) {
+      add(named[1])
+      continue
+    }
+    const assigned = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*function\b/.exec(line)
+    if (assigned) add(assigned[1])
+  }
+  return names
+}
+
 export function scriptSuggestions(beforeWord: string, hints: ScriptHints, source = ''): Suggestion[] {
   if (inComment(beforeWord) || inString(beforeWord)) return []
-  const properties = hints.suggestProperties ? propertiesInScope(hints.propertySources ?? [], source, hints.outerProperties ?? []) : []
+  const declared = hints.suggestProperties ? propertiesInScope(hints.propertySources ?? [], source, hints.outerProperties ?? []) : []
+  const inputs = hints.suggestInputs
+    ? mixinInputs(source).map((item) => ({ name: item.name, type: 'string' as const, label: item.name }))
+    : []
+  const taken = new Set(declared.map((item) => item.name))
+  const properties = [...declared, ...inputs.filter((item) => !taken.has(item.name))]
   const member = memberContext(beforeWord)
   if (!member) {
-    const base = hints.parent ? [...globals, { label: 'parent', insertText: 'parent', kind: 'field' as const, detail: 'The page viewer' }] : globals
+    const base = hints.parent ? [...globals, parentSuggestion(hints.parent)] : globals
     return withProperties(base, properties)
   }
   return members(member, hints, properties)
+}
+
+function parentSuggestion(parent: NonNullable<ScriptHints['parent']>): Suggestion {
+  const detail =
+    parent === 'pageViewer'
+      ? 'The page viewer'
+      : parent === 'canvas'
+        ? 'The menu, scene, or composite this copy sits on'
+        : parent === 'menu'
+          ? 'The menu this component sits on'
+          : parent === 'scene'
+            ? 'The scene this component sits on'
+            : 'The composite this component sits on'
+  return { label: 'parent', insertText: 'parent', kind: 'field', detail }
 }
 
 function members(member: { chain: string[]; colon: boolean }, hints: ScriptHints, properties: ScriptProperty[]): Suggestion[] {
@@ -155,14 +197,18 @@ function propertySuggestion(property: ScriptProperty): Suggestion {
   }
 }
 
-function resolveChain(chain: string[], hints: ScriptHints): { kinds: Array<ScriptHost | 'any' | 'spawn'>; handles: ScriptHandle[] } | null {
-  if (chain[0] === 'parent' && hints.parent) return walkHandles('pageViewer', [], chain.slice(1))
+function resolveChain(chain: string[], hints: ScriptHints): { kinds: Array<ScriptHost | 'any' | 'spawn'>; handles: ScriptHandle[]; functions: string[] } | null {
+  if (chain[0] === 'parent' && hints.parent) {
+    if (hints.parent === 'pageViewer') return walkHandles('pageViewer', [], chain.slice(1))
+    if (hints.parent === 'canvas') return { kinds: ['menu', 'scene', 'composite'], handles: [], functions: [] }
+    return walkHandles(hints.parent, hints.handles, chain.slice(1))
+  }
   if (chain[0] === 'game' && (chain[1] === 'currentMenu' || chain[1] === 'currentModal')) return walkHandles('menu', hints.handles, chain.slice(2))
   if (chain[0] !== 'self') return null
-  if (chain.length === 1 && hints.hosts && hints.hosts.length > 1) return { kinds: hints.hosts, handles: hints.handles }
+  if (chain.length === 1 && hints.hosts && hints.hosts.length > 1) return { kinds: hints.hosts, handles: hints.handles, functions: [] }
   if (hints.self === 'any') {
     if (chain.length !== 1) return null
-    return { kinds: ['any'], handles: [] }
+    return { kinds: ['any'], handles: [], functions: [] }
   }
   const handles =
     hints.self === 'menu' || hints.self === 'scene' || hints.self === 'composite'
@@ -177,33 +223,61 @@ type MemberKind = ScriptHost | 'spawn'
 
 const spawnHosts = new Set<MemberKind>(['menu', 'scene', 'composite', 'sceneViewer', 'zField'])
 
-function walkHandles(kind: ScriptHost, handles: readonly ScriptHandle[], names: string[]): { kinds: MemberKind[]; handles: ScriptHandle[] } | null {
+function walkHandles(kind: ScriptHost, handles: readonly ScriptHandle[], names: string[]): { kinds: MemberKind[]; handles: ScriptHandle[]; functions: string[] } | null {
   let kinds: MemberKind[] = [kind]
   let current = handles
+  let functions: string[] = []
   for (const name of names) {
     if (name === 'new' && kinds.every((item) => spawnHosts.has(item))) {
       kinds = ['spawn']
       current = []
+      functions = []
       continue
     }
     const matches = current.filter((handle) => handle.name === name)
     if (matches.length === 0) return null
     kinds = [...new Set(matches.map((handle) => handle.type))]
+    functions = publishedNames(matches)
     current = matches.flatMap((handle) => handle.children ?? [])
   }
-  return { kinds, handles: [...current] }
+  return { kinds, handles: [...current], functions }
 }
 
-function suggestResolved(resolved: { kinds: Array<ScriptHost | 'any' | 'spawn'>; handles: ScriptHandle[] }, methodsOnly: boolean): Suggestion[] {
+function publishedNames(handles: readonly ScriptHandle[]): string[] {
+  const names: string[] = []
+  const seen = new Set<string>()
+  for (const handle of handles) {
+    for (const name of handle.functions ?? []) {
+      if (seen.has(name)) continue
+      seen.add(name)
+      names.push(name)
+    }
+  }
+  return names
+}
+
+function suggestResolved(resolved: { kinds: Array<ScriptHost | 'any' | 'spawn'>; handles: ScriptHandle[]; functions: string[] }, methodsOnly: boolean): Suggestion[] {
   if (resolved.kinds.length === 1 && resolved.kinds[0] === 'any') return componentFields(componentTypes, methodsOnly)
   return dedupe(
     resolved.kinds.flatMap((kind) => {
       if (kind === 'spawn') return methodsOnly ? [] : spawnSurface().map(apiSuggestion)
       if (kind === 'any') return componentFields(componentTypes, methodsOnly)
       const handles = kind === 'menu' || kind === 'scene' || kind === 'composite' || kind === 'sceneViewer' ? resolved.handles : []
-      return suggestHost(kind, handles, methodsOnly)
+      const suggestions = suggestHost(kind, handles, methodsOnly)
+      if (methodsOnly) return suggestions
+      return [...suggestions, ...functionSuggestions(resolved.functions, suggestions)]
     })
   )
+}
+
+function functionSuggestions(names: readonly string[], existing: readonly Suggestion[]): Suggestion[] {
+  const taken = new Set(existing.map((item) => item.label))
+  return names.filter((name) => !taken.has(name)).map((name) => ({
+    label: name,
+    insertText: `${name}()`,
+    kind: 'function' as const,
+    detail: 'A function on this component'
+  }))
 }
 
 function suggestHost(kind: ScriptHost, handles: readonly ScriptHandle[], methodsOnly: boolean): Suggestion[] {

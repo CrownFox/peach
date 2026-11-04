@@ -27,7 +27,29 @@ export const valueScript = `function value()
 end
 `
 
-export const pageLoadScript = `function onLoad(parent)
+export const mixinScript = `-- An input is a line at the top, such as ---@input name
+function value()
+  return ""
+end
+`
+
+const inputLine = /^\s*---@input\s+([A-Za-z_][A-Za-z0-9_]*)\s*$/
+
+export function mixinInputs(source: string): { name: string }[] {
+  const found: { name: string }[] = []
+  const seen = new Set<string>()
+  for (const line of source.split(/\r?\n/)) {
+    if (line.trim() === '') continue
+    if (!line.trimStart().startsWith('--')) break
+    const name = inputLine.exec(line)?.[1]
+    if (!name || seen.has(name)) continue
+    seen.add(name)
+    found.push({ name })
+  }
+  return found
+}
+
+export const pageLoadScript = `function onLoad()
 end
 `
 
@@ -196,6 +218,60 @@ export function inputValue(page: BookPage, key: string, inputs: Record<string, s
 
 export type DoodadScript = { id: string; kind: 'visible' | 'value'; script: string }
 
+export type MixinFace = { id: string; name: string; shape: 'inline' | 'paragraph' }
+
+export type MixinScript = {
+  id: string
+  script: string
+  label: string
+  missing: boolean
+  shape: 'inline' | 'paragraph'
+  values: Record<string, string>
+  inputs: string[]
+}
+
+export function mixinText(value: string, shape: 'inline' | 'paragraph'): string {
+  const text = value.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+  return shape === 'inline' ? text.replace(/\n/g, ' ') : text
+}
+
+export function mixinScripts(
+  page: BookPage,
+  assets: Iterable<{ id: string; type: string; name: string; source?: string; shape?: string }>
+): MixinScript[] {
+  const list = [...assets]
+  const scripts: MixinScript[] = []
+  for (const block of page.blocks) {
+    const paragraphs = block.type === 'paragraph' ? [block] : block.blocks
+    for (const paragraph of paragraphs) {
+      for (const run of paragraph.runs) {
+        if (run.type !== 'mixin') continue
+        const mixin = list.find((asset) => asset.id === run.mixinId && asset.type === 'mixin')
+        const shape = mixin?.shape === 'paragraph' ? 'paragraph' : 'inline'
+        scripts.push({
+          id: run.id,
+          script: mixin?.source ?? '',
+          label: mixin?.name ?? 'Mixin',
+          missing: !mixin,
+          shape,
+          values: run.values,
+          inputs: mixin ? mixinInputs(mixin.source ?? '').map((item) => item.name) : []
+        })
+      }
+    }
+  }
+  return scripts
+}
+
+export function mixinFaces(assets: Iterable<{ id: string; type: string; name: string; shape?: string }>): MixinFace[] {
+  const faces: MixinFace[] = []
+  for (const asset of assets) {
+    if (asset.type !== 'mixin') continue
+    faces.push({ id: asset.id, name: asset.name, shape: asset.shape === 'paragraph' ? 'paragraph' : 'inline' })
+  }
+  return faces
+}
+
 export function doodadScripts(page: BookPage): DoodadScript[] {
   const scripts: DoodadScript[] = []
   for (const block of page.blocks) {
@@ -210,8 +286,8 @@ export function doodadScripts(page: BookPage): DoodadScript[] {
   return scripts
 }
 
-export function previewDisplay(page: BookPage, images: Iterable<ImageAsset>): PageDisplay {
-  return { blocks: page.blocks.map((block) => previewBlock(block, images)), missing: null }
+export function previewDisplay(page: BookPage, images: Iterable<ImageAsset>, mixins: readonly MixinFace[] = []): PageDisplay {
+  return { blocks: page.blocks.flatMap((block) => previewBlocks(block, images, mixins)), missing: null }
 }
 
 export function playDisplay(
@@ -219,16 +295,17 @@ export function playDisplay(
   images: Iterable<ImageAsset>,
   inputs: Record<string, string>,
   visible: ReadonlyMap<string, boolean>,
-  values: ReadonlyMap<string, string>
+  values: ReadonlyMap<string, string>,
+  mixins: readonly MixinFace[] = []
 ): PageDisplay {
   const blocks: DisplayBlock[] = []
   for (const block of page.blocks) {
     if (block.type === 'conditional') {
       if (visible.get(block.id) === false) continue
-      blocks.push(...block.blocks.map((paragraph) => playParagraph(paragraph, images, inputs, values)))
+      blocks.push(...block.blocks.flatMap((paragraph) => playParagraph(paragraph, images, inputs, values, mixins)))
       continue
     }
-    blocks.push(playParagraph(block, images, inputs, values))
+    blocks.push(...playParagraph(block, images, inputs, values, mixins))
   }
   return { blocks, missing: null }
 }
@@ -346,29 +423,35 @@ export function cloneBlocks(blocks: PageBlock[], ids: () => string): PageBlock[]
 function cloneParagraph(paragraph: PageParagraph, ids: () => string): PageParagraph {
   return {
     ...paragraph,
-    runs: paragraph.runs.map((run) => (run.type === 'text' ? { ...run, marks: { ...run.marks } } : { ...run, id: ids() }))
+    runs: paragraph.runs.map((run) => {
+      if (run.type === 'text') return { ...run, marks: { ...run.marks } }
+      if (run.type === 'mixin') return { ...run, id: ids(), values: { ...run.values } }
+      return { ...run, id: ids() }
+    })
   }
 }
 
-function previewBlock(block: PageBlock, images: Iterable<ImageAsset>): DisplayBlock {
+function previewBlocks(block: PageBlock, images: Iterable<ImageAsset>, mixins: readonly MixinFace[]): DisplayBlock[] {
   if (block.type === 'conditional') {
-    return { type: 'conditional', id: block.id, blocks: block.blocks.map((paragraph) => previewParagraph(paragraph, images)) }
+    return [{ type: 'conditional', id: block.id, blocks: block.blocks.flatMap((paragraph) => previewParagraph(paragraph, images, mixins)) }]
   }
-  return previewParagraph(block, images)
+  return previewParagraph(block, images, mixins)
 }
 
-function previewParagraph(paragraph: PageParagraph, images: Iterable<ImageAsset>): DisplayParagraph {
-  return {
-    type: 'paragraph',
-    align: paragraph.align,
-    runs: paragraph.runs.flatMap((run) => previewRun(run, images))
-  }
+function previewParagraph(paragraph: PageParagraph, images: Iterable<ImageAsset>, mixins: readonly MixinFace[]): DisplayParagraph[] {
+  return expandParagraph(paragraph, (run) => {
+    if (run.type !== 'mixin') return null
+    const face = mixins.find((item) => item.id === run.mixinId)
+    const shape = face?.shape === 'paragraph' ? 'paragraph' : 'inline'
+    return { shape, runs: [{ type: 'note', tone: 'evaluate', label: face?.name ?? 'Mixin' }] }
+  }, (run) => previewRun(run, images))
 }
 
 function previewRun(run: PageRun, images: Iterable<ImageAsset>): DisplayRun[] {
   if (run.type === 'text') return run.text ? [{ type: 'text', text: run.text, marks: run.marks }] : []
   if (run.type === 'image') return [{ type: 'image', imagePath: imageFile(images, run.imageId), height: pageImageEm(run.height) }]
   if (run.type === 'evaluate') return [{ type: 'note', tone: 'evaluate', label: 'Evaluate' }]
+  if (run.type === 'mixin') return [{ type: 'note', tone: 'evaluate', label: 'Mixin' }]
   if (run.type === 'textInput') return [{ type: 'input', key: run.key, kind: 'text', value: '', placeholder: run.placeholder, options: [], style: run.style, styleId: run.id }]
   return [{ type: 'input', key: run.key, kind: 'dropdown', value: run.options[0] ?? '', placeholder: '', options: [...run.options], style: run.style, styleId: run.id }]
 }
@@ -377,19 +460,49 @@ function playParagraph(
   paragraph: PageParagraph,
   images: Iterable<ImageAsset>,
   inputs: Record<string, string>,
-  values: ReadonlyMap<string, string>
-): DisplayParagraph {
-  return {
-    type: 'paragraph',
-    align: paragraph.align,
-    runs: paragraph.runs.flatMap((run) => playRun(run, images, inputs, values))
+  values: ReadonlyMap<string, string>,
+  mixins: readonly MixinFace[]
+): DisplayParagraph[] {
+  return expandParagraph(paragraph, (run) => {
+    if (run.type !== 'mixin') return null
+    const face = mixins.find((item) => item.id === run.mixinId)
+    const shape = face?.shape === 'paragraph' ? 'paragraph' : 'inline'
+    const text = mixinText(values.get(run.id) ?? '', shape)
+    return { shape, runs: text ? [{ type: 'text', text, marks: plainMarks() }] : [] }
+  }, (run) => playRun(run, images, inputs, values))
+}
+
+function expandParagraph(
+  paragraph: PageParagraph,
+  mixinOf: (run: PageRun) => { shape: 'inline' | 'paragraph'; runs: DisplayRun[] } | null,
+  plain: (run: PageRun) => DisplayRun[]
+): DisplayParagraph[] {
+  const groups: DisplayParagraph[] = []
+  let current: DisplayRun[] = []
+  const flush = (): void => {
+    if (current.length === 0) return
+    groups.push({ type: 'paragraph', align: paragraph.align, runs: current })
+    current = []
   }
+  for (const run of paragraph.runs) {
+    const mixin = mixinOf(run)
+    if (mixin?.shape === 'paragraph') {
+      flush()
+      groups.push({ type: 'paragraph', align: paragraph.align, runs: mixin.runs })
+      continue
+    }
+    current.push(...(mixin ? mixin.runs : plain(run)))
+  }
+  flush()
+  if (groups.length === 0) groups.push({ type: 'paragraph', align: paragraph.align, runs: [] })
+  return groups
 }
 
 function playRun(run: PageRun, images: Iterable<ImageAsset>, inputs: Record<string, string>, values: ReadonlyMap<string, string>): DisplayRun[] {
   if (run.type === 'text') return run.text ? [{ type: 'text', text: run.text, marks: run.marks }] : []
   if (run.type === 'image') return [{ type: 'image', imagePath: imageFile(images, run.imageId), height: pageImageEm(run.height) }]
   if (run.type === 'evaluate') return [{ type: 'text', text: values.get(run.id) ?? '', marks: plainMarks() }]
+  if (run.type === 'mixin') return [{ type: 'text', text: mixinText(values.get(run.id) ?? '', 'inline'), marks: plainMarks() }]
   if (run.type === 'textInput') {
     return [{ type: 'input', key: run.key, kind: 'text', value: inputs[run.key] ?? '', placeholder: run.placeholder, options: [], style: run.style, styleId: run.id }]
   }

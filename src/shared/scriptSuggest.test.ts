@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { scriptSuggestions, type ScriptHints } from './scriptSuggest'
+import { scriptFunctions, scriptSuggestions, type ScriptHints } from './scriptSuggest'
 
 const menu: ScriptHints = {
   self: 'menu',
@@ -30,14 +30,14 @@ describe('script suggestions', () => {
     expect(play).toContain('width')
     expect(play).not.toContain('image')
     expect(scriptSuggestions('game.currentMenu.portrait.', menu).map((item) => item.label)).toEqual([
-      'image', 'click', 'onInteract', 'type', 'name', 'x', 'y', 'width', 'height', 'visible', 'color', 'enabled', 'z', 'onMouseDown', 'onMouseUp', 'onMouseEnter', 'onMouseLeave', 'remove'
+      'image', 'click', 'onInteract', 'type', 'name', 'x', 'y', 'width', 'height', 'visible', 'color', 'enabled', 'z', 'onLoad', 'onMouseDown', 'onMouseUp', 'onMouseEnter', 'onMouseLeave', 'remove'
     ])
   })
 
   it('suggests value on a text component and not a click', () => {
     const text: ScriptHints = { self: 'text', handles: [] }
     expect(scriptSuggestions('self.', text).map((item) => item.label)).toEqual([
-      'value', 'panel', 'onChange', 'type', 'name', 'x', 'y', 'width', 'height', 'visible', 'color', 'enabled', 'z', 'onMouseDown', 'onMouseUp', 'onMouseEnter', 'onMouseLeave', 'remove'
+      'value', 'panel', 'onChange', 'type', 'name', 'x', 'y', 'width', 'height', 'visible', 'color', 'enabled', 'z', 'onLoad', 'onMouseDown', 'onMouseUp', 'onMouseEnter', 'onMouseLeave', 'remove'
     ])
     expect(scriptSuggestions('self:', text).map((item) => item.label)).toEqual(['remove'])
   })
@@ -119,6 +119,10 @@ describe('script suggestions', () => {
     expect(fields).toContain('scrollable')
     expect(scriptSuggestions('parent:', page).map((item) => item.label)).toContain('start')
     expect(scriptSuggestions('parent:', page).map((item) => item.label)).toContain('finish')
+    const piece: ScriptHints = { ...button, parent: 'menu' }
+    expect(scriptSuggestions('', piece).map((item) => item.label)).toContain('parent')
+    expect(scriptSuggestions('parent.', piece).map((item) => item.label)).toContain('play')
+    expect(scriptSuggestions('parent.', piece).map((item) => item.label)).toContain('onLoad')
   })
 
   it('stays quiet inside comments and strings', () => {
@@ -159,5 +163,34 @@ end
     expect(target?.detail).toBe('Local. string')
     expect(caption?.detail).toBe('Caption. string')
     expect(scriptSuggestions('', hints, source).map((item) => item.label)).toContain('scale')
+  })
+
+  it('suggests a function published by a component and skips a local', () => {
+    expect(scriptFunctions(`local function hidden()
+end
+function greet(name)
+end
+function foo.bar()
+end
+-- function nope()
+end
+note = function()
+end
+local quiet = function()
+end
+`)).toEqual(['greet', 'note'])
+    const hints: ScriptHints = {
+      self: 'menu',
+      handles: [{ name: 'mark', type: 'label', functions: ['greet', 'text'] }, { name: 'card', type: 'composite', functions: ['paint'], children: [{ name: 'mark', type: 'label' }] }]
+    }
+    const greet = scriptSuggestions('self.mark.', hints).find((item) => item.label === 'greet')
+    expect(greet?.kind).toBe('function')
+    expect(greet?.insertText).toBe('greet()')
+    expect(scriptSuggestions('self.mark.', hints).filter((item) => item.label === 'text')).toEqual([
+      expect.objectContaining({ kind: 'field' })
+    ])
+    expect(scriptSuggestions('self.mark:', hints).map((item) => item.label)).not.toContain('greet')
+    expect(scriptSuggestions('self.card.', hints).map((item) => item.label)).toContain('paint')
+    expect(scriptSuggestions('self.card.', hints).map((item) => item.label)).toContain('mark')
   })
 })

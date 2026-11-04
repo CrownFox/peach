@@ -1,0 +1,170 @@
+{
+  "expanded": [
+    "",
+    "Panels",
+    "Collections",
+    "Menus",
+    "Menus/Modals",
+    "Images",
+    "Buttons",
+    "Books",
+    "Composites",
+    "Scenes",
+    "Tilesets",
+    "Composites/Props",
+    "Mixins",
+    "Mixins/Player"
+  ],
+  "windows": [
+    {
+      "assetId": "3730d64f-ecfb-4321-b0c4-672aee1ed525",
+      "x": 448,
+      "y": -160,
+      "width": 704,
+      "height": 960,
+      "z": 847
+    },
+    {
+      "assetId": "10b011cc-84a9-4b67-9c55-b99529c7030c",
+      "x": -32,
+      "y": 384,
+      "width": 448,
+      "height": 512,
+      "z": 852
+    },
+    {
+      "assetId": "754e318e-2cb5-4e07-a248-e3b1161c2511",
+      "x": -32,
+      "y": -160,
+      "width": 448,
+      "height": 512,
+      "z": 840
+    },
+    {
+      "assetId": "ca9289ad-a71c-4665-8197-b41c371fa976",
+      "x": -640,
+      "y": -160,
+      "width": 576,
+      "height": 704,
+      "z": 833
+    },
+    {
+      "assetId": "0f3a3cc6-0a36-4ee5-848d-1ff6fe545450",
+      "x": -640,
+      "y": 576,
+      "width": 576,
+      "height": 960,
+      "z": 837
+    },
+    {
+      "assetId": "game-properties",
+      "x": -1120,
+      "y": 992,
+      "width": 448,
+      "height": 544,
+      "z": 825
+    },
+    {
+      "assetId": "cb5aa758-673d-4818-bf1c-12cce13d689e",
+      "x": -2176,
+      "y": 2144,
+      "width": 448,
+      "height": 544,
+      "z": 796
+    },
+    {
+      "assetId": "3d3d5add-cc98-40c5-ab10-1b4a0e272195",
+      "x": -2784,
+      "y": 2144,
+      "width": 576,
+      "height": 736,
+      "z": 793
+    },
+    {
+      "assetId": "79ab7fec-6aaa-4b7e-bcf4-80ac0b10337f",
+      "x": -2176,
+      "y": 1376,
+      "width": 448,
+      "height": 544,
+      "z": 799
+    },
+    {
+      "assetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942",
+      "x": -2784,
+      "y": 1376,
+      "width": 576,
+      "height": 736,
+      "z": 789
+    },
+    {
+      "assetId": "12e02752-a46c-491f-9a87-483eadc77661",
+      "x": -1120,
+      "y": -160,
+      "width": 448,
+      "height": 544,
+      "z": 815
+    },
+    {
+      "assetId": "53335d54-cebe-44f8-b365-0934aa53a4a9",
+      "x": -1696,
+      "y": -160,
+      "width": 544,
+      "height": 704,
+      "z": 851
+    },
+    {
+      "assetId": "f8eaf7be-efcb-46d9-9b40-0ee55c20ddf0",
+      "x": -2176,
+      "y": -160,
+      "width": 448,
+      "height": 544,
+      "z": 805
+    },
+    {
+      "assetId": "38ac60f3-bf4a-4368-a43c-fd961335836c",
+      "x": -2784,
+      "y": -160,
+      "width": 576,
+      "height": 736,
+      "z": 784
+    },
+    {
+      "assetId": "6796634d-5622-4a74-a0c1-fcf627e67870",
+      "x": -2176,
+      "y": 608,
+      "width": 448,
+      "height": 544,
+      "z": 802
+    },
+    {
+      "assetId": "631d2d75-0282-4a03-a362-ab39af026a64",
+      "x": -2784,
+      "y": 608,
+      "width": 576,
+      "height": 736,
+      "z": 850
+    },
+    {
+      "assetId": "input-style",
+      "x": -1120,
+      "y": 416,
+      "width": 448,
+      "height": 544,
+      "z": 826
+    }
+  ],
+  "editorGrid": 32,
+  "editorSnap": true,
+  "openMenuIds": [
+    "fc4babfb-9a71-4688-a78a-a6cfe32033cf",
+    "817c03b6-e560-4f68-81ef-e2592dea3bc5",
+    "a191c230-ff0b-4a03-b52f-6fbc1519974f"
+  ],
+  "openCompositeIds": [],
+  "openSceneIds": [],
+  "openCollectionIds": [],
+  "openBookIds": [],
+  "openPageTabs": [],
+  "openScriptTabs": [],
+  "activeTab": "editor"
+}

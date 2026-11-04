@@ -80,6 +80,7 @@ function badge(): string {
   if (props.node.assetType === 'button') return 'B'
   if (props.node.assetType === 'panel') return 'P'
   if (props.node.assetType === 'script') return 'S'
+  if (props.node.assetType === 'mixin') return 'Mx'
   if (props.node.assetType === 'collection') return 'C'
   if (props.node.assetType === 'book') return 'Bk'
   if (props.node.assetType === 'composite') return 'Cp'

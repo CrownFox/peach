@@ -3,6 +3,8 @@ import type { PageAlign, PageMarks, PageRun } from '@shared/types'
 
 export type EditableParagraph = { align: PageAlign; runs: PageRun[] }
 
+export type MixinChip = { name: string; inputs: string[] }
+
 const SIZE_BY_HTML: Record<string, number> = {
   '1': 12,
   '2': 14,
@@ -13,14 +15,18 @@ const SIZE_BY_HTML: Record<string, number> = {
   '7': 56
 }
 
-export function runsToHtml(runs: PageRun[], imageUrl: (id: string | null) => string): string {
+export function runsToHtml(runs: PageRun[], imageUrl: (id: string | null) => string, mixinChip?: (mixinId: string | null) => MixinChip | null): string {
   if (runs.length === 1 && runs[0]?.type === 'text' && runs[0].text === '') return '<br>'
-  return runs.map((run) => runHtml(run, imageUrl)).join('')
+  return runs.map((run) => runHtml(run, imageUrl, mixinChip)).join('')
 }
 
-export function paragraphsToHtml(paragraphs: EditableParagraph[], imageUrl: (id: string | null) => string): string {
+export function paragraphsToHtml(
+  paragraphs: EditableParagraph[],
+  imageUrl: (id: string | null) => string,
+  mixinChip?: (mixinId: string | null) => MixinChip | null
+): string {
   const list = paragraphs.length > 0 ? paragraphs : [{ align: 'start' as const, runs: [{ type: 'text' as const, text: '', marks: plain() }] }]
-  return list.map((paragraph) => `<p style="${alignStyle(paragraph.align)}">${runsToHtml(paragraph.runs, imageUrl)}</p>`).join('')
+  return list.map((paragraph) => `<p style="${alignStyle(paragraph.align)}">${runsToHtml(paragraph.runs, imageUrl, mixinChip)}</p>`).join('')
 }
 
 export function htmlToRuns(root: HTMLElement, previous: PageRun[]): PageRun[] {
@@ -66,16 +72,29 @@ export function caretInParagraphs(root: HTMLElement): { index: number; offset: n
   return { index, offset: measure(probe.cloneContents()) }
 }
 
-function runHtml(run: PageRun, imageUrl: (id: string | null) => string): string {
+function runHtml(run: PageRun, imageUrl: (id: string | null) => string, mixinChip?: (mixinId: string | null) => MixinChip | null): string {
   if (run.type === 'text') return `<span style="${styleText(run.marks)}">${escapeHtml(run.text)}</span>`
   if (run.type === 'image') {
     const url = imageUrl(run.imageId)
     const body = url ? `<img src="${escapeHtml(url)}" alt="" style="height:${pageImageEm(run.height)}em;width:auto;max-width:100%" />` : 'Image'
     return doodad('image', run.id, body)
   }
+  if (run.type === 'mixin') return doodad('mixin', run.id, mixinBody(run, mixinChip))
   if (run.type === 'evaluate') return doodad('evaluate', run.id, '<span class="doodad-mark">fx</span> Evaluate')
   if (run.type === 'textInput') return doodad('text', run.id, `Text ${escapeHtml(run.key || 'key')}`)
   return doodad('dropdown', run.id, `Menu ${escapeHtml(run.key || 'key')}`)
+}
+
+function mixinBody(run: Extract<PageRun, { type: 'mixin' }>, mixinChip?: (mixinId: string | null) => MixinChip | null): string {
+  const chip = mixinChip?.(run.mixinId) ?? { name: 'Mixin', inputs: [] }
+  const fields = chip.inputs
+    .map((name) => {
+      const value = run.values[name] ?? ''
+      const size = Math.max(value.length, name.length, 1)
+      return `<span class="mixin-gap"><span class="mixin-bar"></span><input class="mixin-input" data-mixin-input="${escapeHtml(name)}" title="${escapeHtml(name)}" placeholder="${escapeHtml(name)}" size="${size}" value="${escapeHtml(value)}" /></span>`
+    })
+    .join('')
+  return `<span class="mixin-cap mixin-cap-start"></span><span class="mixin-name">${escapeHtml(chip.name)}</span>${fields}<span class="mixin-cap mixin-cap-end"></span>`
 }
 
 function doodad(type: string, id: string, body: string): string {

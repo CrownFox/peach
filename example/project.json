@@ -1,0 +1,11 @@
+{
+  "formatVersion": 1,
+  "name": "Example Game",
+  "author": "CrownFox",
+  "icon": null,
+  "entryMenuId": "fc4babfb-9a71-4688-a78a-a6cfe32033cf",
+  "inputStyle": {
+    "text": "background-color: rgba(0,0,0,0.5);",
+    "dropdown": "background-color: rgba(0,0,0,0.5);"
+  }
+}

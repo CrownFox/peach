@@ -495,6 +495,38 @@ describe('play session', () => {
     expect(session.logs.some((entry) => entry.text.includes('No page at "Missing/Nope"'))).toBe(true)
   })
 
+  it('fills a mixin from the text typed into its inputs', () => {
+    const quote = createAsset('mixin', 'Quote', 'Mixins/Quote.mixin.json', 'quote')
+    if (quote.type !== 'mixin') throw new Error('expected a mixin')
+    quote.source = '---@input speaker\nfunction value()\n  return speaker .. " said hello"\nend\n'
+    const asset = createAsset('book', 'Journal', 'Books/Journal.book.json', 'journal')
+    if (asset.type !== 'book') throw new Error('expected a book')
+    const journal: BookAsset = asset
+    const page = journal.chapters[0].pages[0]
+    page.blocks = [
+      {
+        type: 'paragraph',
+        align: 'start',
+        runs: [{ type: 'mixin', id: 'line', mixinId: 'quote', values: { speaker: 'Ada' } }]
+      }
+    ]
+    const reader = createPageViewerComponent([])
+    reader.handle = 'reader'
+    const main = menu(
+      'main',
+      'rooms/Main Menu.menu.json',
+      `function onLoad()
+        local book = game.loadBook("Books/Journal")
+        game.currentMenu.reader:loadPage(book, "Chapter/Page")
+      end`,
+      [reader]
+    )
+    const session = start([main, journal, quote], 'main')
+    session.refreshPages()
+    expect(JSON.stringify(session.pages[reader.id])).toContain('Ada said hello')
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+  })
+
   it('shows a book and page from page data in one call', () => {
     const asset = createAsset('book', 'Journal', 'Books/Journal.book.json', 'journal')
     if (asset.type !== 'book') throw new Error('expected a book')
@@ -758,6 +790,149 @@ describe('play session', () => {
     )
     const session = start([main, inner, mid], 'main')
     expect(session.currentOverrides()['foo/bar/baz']?.text).toBe('deep mid menu')
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+  })
+
+  it('runs a component onLoad before its container and keeps parent afterwards', () => {
+    const play = button(
+      'play',
+      'play',
+      `print(self.type)
+      function onLoad()
+        print("piece")
+        self.text = parent.type .. " " .. parent.parent.type .. " " .. tostring(parent.unlocked)
+      end
+      function onInteract()
+        print("clicked")
+      end`
+    )
+    const badge = createAsset('composite', 'Badge', 'Badge.composite.json', 'badge') as CompositeAsset
+    badge.script = `---@property unlocked boolean "Unlocked"
+    function onLoad()
+      print("composite")
+    end`
+    badge.components = [play]
+    const slot = createMenuComponent('composite', [])
+    slot.id = 'badge'
+    slot.handle = 'badge'
+    if (slot.type === 'composite') {
+      slot.compositeId = 'badge'
+      slot.properties = { unlocked: false }
+    }
+    const main = menu(
+      'main',
+      'Main.menu.json',
+      `function onLoad()
+        print("menu")
+        if parent == nil then print("none") end
+      end`,
+      [slot]
+    )
+    const session = start([main, badge, plate, plateButton], 'main')
+    expect(session.logs.filter((entry) => entry.tone !== 'error').map((entry) => entry.text)).toEqual(['button', 'piece', 'composite', 'menu', 'none'])
+    expect(session.currentOverrides()['badge/play']?.text).toBe('composite menu false')
+    session.activate('badge/play')
+    expect(session.logs.filter((entry) => entry.tone !== 'error').map((entry) => entry.text)).toContain('clicked')
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+  })
+
+  it('calls a function on a component and leaves a local function private', () => {
+    const mark = createMenuComponent('label', [])
+    mark.handle = 'mark'
+    mark.script = `local function hidden()
+end
+function text()
+  print("shadow")
+end
+function greet(name)
+  self.text = name .. " " .. self.type
+  print("called")
+  print(parent.type)
+end
+note = 4
+`
+    const main = menu(
+      'main',
+      'Main.menu.json',
+      `function paint()
+end
+function onLoad()
+  self.mark.greet("Hi")
+  if self.mark.hidden == nil then print("private") end
+  if self.mark.note == nil then print("hidden-value") end
+  if self.mark.paint == nil then print("not-menu") end
+  if self.mark.text == "Hi label" then print("label") end
+end`,
+      [mark]
+    )
+    const session = start([main, plate, plateButton], 'main')
+    expect(session.logs.filter((entry) => entry.tone !== 'error').map((entry) => entry.text)).toEqual([
+      'called', 'menu', 'private', 'hidden-value', 'not-menu', 'label'
+    ])
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+  })
+
+  it('gives a scene component the scene as its parent and does not run onLoad again', () => {
+    const hero = button(
+      'hero',
+      'hero',
+      `function onLoad()
+        print(parent.type)
+        print(parent.name)
+      end`
+    )
+    const town = createAsset('scene', 'Town', 'Town.scene.json', 'town') as SceneAsset
+    town.persistent = true
+    town.components = [hero]
+    town.script = `function onLoad()
+      if parent == nil then print("scene-none") end
+    end`
+    const camera = createMenuComponent('sceneViewer', [])
+    camera.id = 'camera'
+    camera.handle = 'camera'
+    if (camera.type === 'sceneViewer') camera.sceneId = 'town'
+    const main = menu('main', 'Main.menu.json', '', [camera])
+    const next = menu('next', 'Next.menu.json', '', [camera])
+    const session = start([main, next, town, plate, plateButton], 'main')
+    expect(session.logs.filter((entry) => entry.tone !== 'error').map((entry) => entry.text)).toEqual(['scene', 'Town', 'scene-none'])
+    session.navigate('next')
+    expect(session.logs.filter((entry) => entry.text === 'scene')).toHaveLength(1)
+    session.back()
+    expect(session.logs.filter((entry) => entry.text === 'scene')).toHaveLength(1)
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+  })
+
+  it('runs onLoad for a component added from a script before the call returns', () => {
+    const mark = createMenuComponent('label', [])
+    mark.id = 'mark'
+    mark.handle = 'mark'
+    mark.script = `function onLoad()
+      print(parent.type)
+      self.text = "ready"
+    end`
+    const player = createAsset('composite', 'Player', 'Composites/Player.composite.json', 'player-asset') as CompositeAsset
+    player.components = [mark]
+    player.script = `function onLoad()
+      print("load")
+    end`
+    const main = menu(
+      'main',
+      'Main.menu.json',
+      `function onLoad()
+        local actor = game.currentMenu.new.composite("Composites/Player", "player")
+        print("after")
+        print(actor.mark.text)
+        local _, reserved = pcall(function()
+          game.currentMenu.new.label("Hi", "parent")
+        end)
+        print(reserved)
+      end`,
+      []
+    )
+    const session = start([main, player, plate, plateButton], 'main')
+    const notes = session.logs.filter((entry) => entry.tone !== 'error').map((entry) => entry.text)
+    expect(notes.slice(0, 4)).toEqual(['composite', 'load', 'after', 'ready'])
+    expect(notes[4]).toContain('parent is reserved.')
     expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
   })
 

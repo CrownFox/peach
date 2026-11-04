@@ -1,0 +1,20 @@
+{
+  "formatVersion": 2,
+  "id": "ca9289ad-a71c-4665-8197-b41c371fa976",
+  "type": "button",
+  "name": "MainButton",
+  "mode": "nine-panel",
+  "slices": {
+    "left": 13,
+    "right": 12,
+    "top": 12,
+    "bottom": 21
+  },
+  "edgeFill": "stretch",
+  "centerFill": "stretch",
+  "states": {
+    "default": "754e318e-2cb5-4e07-a248-e3b1161c2511",
+    "pressed": null,
+    "disabled": null
+  }
+}

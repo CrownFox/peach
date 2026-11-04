@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "id": "12e02752-a46c-491f-9a87-483eadc77661",
+  "type": "image",
+  "name": "Player",
+  "file": "Images/TX Player.png",
+  "width": 128,
+  "height": 128,
+  "format": "png"
+}

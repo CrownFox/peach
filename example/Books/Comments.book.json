@@ -1,0 +1,118 @@
+{
+  "formatVersion": 2,
+  "id": "bcc53ec7-7f6b-4ce6-b102-09ef9113c67d",
+  "type": "book",
+  "name": "Comments",
+  "fields": [],
+  "chapters": [
+    {
+      "id": "50c30542-6c65-44b8-a58a-4bf4c8d415d9",
+      "name": "Chapter",
+      "pages": [
+        {
+          "id": "580ada09-5a73-41fc-8b1a-6ae5de2daba8",
+          "name": "Load Menu",
+          "values": {},
+          "script": "function onLoad(parent)\nend\n",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "To the left are three components that handle save data.",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "The main component is the \"Save Slot\" component under \"Composites/Save Slot\"",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "In that component is a script for onLoad() and for refresh() to change visibility of the load buttons and display the date/time the save was written. ",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "This uses the built-in save/load which saves and restores the current game state along with the currently loaded menu. There are also custom save slots that can be used to save and load custom data that isn't stored in game.state",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "Keep in mind that not all data in game.state can be saved and restored. For instance, functions cannot be saved and restored. For more complex save data you should use custom save slots and manually handle the game state so custom functions can be reinitialized into game.state",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

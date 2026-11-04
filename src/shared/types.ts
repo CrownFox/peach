@@ -1,6 +1,6 @@
 export const FORMAT_VERSION = 2
 
-export type AssetType = 'menu' | 'button' | 'image' | 'script' | 'panel' | 'collection' | 'book' | 'composite' | 'scene' | 'tileset'
+export type AssetType = 'menu' | 'button' | 'image' | 'script' | 'panel' | 'collection' | 'book' | 'composite' | 'scene' | 'tileset' | 'mixin'
 
 export type PageInputStyle = { text: string; dropdown: string }
 
@@ -207,9 +207,10 @@ export type PageMarks = {
 export type PageTextRun = { type: 'text'; text: string; marks: PageMarks }
 export type PageImageRun = { type: 'image'; id: string; imageId: string | null; height?: number }
 export type PageEvaluateRun = { type: 'evaluate'; id: string; script: string }
+export type PageMixinRun = { type: 'mixin'; id: string; mixinId: string | null; values: Record<string, string> }
 export type PageTextInputRun = { type: 'textInput'; id: string; key: string; placeholder: string; style: string }
 export type PageDropdownRun = { type: 'dropdown'; id: string; key: string; options: string[]; style: string }
-export type PageRun = PageTextRun | PageImageRun | PageEvaluateRun | PageTextInputRun | PageDropdownRun
+export type PageRun = PageTextRun | PageImageRun | PageEvaluateRun | PageMixinRun | PageTextInputRun | PageDropdownRun
 export type PageParagraph = { type: 'paragraph'; align: PageAlign; runs: PageRun[] }
 export type PageConditional = { type: 'conditional'; id: string; script: string; blocks: PageParagraph[] }
 export type PageBlock = PageParagraph | PageConditional
@@ -368,6 +369,17 @@ export type ScriptAsset = {
   source: string
 }
 
+export type MixinShape = 'inline' | 'paragraph'
+
+export type MixinAsset = {
+  id: string
+  type: 'mixin'
+  name: string
+  relativePath: string
+  shape: MixinShape
+  source: string
+}
+
 export type CollectionFieldType = 'text' | 'boolean'
 
 export type CollectionField = {
@@ -425,7 +437,7 @@ export type PageField = {
   default: string | boolean
 }
 
-export type Asset = MenuAsset | ButtonAsset | ImageAsset | ScriptAsset | PanelAsset | CollectionAsset | BookAsset | CompositeAsset | SceneAsset | TilesetAsset
+export type Asset = MenuAsset | ButtonAsset | ImageAsset | ScriptAsset | PanelAsset | CollectionAsset | BookAsset | CompositeAsset | SceneAsset | TilesetAsset | MixinAsset
 
 export type WorkspaceWindow = {
   assetId: string

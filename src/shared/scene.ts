@@ -1,4 +1,4 @@
-import { findPage, previewDisplay, type PageDisplay } from './books'
+import { findPage, mixinFaces, previewDisplay, type PageDisplay } from './books'
 import { compositeById, fittedContent, instanceId, normalizeBox, shiftOrigin, type Box } from './composites'
 import { componentColor, multiplyColor } from './color'
 import { DEFAULT_FONT_FAMILY } from './fonts'
@@ -51,6 +51,7 @@ export type SceneNode = {
   fillColor: string | null
   control: SceneControl | null
   page: PageDisplay | null
+  pageKey: string
   scrollable: boolean
   color: string
   clip: string | null
@@ -535,6 +536,7 @@ function componentNode(
   if (component.type === 'pageViewer') {
     node.text = styledText('', component, 'left', 'center')
     node.page = options?.pages?.[frame.id] ?? previewPage(component, assets)
+    node.pageKey = pageViewerKey(component, override)
     node.scrollable = override?.scrollable ?? component.scrollable
     node.inputStyle = component.inputStyle
     return node
@@ -601,6 +603,7 @@ function emptyNode(frame: { id: string; name: string; x: number; y: number; widt
     fillColor: null,
     control: null,
     page: null,
+    pageKey: '',
     scrollable: true,
     color: '#ffffff',
     clip: null,
@@ -755,6 +758,16 @@ function applyPanel(
   node.centerFill = panel.centerFill
 }
 
+function pageViewerKey(component: Extract<MenuComponent, { type: 'pageViewer' }>, override: ComponentOverride | undefined): string {
+  const book =
+    override?.pageBook !== undefined
+      ? `loaded:${override.pageBook}`
+      : override && 'bookRef' in override
+        ? (override.bookRef ?? '')
+        : (component.bookId ?? '')
+  return `${book}\n${override?.pagePath ?? component.pagePath}`
+}
+
 function previewPage(component: Extract<MenuComponent, { type: 'pageViewer' }>, assets: Map<string, Asset>): PageDisplay {
   const book = component.bookId ? assets.get(component.bookId) : undefined
   if (!book || book.type !== 'book') return { blocks: [], missing: component.bookId ? 'Missing book' : 'Choose a book' }
@@ -763,7 +776,7 @@ function previewPage(component: Extract<MenuComponent, { type: 'pageViewer' }>, 
   if (!found) return { blocks: [], missing: 'Missing page' }
   const images: ImageAsset[] = []
   for (const asset of assets.values()) if (asset.type === 'image') images.push(asset)
-  return previewDisplay(found.page, images)
+  return previewDisplay(found.page, images, mixinFaces(assets.values()))
 }
 
 function styledText(

@@ -1,0 +1,8 @@
+{
+  "formatVersion": 2,
+  "id": "12d55efa-4684-422c-b2f4-01803d50d368",
+  "type": "mixin",
+  "name": "byGender",
+  "shape": "inline",
+  "source": "---@input male\n---@input female\n---@input other\n-- An input is a line at the top, such as ---@input name\n\nfunction value()\n  local gender  = game.state.characters:get(\"player\"):get(\"Gender\")\n  local byGender = {\n    [\"Male\"] = male,\n    [\"Female\"] = female,\n    [\"Non-Binary\"] = other\n  }\n  return byGender[gender]\nend\n"
+}

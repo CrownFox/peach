@@ -1,0 +1,54 @@
+{
+  "formatVersion": 2,
+  "id": "be038144-7a96-49b6-90e8-0ee14dc12158",
+  "name": "Barrel",
+  "width": 32,
+  "height": 64,
+  "gridSize": 16,
+  "snapToGrid": false,
+  "scriptId": null,
+  "script": "function onLoad()\n  self.z = self.y\nend\n\nfunction onUpdate(dt)\nend\n",
+  "components": [
+    {
+      "id": "03618351-70aa-4a8b-a13b-81f1526fe477",
+      "name": "Tile",
+      "x": 0,
+      "y": 32,
+      "width": 32,
+      "height": 32,
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "type": "tile",
+      "tilesetId": "631d2d75-0282-4a03-a362-ab39af026a64",
+      "tileX": 5,
+      "tileY": 5
+    },
+    {
+      "id": "094c90b5-f9f5-497a-83a9-06490873c130",
+      "name": "Collider",
+      "x": 3,
+      "y": 43,
+      "width": 27,
+      "height": 19,
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "solid"
+      ],
+      "enabled": true
+    }
+  ],
+  "type": "composite",
+  "originX": 16,
+  "originY": 53
+}
