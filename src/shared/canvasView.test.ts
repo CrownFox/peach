@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clientToWorld, isMiddleDoubleClick, layoutPoint, panBy, zoomAt } from './canvasView'
+import { actualSize, clientToWorld, fitBounds, fitContent, isMiddleDoubleClick, layoutPoint, panBy, zoomAt } from './canvasView'
 
 describe('canvas view', () => {
   it('keeps the point under the cursor fixed while zooming', () => {
@@ -26,6 +26,18 @@ describe('canvas view', () => {
 
   it('maps a pointer through an outer zoom back into layout pixels', () => {
     expect(layoutPoint(40, 20, 200, 100, 100, 50)).toEqual({ x: 20, y: 10 })
+  })
+
+  it('fits a box that is not at the origin and returns the center to 100%', () => {
+    const bounds = { x: 40, y: 10, width: 200, height: 100 }
+    const framed = fitBounds(400, 300, bounds)
+    const fitted = fitContent(400, 300, bounds.width, bounds.height)
+    expect(framed.zoom).toBe(fitted.zoom)
+    expect(framed.panX).toBeCloseTo(fitted.panX - bounds.x * fitted.zoom)
+    expect(framed.panY).toBeCloseTo(fitted.panY - bounds.y * fitted.zoom)
+    const actual = actualSize({ panX: 12, panY: 8, zoom: 2 }, 200, 100)
+    expect(actual.zoom).toBe(1)
+    expect(clientToWorld(actual, 100, 50)).toEqual(clientToWorld({ panX: 12, panY: 8, zoom: 2 }, 100, 50))
   })
 
   it('treats a second middle press as a double-click when it lands with the first', () => {

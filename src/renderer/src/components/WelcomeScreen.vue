@@ -8,7 +8,7 @@ defineEmits<{ new: []; open: []; openRecent: [path: string]; forgetRecent: [path
 <template>
   <div class="welcome">
     <section class="welcome-card">
-      <div class="mark">P</div>
+      <img class="mark" src="/peach-med.png" alt="" />
       <h1>Peach Game Maker</h1>
       <p>Build menus, buttons, and images, then play the game in the editor before you export it.</p>
       <div class="inline-actions">

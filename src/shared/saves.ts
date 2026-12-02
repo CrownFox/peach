@@ -212,6 +212,13 @@ function downloadText(name: string, text: string): void {
   URL.revokeObjectURL(url)
 }
 
+export function localSlotTime(stored: string): string {
+  const date = new Date(stored)
+  if (Number.isNaN(date.getTime())) return stored
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+}
+
 export function memorySavePort(): SavePort & { files: Record<SaveKind, string | null>; exported: string[] } {
   const files: Record<SaveKind, string | null> = { saves: null, customSaves: null }
   const exported: string[] = []

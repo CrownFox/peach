@@ -85,19 +85,48 @@ async function renderCanvasThumb(canvas: CanvasAsset, assets: Asset[]): Promise<
   ctx.fillStyle = '#14110f'
   ctx.fillRect(0, 0, cssWidth, cssHeight)
   const nodes = buildScene(canvas, assets, { showColliders: false, displayScale: 1 }).filter((node) => node.visible)
-  const loaded = await loadImages(nodes)
-  for (const node of nodes) {
-    const x = (node.x / 100) * cssWidth
-    const y = (node.y / 100) * cssHeight
-    const w = (node.width / 100) * cssWidth
-    const h = (node.height / 100) * cssHeight
-    if (!(w > 0.5) || !(h > 0.5)) continue
-    drawNode(ctx, node, loaded, x, y, w, h, scale, dpr)
-  }
+  const loaded = await loadImages(flattenNodes(nodes))
+  paintThumbNodes(ctx, nodes, loaded, 0, 0, cssWidth, cssHeight, scale, dpr)
   try {
     return view.toDataURL('image/png')
   } catch {
     return ''
+  }
+}
+
+function flattenNodes(nodes: SceneNode[]): SceneNode[] {
+  return nodes.flatMap((node) => [node, ...flattenNodes(node.children ?? [])])
+}
+
+function paintThumbNodes(
+  ctx: CanvasRenderingContext2D,
+  nodes: SceneNode[],
+  loaded: Map<string, HTMLImageElement>,
+  originX: number,
+  originY: number,
+  boxWidth: number,
+  boxHeight: number,
+  scale: number,
+  dpr: number
+): void {
+  for (const node of nodes) {
+    if (!node.visible) continue
+    const x = originX + (node.x / 100) * boxWidth
+    const y = originY + (node.y / 100) * boxHeight
+    const w = (node.width / 100) * boxWidth
+    const h = (node.height / 100) * boxHeight
+    if (!(w > 0.5) || !(h > 0.5)) continue
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(x, y, w, h)
+    ctx.clip()
+    drawNode(ctx, node, loaded, x, y, w, h, scale, dpr)
+    if (node.kind === 'frame') {
+      const contentWidth = w * ((node.contentWidth ?? 100) / 100)
+      const contentHeight = h * ((node.contentHeight ?? 100) / 100)
+      paintThumbNodes(ctx, node.children ?? [], loaded, x, y, contentWidth, contentHeight, scale, dpr)
+    }
+    ctx.restore()
   }
 }
 

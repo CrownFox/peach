@@ -4,6 +4,7 @@ import { isInside, parentPath } from '@shared/paths'
 import type { AssetType, TreeNode } from '@shared/types'
 import { useProjectStore } from '@/stores/project'
 import { useSessionStore } from '@/stores/session'
+import { registerDismiss, registerTreeDelete } from '@/shortcuts'
 import Modal from './Modal.vue'
 import TreeBranch from './TreeBranch.vue'
 
@@ -227,12 +228,22 @@ function setEntry(): void {
   if (node?.assetId) void project.setEntry(node.assetId)
 }
 
+const stopDelete = registerTreeDelete((path) => {
+  const node = findNode(project.tree, path)
+  if (node?.relativePath) deleting.value = node
+})
+const stopDismiss = registerDismiss(() => {
+  menu.value = null
+})
+
 onMounted(() => {
   window.addEventListener('pointerdown', closeMenu)
 })
 onBeforeUnmount(() => {
   window.removeEventListener('pointerdown', closeMenu)
   stopDrag()
+  stopDelete()
+  stopDismiss()
 })
 </script>
 

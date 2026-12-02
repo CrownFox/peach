@@ -2,11 +2,13 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { editor } from 'monaco-editor/editor/editor.api.js'
 import { useProjectStore } from '@/stores/project'
-import { monacoApi, setScriptHints, type ScriptHints } from '@/script/monaco'
 import { scriptFunctions } from '@shared/scriptSuggest'
+import { monacoApi, setScriptHints, type ScriptHints } from '@/script/monaco'
+import { pathCatalog } from '@shared/pathSuggest'
 import { componentProperties } from '@shared/scriptProperties'
 import { isCanvas, type CanvasAsset } from '@shared/types'
-import { canvasComponents, findComponent } from '@shared/zField'
+import { isFrame } from '@shared/frameLayout'
+import { canvasComponents, eachComponent, enclosingFrame, findComponent } from '@shared/zField'
 
 const props = defineProps<{ tab: string }>()
 const project = useProjectStore()
@@ -37,6 +39,18 @@ function componentHandles(canvas: CanvasAsset, seen = new Set<string>()): Script
       const asset = project.asset(component.sceneId)
       if (asset?.type === 'scene') handle.children = componentHandles(asset, next)
     }
+    if (isFrame(component)) handle.children = frameHandles(component)
+    return [handle]
+  })
+}
+
+function frameHandles(frame: { children: CanvasAsset['components'] }): ScriptHints['handles'] {
+  return frame.children.flatMap((component) => {
+    if (!component.handle) return []
+    const handle: ScriptHints['handles'][number] = { name: component.handle, type: component.type }
+    const functions = scriptFunctions(`${referencedScript(component.scriptId)}\n${component.script}`)
+    if (functions.length) handle.functions = functions
+    if (isFrame(component)) handle.children = frameHandles(component)
     return [handle]
   })
 }
@@ -52,9 +66,9 @@ function scriptHosts(scriptId: string): NonNullable<ScriptHints['hosts']> {
   for (const asset of project.assets) {
     if ((asset.type === 'menu' || asset.type === 'scene' || asset.type === 'composite') && asset.scriptId === scriptId) add(asset.type)
     if (!isCanvas(asset)) continue
-    for (const component of canvasComponents(asset.components)) {
+    eachComponent(asset.components, (component) => {
       if (component.scriptId === scriptId) add(component.type)
-    }
+    })
   }
   return hosts
 }
@@ -65,6 +79,26 @@ function referencedScript(id: string | null): string {
 }
 
 function hintsFor(tab: string): ScriptHints {
+  return { ...baseHints(tab), paths: pathCatalog(project.assets), globals: globalFunctionNames() }
+}
+
+function globalFunctionNames(): string[] {
+  const ids = project.meta?.globalScriptIds ?? []
+  const names: string[] = []
+  const seen = new Set<string>()
+  for (const id of ids) {
+    const asset = project.asset(id)
+    if (asset?.type !== 'script') continue
+    for (const name of scriptFunctions(asset.source)) {
+      if (seen.has(name)) continue
+      seen.add(name)
+      names.push(name)
+    }
+  }
+  return names
+}
+
+function baseHints(tab: string): ScriptHints {
   if (tab.startsWith('menu:')) {
     const menu = project.asset(tab.slice(5))
     return { handles: menu && isCanvas(menu) ? componentHandles(menu) : [], self: 'menu' }
@@ -93,15 +127,17 @@ function hintsFor(tab: string): ScriptHints {
     const handles = canvas ? componentHandles(canvas) : []
     const outerProperties = canvas?.type === 'composite' ? componentProperties(referencedScript(canvas.scriptId), canvas.script) : []
     const scene = component?.type === 'sceneViewer' && component.sceneId ? project.asset(component.sceneId) : null
+    const holder = canvas && component ? enclosingFrame(canvas.components, component.id) : null
     if (component) {
       return {
         handles,
         self: component.type,
-        children: scene?.type === 'scene' ? componentHandles(scene) : [],
+        children: scene?.type === 'scene' ? componentHandles(scene) : isFrame(component) ? frameHandles(component) : [],
         suggestProperties: true,
         propertySources: [referencedScript(component.scriptId)],
         outerProperties,
-        parent: canvas?.type === 'menu' || canvas?.type === 'scene' || canvas?.type === 'composite' ? canvas.type : undefined
+        parent: holder ? holder.type : canvas?.type === 'menu' || canvas?.type === 'scene' || canvas?.type === 'composite' ? canvas.type : undefined,
+        parentHandles: holder ? frameHandles(holder) : undefined
       }
     }
     return { handles, self: 'any' }
@@ -151,7 +187,7 @@ onMounted(() => {
     theme: 'peach',
     language: 'lua',
     fontSize: 14,
-    quickSuggestions: { other: true, comments: false, strings: false },
+    quickSuggestions: { other: true, comments: false, strings: true },
     suggestOnTriggerCharacters: true,
     wordBasedSuggestions: 'currentDocument',
     fixedOverflowWidgets: true,
@@ -171,6 +207,8 @@ onMounted(() => {
 })
 
 watch(() => props.tab, (tab) => show(tab))
+watch(() => project.assets, () => setScriptHints(hintsFor(props.tab)), { deep: true })
+watch(() => project.meta?.globalScriptIds, () => setScriptHints(hintsFor(props.tab)))
 watch(() => project.scriptSource(props.tab), () => show(props.tab))
 watch(
   () => project.workspace.openScriptTabs.slice(),

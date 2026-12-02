@@ -1,10 +1,11 @@
 {
-  "formatVersion": 2,
+  "formatVersion": 3,
   "id": "f0616584-52df-45d4-942c-455e133f4693",
-  "type": "menu",
   "name": "Data Modal",
   "width": 1200,
   "height": 800,
+  "gridSize": 16,
+  "snapToGrid": false,
   "scriptId": null,
   "script": "",
   "components": [
@@ -13,7 +14,7 @@
       "name": "Panel",
       "x": 0,
       "y": 0,
-      "width": 264,
+      "width": 289,
       "height": 800,
       "handle": "",
       "scriptId": null,
@@ -27,7 +28,7 @@
     {
       "id": "a7220f40-83b3-4f24-a1c4-c2efb3b0da96",
       "name": "CloseButton",
-      "x": 229,
+      "x": 254,
       "y": 5,
       "width": 30,
       "height": 34,
@@ -42,7 +43,7 @@
       "enabled": true,
       "text": "X",
       "fontFamily": "Arial, sans-serif",
-      "fontSize": 40,
+      "fontSize": 14,
       "color": "#ff0000"
     },
     {
@@ -61,16 +62,18 @@
       "type": "label",
       "text": "Save Data",
       "fontFamily": "Arial, sans-serif",
-      "fontSize": 40,
+      "fontSize": 26,
       "color": "#ffffff",
+      "alignX": "middle",
+      "alignY": "center",
       "panelId": null
     },
     {
       "id": "c2663f4d-b353-45a6-a314-b1be28f1e28f",
       "name": "Slot 1",
-      "x": 6,
-      "y": 56,
-      "width": 251,
+      "x": 16,
+      "y": 64,
+      "width": 256,
       "height": 64,
       "handle": "slot1",
       "scriptId": null,
@@ -87,9 +90,9 @@
     {
       "id": "29df98af-b251-4043-8839-4b7ce8944b56",
       "name": "Slot 2",
-      "x": 7,
-      "y": 121,
-      "width": 251,
+      "x": 16,
+      "y": 144,
+      "width": 256,
       "height": 64,
       "handle": "slot2",
       "scriptId": null,
@@ -106,9 +109,9 @@
     {
       "id": "6b579981-3dc6-42e5-ab69-3cc702c3a636",
       "name": "Slot 3",
-      "x": 7,
-      "y": 189,
-      "width": 251,
+      "x": 16,
+      "y": 224,
+      "width": 256,
       "height": 64,
       "handle": "slot3",
       "scriptId": null,
@@ -122,5 +125,6 @@
       "compositeId": "d5c8a58e-3723-4352-86b3-2e6bee1d8fef",
       "enabled": true
     }
-  ]
+  ],
+  "type": "menu"
 }

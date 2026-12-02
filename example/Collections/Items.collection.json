@@ -1,0 +1,86 @@
+{
+  "formatVersion": 3,
+  "id": "35733b8b-552d-4fad-9623-30c7042dc074",
+  "type": "collection",
+  "name": "Items",
+  "fields": [
+    {
+      "id": "3d121fb0-3687-4754-8ac6-72704f25ca91",
+      "name": "id",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "d72c4db5-ef94-4cc6-b374-59efec8bee06",
+      "name": "Name",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "ab47ad8b-b243-4483-9a3d-687a35ce14fa",
+      "name": "Type",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "12fc9dc8-cf6b-444c-9c93-ab0b10dbd783",
+      "name": "Description",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "b80d2a73-6f1e-4447-9ccb-c45b167ce34d",
+      "name": "Power",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    }
+  ],
+  "masterKeyId": "3d121fb0-3687-4754-8ac6-72704f25ca91",
+  "entries": [
+    {
+      "id": "e02767f4-9e38-474d-884b-6579eb7e58fc",
+      "values": {
+        "3d121fb0-3687-4754-8ac6-72704f25ca91": "sword001",
+        "d72c4db5-ef94-4cc6-b374-59efec8bee06": "Makeshift Sword",
+        "ab47ad8b-b243-4483-9a3d-687a35ce14fa": "weapon",
+        "12fc9dc8-cf6b-444c-9c93-ab0b10dbd783": "A sword made of scrap wood and held together with animal sinew",
+        "b80d2a73-6f1e-4447-9ccb-c45b167ce34d": "5"
+      }
+    },
+    {
+      "id": "301fdcc7-f153-46ad-8a88-b25c7bca698d",
+      "values": {
+        "3d121fb0-3687-4754-8ac6-72704f25ca91": "sword002",
+        "d72c4db5-ef94-4cc6-b374-59efec8bee06": "Bronze Sword",
+        "ab47ad8b-b243-4483-9a3d-687a35ce14fa": "weapon",
+        "12fc9dc8-cf6b-444c-9c93-ab0b10dbd783": "A cheap mass produced sword made of bronze",
+        "b80d2a73-6f1e-4447-9ccb-c45b167ce34d": "10"
+      }
+    },
+    {
+      "id": "1c056b32-a9f3-43b2-b748-d2889bbe5168",
+      "values": {
+        "3d121fb0-3687-4754-8ac6-72704f25ca91": "armor001",
+        "d72c4db5-ef94-4cc6-b374-59efec8bee06": "Makeshift Armor",
+        "ab47ad8b-b243-4483-9a3d-687a35ce14fa": "armor",
+        "12fc9dc8-cf6b-444c-9c93-ab0b10dbd783": "Armor made out of scrap wood and tied together using animal hide",
+        "b80d2a73-6f1e-4447-9ccb-c45b167ce34d": "5"
+      }
+    },
+    {
+      "id": "805693ef-0526-4af5-a388-d42457355af3",
+      "values": {
+        "3d121fb0-3687-4754-8ac6-72704f25ca91": "armor002",
+        "d72c4db5-ef94-4cc6-b374-59efec8bee06": "Leather Armor",
+        "ab47ad8b-b243-4483-9a3d-687a35ce14fa": "armor",
+        "12fc9dc8-cf6b-444c-9c93-ab0b10dbd783": "Cheap leather armor made with tanned deer hides and laced with sinew",
+        "b80d2a73-6f1e-4447-9ccb-c45b167ce34d": "10"
+      }
+    }
+  ]
+}

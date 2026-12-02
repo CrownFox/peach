@@ -4,6 +4,7 @@ import { editor, languages } from 'monaco-editor/editor/editor.api.js'
 import 'monaco-editor/editor/contrib/suggest/browser/suggestController.js'
 import 'monaco-editor/editor/contrib/indentation/browser/indentation.js'
 import { inputStyleCompletions } from '@shared/inputStyleComplete'
+import { pathSegmentEnd, pathSuggestions } from '@shared/pathSuggest'
 import { scriptSuggestions, type ScriptHints, type Suggestion } from '@shared/scriptSuggest'
 
 export type { ScriptHints }
@@ -62,8 +63,22 @@ function ensureMonaco(): void {
   languages.setMonarchTokensProvider('lua', luaTokens)
   registerInputStyleLanguage()
   languages.registerCompletionItemProvider('lua', {
-    triggerCharacters: ['.', ':'],
+    triggerCharacters: ['.', ':', '"', "'", '/'],
     provideCompletionItems(model, position) {
+      const source = model.getValue()
+      const cursor = model.getOffsetAt(position)
+      const path = hints.paths ? pathSuggestions(source.slice(0, cursor), hints.paths, source[cursor] ?? '') : null
+      if (path) {
+        const start = model.getPositionAt(path.from)
+        const stop = model.getPositionAt(pathSegmentEnd(source, cursor))
+        const range = {
+          startLineNumber: start.lineNumber,
+          endLineNumber: stop.lineNumber,
+          startColumn: start.column,
+          endColumn: stop.column
+        }
+        return { suggestions: path.items.map((item) => toCompletion(item, range)) }
+      }
       const line = model.getLineContent(position.lineNumber)
       const word = model.getWordUntilPosition(position)
       const before = line.slice(0, word.startColumn - 1)
@@ -73,9 +88,9 @@ function ensureMonaco(): void {
         startColumn: word.startColumn,
         endColumn: word.endColumn
       }
-      const source = hints.suggestProperties ? model.getValue() : ''
+      const properties = hints.suggestProperties ? source : ''
       return {
-        suggestions: scriptSuggestions(before, hints, source).map((item) => toCompletion(item, range))
+        suggestions: scriptSuggestions(before, hints, properties).map((item) => toCompletion(item, range))
       }
     }
   })
@@ -163,17 +178,23 @@ function registerInputStyleLanguage(): void {
 }
 
 function toCompletion(item: Suggestion, range: languages.CompletionItem['range']): languages.CompletionItem {
+  const pathItem = item.kind === 'folder' || item.kind === 'path'
   return {
     label: item.label,
     kind: completionKind(item.kind),
     insertText: item.insertText,
     detail: item.detail,
     range,
+    filterText: pathItem ? item.label.replace(/\/$/, '') : undefined,
+    sortText: item.kind === 'folder' ? `0${item.label.toLowerCase()}` : pathItem ? `1${item.label.toLowerCase()}` : undefined,
+    command: item.kind === 'folder' ? { id: 'editor.action.triggerSuggest', title: 'Suggest' } : undefined,
     insertTextRules: item.insertText.includes('$') ? languages.CompletionItemInsertTextRule.InsertAsSnippet : undefined
   }
 }
 
 function completionKind(kind: Suggestion['kind']): languages.CompletionItemKind {
+  if (kind === 'folder') return languages.CompletionItemKind.Folder
+  if (kind === 'path') return languages.CompletionItemKind.File
   if (kind === 'field') return languages.CompletionItemKind.Field
   if (kind === 'keyword') return languages.CompletionItemKind.Keyword
   if (kind === 'snippet') return languages.CompletionItemKind.Snippet

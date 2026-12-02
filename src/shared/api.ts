@@ -1,3 +1,4 @@
+import type { ShortcutInput } from './editorShortcuts'
 import type { RecentProject } from './recent'
 import type { AssetType, ExportResult, MutationResult, ProjectSnapshot, Workspace } from './types'
 import type { Asset } from './types'
@@ -26,4 +27,5 @@ export type PeachApi = {
   listRecentProjects: () => Promise<RecentProject[]>
   forgetRecentProject: (projectPath: string) => Promise<RecentProject[]>
   assetUrl: (relativePath: string) => string
+  onEditorShortcut: (listener: (input: ShortcutInput) => void) => () => void
 }

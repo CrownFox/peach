@@ -1,12 +1,13 @@
 {
-  "formatVersion": 2,
+  "formatVersion": 3,
   "id": "d5c8a58e-3723-4352-86b3-2e6bee1d8fef",
-  "type": "composite",
   "name": "Save Slot",
   "width": 400,
   "height": 100,
+  "gridSize": 16,
+  "snapToGrid": false,
   "scriptId": null,
-  "script": "---@property slotNumber integer \"Slot Number\"\n\nfunction onLoad()\n  refresh()\nend\n\n-- Refresh is a global function for the composite's context\n-- Any component a child of this composite can run refresh() as context is inherited\nfunction refresh()\n  local slotInfo = game.slotInfo(slotNumber)\n\n  self.saveButton.visible = true\n  self.loadButton.visible = false\n\n  self.slotText.value = \"Slot \" .. tostring(slotNumber)\n\n  if (slotInfo ~= nil) then\n    self.date.value = slotInfo.time\n    self.loadButton.visible = true\n  else\n    self.date.value = \"No save data\"\n  end\nend\n",
+  "script": "---@property slotNumber integer \"Slot Number\"\n\nfunction onLoad()\n  refresh()\nend\n\n-- Refresh is a global function for the composite's context\n-- Any component a child of this composite can run refresh() as context is inherited\nfunction refresh()\n  local slotInfo = game.slotInfo(slotNumber)\n\n  self.saveButton.visible = true\n  self.loadButton.visible = false\n\n  self.slotText.value = \"Slot \" .. tostring(slotNumber)\n\n  if (slotInfo ~= nil) then\n    local year, month, day, hour, minute = slotInfo.time:match(\"(%d+)%-(%d+)%-(%d+)T(%d+):(%d+)\")\n    self.date.value =  month .. \"/\" .. day .. \"/\" .. year .. \" \" .. hour .. \":\" .. minute\n\n    self.loadButton.visible = true\n  else\n    self.date.value = \"No save data\"\n  end\nend\n",
   "components": [
     {
       "id": "18ce7073-0ff9-482d-903a-a400fb67e1d0",
@@ -58,15 +59,15 @@
       "value": "Slot #",
       "placeholder": "",
       "fontFamily": "Arial, sans-serif",
-      "fontSize": 40,
+      "fontSize": 28,
       "color": "#ffffff",
       "panelId": null
     },
     {
       "id": "5a61f44b-5475-4d60-a9bf-9aaf8a5b60d0",
       "name": "Date",
-      "x": 103,
-      "y": 47,
+      "x": 104,
+      "y": 54,
       "width": 297,
       "height": 40,
       "handle": "date",
@@ -79,15 +80,15 @@
       "value": "Date",
       "placeholder": "",
       "fontFamily": "Arial, sans-serif",
-      "fontSize": 40,
+      "fontSize": 16,
       "color": "#999999",
       "panelId": null
     },
     {
       "id": "cbc0d5f6-8607-4eb8-b8df-793305e1f88b",
       "name": "Save Button",
-      "x": 342,
-      "y": 6,
+      "x": 341,
+      "y": 7,
       "width": 50,
       "height": 43,
       "handle": "saveButton",
@@ -101,14 +102,14 @@
       "enabled": true,
       "text": "Save",
       "fontFamily": "Arial, sans-serif",
-      "fontSize": 40,
+      "fontSize": 12,
       "color": "#000000"
     },
     {
       "id": "07cca858-a496-433b-a99a-043f7fe200f4",
       "name": "Load Button",
-      "x": 292,
-      "y": 6,
+      "x": 290,
+      "y": 7,
       "width": 49,
       "height": 43,
       "handle": "loadButton",
@@ -122,8 +123,11 @@
       "enabled": true,
       "text": "Load",
       "fontFamily": "Arial, sans-serif",
-      "fontSize": 40,
+      "fontSize": 12,
       "color": "#000000"
     }
-  ]
+  ],
+  "type": "composite",
+  "originX": 0,
+  "originY": 0
 }

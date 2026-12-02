@@ -1,4 +1,6 @@
-import type { MenuComponent, ZFieldComponent } from './types'
+import { isFrame, isGrid, nextCell } from './frameLayout'
+import { parseSceneNodeId } from './sceneCamera'
+import type { FrameComponent, MenuComponent, ZFieldComponent } from './types'
 
 export function readZ(component: MenuComponent, override: { z?: number } | undefined): number {
   const value = typeof override?.z === 'number' ? override.z : component.z
@@ -49,15 +51,59 @@ export function findInList(
 ): { component: MenuComponent; field: ZFieldComponent | null } | null {
   for (const component of components) {
     if (component.id === id) return { component, field: null }
-    if (component.type !== 'zField') continue
-    const child = component.children.find((item) => item.id === id && item.type !== 'zField')
-    if (child) return { component: child, field: component }
+    if (component.type === 'zField') {
+      const child = component.children.find((item) => item.id === id && item.type !== 'zField')
+      if (child) return { component: child, field: component }
+      const nested = findInList(component.children, id)
+      if (nested) return nested
+    }
+    if (isFrame(component)) {
+      const nested = findInList(component.children, id)
+      if (nested) return nested
+    }
+  }
+  return null
+}
+
+export function eachComponent(components: readonly MenuComponent[], visit: (component: MenuComponent) => void): void {
+  for (const component of components) {
+    visit(component)
+    if (component.type === 'zField' || isFrame(component)) eachComponent(component.children, visit)
+  }
+}
+
+export function enclosingFrame(components: readonly MenuComponent[], id: string): FrameComponent | null {
+  for (const component of components) {
+    if (isFrame(component)) {
+      if (component.children.some((child) => child.id === id)) return component
+      const nested = enclosingFrame(component.children, id)
+      if (nested) return nested
+    }
+    if (component.type === 'zField') {
+      const nested = enclosingFrame(component.children, id)
+      if (nested) return nested
+    }
   }
   return null
 }
 
 export function findComponent(components: readonly MenuComponent[], id: string): MenuComponent | null {
   return findInList(components, id)?.component ?? null
+}
+
+export function hitComponent(components: readonly MenuComponent[], nodeId: string): MenuComponent | null {
+  const scene = parseSceneNodeId(nodeId)
+  if (scene) return hitComponent(components, scene.viewerId)
+  const parts = nodeId.split('/').filter((part) => part.length > 0)
+  let list: readonly MenuComponent[] = components
+  let found: MenuComponent | null = null
+  for (const part of parts) {
+    const next = findInList(list, part)?.component ?? null
+    if (!next) return found
+    found = next
+    list = isFrame(next) || next.type === 'zField' ? next.children : []
+  }
+  return found
 }
 
 export function enclosingField(components: readonly MenuComponent[], id: string): ZFieldComponent | null {
@@ -95,14 +141,33 @@ export function placeInCanvas(components: MenuComponent[], componentId: string, 
   if (!moving) return false
   if (moving.type === 'zField' && (place === 'inside' || target.field)) return false
   if (place === 'inside') {
-    const field = target.list[target.index]
-    if (!field || field.type !== 'zField' || field.id === moving.id) return false
-    if (source.list === field.children && source.index === field.children.length - 1) return false
-    const [item] = source.list.splice(source.index, 1)
-    if (!item || item.type === 'zField') return false
-    if (typeof item.z !== 'number') item.z = 0
-    field.children.push(item)
-    return true
+    const host = target.list[target.index]
+    if (!host || host.id === moving.id) return false
+    if (host.type === 'zField') {
+      if (source.list === host.children && source.index === host.children.length - 1) return false
+      const [item] = source.list.splice(source.index, 1)
+      if (!item || item.type === 'zField') return false
+      if (typeof item.z !== 'number') item.z = 0
+      host.children.push(item)
+      return true
+    }
+    if (isFrame(host)) {
+      if (moving.type === 'zField') return false
+      const [item] = source.list.splice(source.index, 1)
+      if (!item || item.type === 'zField') return false
+      delete item.z
+      if (isGrid(host)) {
+        const cell = nextCell(
+          host.children.map((child) => ({ id: child.id, row: child.row ?? 0, column: child.column ?? 0 })),
+          host.flow
+        )
+        item.row = cell.row
+        item.column = cell.column
+      }
+      host.children.push(item)
+      return true
+    }
+    return false
   }
   let insertAt = place === 'above' ? target.index + 1 : target.index
   const sameList = source.list === target.list
@@ -119,13 +184,22 @@ export function placeInCanvas(components: MenuComponent[], componentId: string, 
   return true
 }
 
-function slotOf(components: MenuComponent[], id: string): { list: MenuComponent[]; index: number; field: ZFieldComponent | null } | null {
+function slotOf(
+  components: MenuComponent[],
+  id: string,
+  field: ZFieldComponent | null = null
+): { list: MenuComponent[]; index: number; field: ZFieldComponent | null } | null {
   const index = components.findIndex((component) => component.id === id)
-  if (index >= 0) return { list: components, index, field: null }
+  if (index >= 0) return { list: components, index, field }
   for (const component of components) {
-    if (component.type !== 'zField') continue
-    const childIndex = component.children.findIndex((child) => child.id === id && child.type !== 'zField')
-    if (childIndex >= 0) return { list: component.children, index: childIndex, field: component }
+    if (component.type === 'zField') {
+      const nested = slotOf(component.children, id, component)
+      if (nested) return nested
+    }
+    if (isFrame(component)) {
+      const nested = slotOf(component.children, id, field)
+      if (nested) return nested
+    }
   }
   return null
 }

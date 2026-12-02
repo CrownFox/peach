@@ -1,10 +1,11 @@
 import { ownsZ, resolvePiece } from './composites'
+import { frameLocksAxis, isFrame } from './frameLayout'
 import type { AddedMap } from './spawned'
 import { componentColor } from './color'
 import { readShared, writeShared } from './runtime'
 import { assetLocation } from './paths'
 import { findAssetByLocation } from './refs'
-import type { Asset, ButtonAsset, MenuAsset, MenuComponent, TileCell, ToggleGroupComponent } from './types'
+import type { Asset, ButtonAsset, FrameAlignCross, FrameAlignMain, GridFlow, GridSizing, MenuAsset, MenuComponent, ScrollEdge, TileCell, ToggleGroupComponent } from './types'
 
 export type ScriptValue = string | number | boolean | string[] | null
 
@@ -43,6 +44,19 @@ export type ComponentOverride = {
   progressive?: boolean
   rate?: number
   scrollable?: boolean
+  scrollTo?: ScrollEdge
+  row?: number
+  column?: number
+  gap?: number
+  padding?: number
+  alignMain?: FrameAlignMain
+  alignCross?: FrameAlignCross
+  count?: number
+  flow?: GridFlow
+  sizing?: GridSizing
+  cellWidth?: number
+  cellHeight?: number
+  frameStyle?: string
 }
 
 export type SceneOverrides = Record<string, ComponentOverride>
@@ -96,9 +110,23 @@ export function readComponentProperty(
 ): ScriptValue {
   const shared = readShared(component, override, key, displayScale)
   if (shared !== undefined) return shared
-  if ((component.type === 'button' || component.type === 'label' || component.type === 'toggle') && key === 'text') {
+  if ((component.type === 'button' || component.type === 'label' || component.type === 'toggle' || component.type === 'textBlock') && key === 'text') {
     return override?.text ?? component.text
   }
+  if ((component.type === 'textBlock' || isFrame(component)) && key === 'scrollable') return override?.scrollable ?? component.scrollable
+  if ((component.type === 'textBlock' || component.type === 'pageViewer') && key === 'scrollTo') return override?.scrollTo ?? component.scrollTo
+  if (isFrame(component) && (key === 'gap' || key === 'padding')) return typeof override?.[key] === 'number' ? override[key] : component[key]
+  if (isFrame(component) && key === 'alignMain') return override?.alignMain ?? component.alignMain
+  if (isFrame(component) && key === 'alignCross') return override?.alignCross ?? component.alignCross
+  if ((component.type === 'verticalFrame' || component.type === 'horizontalFrame') && key === 'count') {
+    return typeof override?.count === 'number' ? override.count : component.count
+  }
+  if (component.type === 'gridFrame' && key === 'flow') return override?.flow ?? component.flow
+  if (component.type === 'gridFrame' && key === 'sizing') return override?.sizing ?? component.sizing
+  if (component.type === 'gridFrame' && (key === 'cellWidth' || key === 'cellHeight')) {
+    return typeof override?.[key] === 'number' ? override[key] : component[key]
+  }
+  if (isFrame(component) && key === 'frameStyle') return override?.frameStyle ?? component.frameStyle
   if (component.type === 'collider' && key === 'tags') return cleanTags(override?.tags ?? component.tags)
   if (component.type === 'collider' && key === 'shape') return component.shape
   if (component.type === 'image' && key === 'image') {
@@ -165,6 +193,9 @@ export function writeComponentProperty(
   const found = resolvePiece(menu, assets, componentId, added)
   if (!found) throw new Error('That component is no longer on this menu.')
   const component = found.component
+  if ((key === 'x' || key === 'y' || key === 'width' || key === 'height') && framePlaces(menu, assets, componentId, overrides, added, key)) {
+    throw new Error('A frame places this component.')
+  }
   const current: ComponentOverride = { ...(overrides[componentId] ?? {}) }
   if (writeShared(component, current, key, value, assets)) {
     overrides[componentId] = current
@@ -231,7 +262,7 @@ function assignProperty(
   if (component.type === 'zField' && (key === 'x' || key === 'y')) {
     throw new Error('A Z field has no position. Set z on the components inside it.')
   }
-  if ((component.type === 'button' || component.type === 'label' || component.type === 'toggle') && key === 'text') {
+  if ((component.type === 'button' || component.type === 'label' || component.type === 'toggle' || component.type === 'textBlock') && key === 'text') {
     if (typeof value !== 'string') throw new Error('text expects text.')
     current.text = value
     return
@@ -282,9 +313,49 @@ function assignProperty(
     current.progressive = value
     return
   }
-  if (component.type === 'pageViewer' && key === 'scrollable') {
+  if ((component.type === 'pageViewer' || component.type === 'textBlock' || isFrame(component)) && key === 'scrollable') {
     if (typeof value !== 'boolean') throw new Error('scrollable expects true or false.')
     current.scrollable = value
+    return
+  }
+  if ((component.type === 'pageViewer' || component.type === 'textBlock') && key === 'scrollTo') {
+    if (value !== 'start' && value !== 'end') throw new Error('scrollTo expects "start" or "end".')
+    current.scrollTo = value
+    return
+  }
+  if (isFrame(component) && (key === 'gap' || key === 'padding' || key === 'count' || key === 'cellWidth' || key === 'cellHeight')) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error(`${key} expects a number.`)
+    if (key === 'count' && component.type === 'gridFrame') throw new Error('Cannot set count on this gridFrame.')
+    if ((key === 'cellWidth' || key === 'cellHeight') && component.type !== 'gridFrame') throw new Error(`Cannot set ${key} on this ${component.type}.`)
+    if (key === 'count' && component.type !== 'verticalFrame' && component.type !== 'horizontalFrame') throw new Error(`Cannot set count on this ${component.type}.`)
+    if ((key === 'cellWidth' || key === 'cellHeight' || key === 'count') && value < 1) throw new Error(`${key} expects a number of 1 or more.`)
+    if ((key === 'gap' || key === 'padding') && value < 0) throw new Error(`${key} expects a number of 0 or more.`)
+    current[key] = key === 'count' ? Math.round(value) : value
+    return
+  }
+  if (isFrame(component) && key === 'alignMain') {
+    if (value !== 'start' && value !== 'center' && value !== 'end' && value !== 'space-between') throw new Error('alignMain expects start, center, end, or space-between.')
+    current.alignMain = value
+    return
+  }
+  if (isFrame(component) && key === 'alignCross') {
+    if (value !== 'start' && value !== 'center' && value !== 'end' && value !== 'stretch') throw new Error('alignCross expects start, center, end, or stretch.')
+    current.alignCross = value
+    return
+  }
+  if (component.type === 'gridFrame' && key === 'flow') {
+    if (value !== 'row' && value !== 'column') throw new Error('flow expects "row" or "column".')
+    current.flow = value
+    return
+  }
+  if (component.type === 'gridFrame' && key === 'sizing') {
+    if (value !== 'content' && value !== 'fixed') throw new Error('sizing expects "content" or "fixed".')
+    current.sizing = value
+    return
+  }
+  if (isFrame(component) && key === 'frameStyle') {
+    if (typeof value !== 'string') throw new Error('frameStyle expects text.')
+    current.frameStyle = value
     return
   }
   if (component.type === 'pageViewer' && key === 'rate') {
@@ -380,9 +451,11 @@ function fieldKey(component: MenuComponent, key: string): keyof ComponentOverrid
   if (component.type === 'pageViewer' && key === 'book') return 'bookRef'
   if (component.type === 'pageViewer' && key === 'page') return 'pagePath'
   if (component.type === 'pageViewer' && key === 'progressive') return 'progressive'
-  if (component.type === 'pageViewer' && key === 'scrollable') return 'scrollable'
+  if ((component.type === 'pageViewer' || component.type === 'textBlock' || isFrame(component)) && key === 'scrollable') return 'scrollable'
+  if ((component.type === 'pageViewer' || component.type === 'textBlock') && key === 'scrollTo') return 'scrollTo'
   if (component.type === 'pageViewer' && key === 'rate') return 'rate'
-  if (key === 'text' && (component.type === 'button' || component.type === 'label' || component.type === 'toggle')) return 'text'
+  if (key === 'text' && (component.type === 'button' || component.type === 'label' || component.type === 'toggle' || component.type === 'textBlock')) return 'text'
+  if (isFrame(component) && (key === 'gap' || key === 'padding' || key === 'alignMain' || key === 'alignCross' || key === 'count' || key === 'flow' || key === 'sizing' || key === 'cellWidth' || key === 'cellHeight' || key === 'frameStyle')) return key
   if (key === 'enabled' && (component.type === 'button' || component.type === 'composite' || component.type === 'collider')) return 'enabled'
   if (component.type === 'collider' && key === 'tags') return 'tags'
   if (isImageField(key) && component.type === 'button') return key
@@ -427,6 +500,27 @@ function expectAsset(assets: Iterable<Asset>, value: Exclude<ScriptValue, null>,
   if (typeof value !== 'string' || !value) throw new Error(`A ${type} path is required.`)
   if (!findAssetByLocation(assets, value, type)) throw new Error(`No ${type} at "${value}".`)
   return value
+}
+
+function framePlaces(
+  menu: MenuAsset,
+  assets: Iterable<Asset>,
+  componentId: string,
+  overrides: SceneOverrides,
+  added: AddedMap | undefined,
+  axis: 'x' | 'y' | 'width' | 'height'
+): boolean {
+  const slash = componentId.lastIndexOf('/')
+  if (slash < 0) return false
+  const parent = resolvePiece(menu, assets, componentId.slice(0, slash), added)
+  if (!parent || !isFrame(parent.component)) return false
+  const frame = parent.component
+  const frameOverride = overrides[parent.instanceId]
+  const alignCross = frameOverride?.alignCross ?? frame.alignCross
+  if (frame.type === 'gridFrame') {
+    return frameLocksAxis({ ...frame, sizing: frameOverride?.sizing ?? frame.sizing }, axis, alignCross)
+  }
+  return frameLocksAxis({ ...frame, alignCross }, axis, alignCross)
 }
 
 function locationOf(assets: Iterable<Asset>, id: string | null): string | null {

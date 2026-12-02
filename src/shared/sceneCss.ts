@@ -24,6 +24,9 @@ export const SCENE_CSS = `
   text-align: center; pointer-events: none; overflow: hidden; line-height: 1.15;
   padding: 4%; white-space: pre-wrap; overflow-wrap: anywhere;
 }
+.scene-node.kind-textBlock .label { padding: 0; justify-content: flex-start; text-align: left; }
+.scene-node > .frame-scroll { position: absolute; inset: 0; }
+.scene-node > .frame-scroll > .frame-content { position: relative; min-width: 100%; min-height: 100%; }
 .scene-node .meter {
   position: absolute; left: 8%; right: 8%; top: 30%; height: 40%;
   background: rgba(255,255,255,0.08); pointer-events: none; overflow: hidden;

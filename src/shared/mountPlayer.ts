@@ -7,7 +7,7 @@ import { storageSavePort } from './saves'
 import { buildScene, fitFrame } from './scene'
 import { encodeRelative } from './paths'
 import type { Asset, MenuAsset } from './types'
-import { parseAsset } from './assets'
+import { parseAsset, readGlobalScriptIds } from './assets'
 
 type GameFile = {
   name?: string
@@ -15,6 +15,7 @@ type GameFile = {
   icon?: string | null
   entryMenuId?: string | null
   inputStyle?: unknown
+  globalScriptIds?: unknown
   assets?: unknown[]
 }
 
@@ -89,7 +90,7 @@ async function load(container: HTMLElement): Promise<void> {
     stage.style.height = `${fitted.height}px`
     const displayScale = menu.width > 0 ? fitted.width / menu.width : 1
     const modalOpen = session.modals.length > 0
-    syncScene(scene, buildScene(menu, assets, { pressedId, overrides: session.currentOverrides(), pages: session.pages, displayScale, added: session.addedPieces() }), (path) => encodeRelative(path), {
+    syncScene(scene, buildScene(menu, assets, { pressedId, overrides: session.currentOverrides(), pages: session.pages, displayScale, added: session.addedPieces(), placeholders: false }), (path) => encodeRelative(path), {
       interactive: !modalOpen,
       onPressStart: (id) => {
         pressedId = id
@@ -123,7 +124,7 @@ async function load(container: HTMLElement): Promise<void> {
       host.stage.style.width = `${modalFit.width}px`
       host.stage.style.height = `${modalFit.height}px`
       const modalScale = modal.width > 0 ? modalFit.width / modal.width : 1
-      syncScene(host.scene, buildScene(modal, assets, { pressedId, overrides: frame.overrides, pages: session.pages, displayScale: modalScale, added: session.addedPieces(frame) }), (path) => encodeRelative(path), {
+      syncScene(host.scene, buildScene(modal, assets, { pressedId, overrides: frame.overrides, pages: session.pages, displayScale: modalScale, added: session.addedPieces(frame), placeholders: false }), (path) => encodeRelative(path), {
         interactive: index === session.modals.length - 1,
         onPressStart: (id) => {
           pressedId = id
@@ -138,6 +139,7 @@ async function load(container: HTMLElement): Promise<void> {
     })
   }
   session.assetsOf = () => assets
+  session.globalScriptIdsOf = () => readGlobalScriptIds(game.globalScriptIds)
   session.attachSaves(storageSavePort(`peach-saves:${game.name || 'game'}`))
   session.onChange = () => {
     session.refreshPages()

@@ -1,3 +1,4 @@
+import { isFrame } from './frameLayout'
 import { readEnabled } from './runtime'
 import { sceneById } from './sceneCamera'
 import type { Asset, CanvasAsset, CompositeAsset, MenuAsset, MenuComponent, ZFieldComponent } from './types'
@@ -32,6 +33,20 @@ export function compositeById(assets: Iterable<Asset>, id: string | null): Compo
 
 export function instanceId(parent: string, componentId: string): string {
   return parent ? `${parent}/${componentId}` : componentId
+}
+
+function openContainer(
+  component: MenuComponent,
+  assets: Iterable<Asset>,
+  parentKey: string
+): { components: readonly MenuComponent[]; parentKey: string } | null {
+  if (component.type === 'composite') {
+    const asset = compositeById(assets, component.compositeId)
+    if (!asset) return null
+    return { components: asset.components, parentKey: instanceId(parentKey, component.id) }
+  }
+  if (isFrame(component)) return { components: component.children, parentKey: instanceId(parentKey, component.id) }
+  return null
 }
 
 export function letterboxScale(slotWidth: number, slotHeight: number, frameWidth: number, frameHeight: number): number {
@@ -113,11 +128,10 @@ function walkPiece(
     component = found?.component
     if (!component) return null
     if (index === parts.length - 1) break
-    if (component.type !== 'composite') return null
-    const asset = compositeById(assets, component.compositeId)
-    if (!asset) return null
-    parentKey = instanceId(parentKey, component.id)
-    current = asset.components
+    const next = openContainer(component, assets, parentKey)
+    if (!next) return null
+    parentKey = next.parentKey
+    current = next.components
   }
   return component ? { instanceId: instance, component } : null
 }
@@ -139,11 +153,10 @@ function zChild(components: readonly MenuComponent[], id: string, assets: Iterab
     const found = findInList(canvasList(current, added, parentKey, true), parts[index] ?? '')
     if (!found) return false
     if (index === parts.length - 1) return found.field !== null
-    if (found.component.type !== 'composite') return false
-    const asset = compositeById(assets, found.component.compositeId)
-    if (!asset) return false
-    parentKey = instanceId(parentKey, found.component.id)
-    current = asset.components
+    const next = openContainer(found.component, assets, parentKey)
+    if (!next) return false
+    parentKey = next.parentKey
+    current = next.components
   }
   return false
 }
@@ -171,11 +184,10 @@ export function instanceVisible(
     const key = parts.slice(0, index + 1).join('/')
     if ((overrides[key]?.visible ?? found.component.visible) === false) return false
     if (index < parts.length - 1) {
-      if (found.component.type !== 'composite') return false
-      const asset = compositeById(assets, found.component.compositeId)
-      if (!asset) return false
-      parentKey = key
-      components = asset.components
+      const next = openContainer(found.component, assets, parentKey)
+      if (!next) return false
+      parentKey = next.parentKey
+      components = next.components
     }
   }
   return true
@@ -198,15 +210,14 @@ export function instanceEnabled(
     if (!component) return false
     if (found.field && !readEnabled(found.field, overrides[[...parts.slice(0, index), found.field.id].join('/')])) return false
     const key = parts.slice(0, index + 1).join('/')
-    const container = component.type === 'composite' || component.type === 'zField'
+    const container = component.type === 'composite' || component.type === 'zField' || isFrame(component)
     if (container || index === parts.length - 1) enabled = enabled && readEnabled(component, overrides[key])
     if (!enabled) return false
     if (index < parts.length - 1) {
-      if (component.type !== 'composite') return false
-      const asset = compositeById(assets, component.compositeId)
-      if (!asset) return false
-      parentKey = key
-      components = asset.components
+      const next = openContainer(component, assets, parentKey)
+      if (!next) return false
+      parentKey = next.parentKey
+      components = next.components
     }
   }
   return enabled
@@ -234,15 +245,14 @@ export function scenePieceAllows(
     if (mode === 'visible' && (overrides[key]?.visible ?? component.visible) === false) return false
     if (mode === 'enabled' && found.field && !readEnabled(found.field, overrides[`scene:${sceneId}/${[...parts.slice(0, index), found.field.id].join('/')}`])) return false
     if (mode === 'enabled') {
-      const container = component.type === 'composite' || component.type === 'zField'
+      const container = component.type === 'composite' || component.type === 'zField' || isFrame(component)
       if ((container || index === parts.length - 1) && !readEnabled(component, overrides[key])) return false
     }
     if (index < parts.length - 1) {
-      if (component.type !== 'composite') return false
-      const asset = compositeById(assets, component.compositeId)
-      if (!asset) return false
-      parentKey = key
-      components = asset.components
+      const next = openContainer(component, assets, parentKey)
+      if (!next) return false
+      parentKey = next.parentKey
+      components = next.components
     }
   }
   return parts.length > 0
@@ -253,6 +263,10 @@ export function visitPieces(canvas: CanvasAsset, assets: Iterable<Asset>, visit:
     for (const component of directPieces(canvasList(components, added, parent, true))) {
       const id = instanceId(parent, component.id)
       visit({ instanceId: id, component })
+      if (isFrame(component)) {
+        walk(component.children, id, stack)
+        continue
+      }
       if (component.type !== 'composite' || !component.compositeId || stack.includes(component.compositeId)) continue
       const asset = compositeById(assets, component.compositeId)
       if (!asset) continue

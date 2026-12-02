@@ -4,9 +4,9 @@ import { intrinsicSize } from './intrinsicSize'
 import { resizeRect, snapTilemapSize, snapToGrid } from './resize'
 import { fillPicked, fillRegion, lineCells, mapSize, paintAssigned, placedTile, pruneCells, rectangleTiles, stampCells, tileAtPoint, tileRoll, tileSheet, tilemapCellSize } from './tiles'
 import { canvasColliders } from './collisions'
-import { placeInCanvas } from './zField'
+import { hitComponent, placeInCanvas } from './zField'
 import { readComponentProperty, writeComponentProperty, type SceneOverrides } from './overrides'
-import { buildScene, devicePixelScale, fitFrame, fittedBorderWidths, nineSliceLayout, snapNineSlice } from './scene'
+import { buildScene, devicePixelScale, fitFrame, fittedBorderWidths, nineSliceLayout, sceneHits, snapNineSlice } from './scene'
 import { assetLocation, sanitizeFileStem, uniqueName } from './paths'
 import { buildTree, expandFolderPath, planTreeMove, remapMovedPaths } from './tree'
 import type { Asset, ButtonAsset, CompositeAsset, ImageAsset, MenuAsset, SceneAsset } from './types'
@@ -241,6 +241,21 @@ describe('scene', () => {
     expect(fallback[0]?.imagePath).toBe('plate.png')
   })
 
+  it('keeps a hit on the part of a component that hangs off the canvas', () => {
+    const label = createMenuComponent('label', [])
+    label.id = 'mark'
+    label.x = -40
+    label.y = 10
+    label.width = 80
+    label.height = 30
+    const host = { ...menu, components: [label] }
+    const hit = sceneHits(buildScene(host, []), host.width, host.height).find((item) => item.id === 'mark')
+    expect(hit?.x).toBeCloseTo(-40)
+    expect(hit?.y).toBeCloseTo(10)
+    expect(hit?.width).toBeCloseTo(80)
+    expect(hit?.height).toBeCloseTo(30)
+  })
+
   it('places a component from a script position', () => {
     const scene = buildScene(menu, [plate, pressed, buttonAsset], { overrides: { play: { x: 110, y: 40 } } })
     expect(scene[0]?.x).toBeCloseTo((110 / 880) * 100)
@@ -280,7 +295,8 @@ describe('scene', () => {
     expect(pixels[0]?.width).toBeCloseTo((8 / 880) * 100)
     hero.x = 190
     const hidden = buildScene(host, [town])
-    expect(hidden).toEqual([])
+    expect(hidden.map((node) => node.id)).toEqual(['camera'])
+    expect(hidden[0]?.missing).toBeNull()
   })
 
   it('uses play-session text, artwork, and the disabled state', () => {
@@ -560,13 +576,15 @@ describe('documents', () => {
 
   it('reads a game title, author, and icon from project data', () => {
     expect(parseMeta({ name: 'Peach', author: 'Ada', icon: 'game-icon.png', entryMenuId: 'menu' }, 'Folder')).toEqual({
-      formatVersion: 2,
+      formatVersion: 3,
       name: 'Peach',
       author: 'Ada',
       icon: 'game-icon.png',
       entryMenuId: 'menu',
-      inputStyle: { text: '', dropdown: '' }
+      inputStyle: { text: '', dropdown: '' },
+      globalScriptIds: []
     })
+    expect(parseMeta({ name: 'Peach', globalScriptIds: ['math', 'math', '', 'dialog'] }, 'Folder').globalScriptIds).toEqual(['math', 'dialog'])
     expect(parseMeta({ name: 'Peach' }, 'Folder')).toMatchObject({ author: '', icon: null, entryMenuId: null })
   })
 
@@ -596,6 +614,31 @@ describe('documents', () => {
     expect(node?.flipX).toBe(true)
     expect(node?.flipY).toBe(false)
     expect(mapSize(-64, 32, 32, 32)).toEqual({ cols: 2, rows: 1 })
+  })
+
+  it('keeps an empty asset placeholder in the editor and hides it during play', () => {
+    const menu = createAsset('menu', 'Main', 'Main.menu.json', 'menu') as MenuAsset
+    const pic = createMenuComponent('image', [])
+    pic.id = 'pic'
+    const play = createMenuComponent('button', [])
+    play.id = 'play'
+    if (play.type === 'button') play.text = 'Play'
+    const reader = createPageViewerComponent([])
+    reader.id = 'reader'
+    menu.components = [pic, play, reader]
+    const editor = buildScene(menu, [])
+    expect(editor.find((node) => node.id === 'pic')?.missing).toBe('No image')
+    expect(editor.find((node) => node.id === 'play')?.missing).toBe('No button')
+    expect(editor.find((node) => node.id === 'play')?.text?.value).toBe('Play')
+    expect(editor.find((node) => node.id === 'reader')?.page?.missing).toBe('Choose a book')
+    const game = buildScene(menu, [], { placeholders: false })
+    expect(game.find((node) => node.id === 'pic')?.missing).toBeNull()
+    expect(game.find((node) => node.id === 'play')?.missing).toBeNull()
+    expect(game.find((node) => node.id === 'play')?.text?.value).toBe('Play')
+    expect(game.find((node) => node.id === 'reader')?.page?.missing).toBeNull()
+    if (pic.type === 'image') pic.imageId = 'img'
+    const picture = image('img', 'Pattern', 'pattern.image.json', 'pattern.png')
+    expect(buildScene(menu, [picture], { placeholders: false }).find((node) => node.id === 'pic')?.imagePath).toBe('pattern.png')
   })
 })
 
@@ -786,6 +829,48 @@ describe('menu pixels', () => {
     const node = buildScene(placed, []).find((item) => item.kind === 'label')
     expect(node?.text).toMatchObject({ value: 'Hello', alignX: 'right', alignY: 'bottom' })
   })
+
+  it('uses canvas pixels for font size and keeps an older percent the same size', () => {
+    const older = parseAsset(
+      {
+        formatVersion: 2,
+        id: 'menu',
+        type: 'menu',
+        name: 'Main',
+        width: 200,
+        height: 200,
+        components: [
+          { id: 'block', type: 'textBlock', name: 'Text Block', x: 0, y: 0, width: 100, height: 50, text: 'Hi', fontSize: 8 },
+          { id: 'word', type: 'label', name: 'Label', x: 0, y: 0, width: 40, height: 50, text: 'Hi', fontSize: 16 }
+        ]
+      },
+      'Main.menu.json'
+    )
+    if (older.type !== 'menu') throw new Error('menu')
+    expect(older.components.map((item) => ('fontSize' in item ? item.fontSize : 0))).toEqual([4, 8])
+    const current = parseAsset(
+      {
+        formatVersion: 3,
+        id: 'menu',
+        type: 'menu',
+        name: 'Main',
+        width: 688,
+        height: 608,
+        components: [
+          { id: 'block', type: 'textBlock', name: 'Text Block', x: 0, y: 0, width: 688, height: 80, text: 'Hi', fontSize: 16 },
+          { id: 'play', type: 'button', name: 'Play', x: 0, y: 0, width: 80, height: 40, text: 'Play', fontSize: 16 }
+        ]
+      },
+      'Main.menu.json'
+    )
+    if (current.type !== 'menu') throw new Error('menu')
+    expect(current.components.map((item) => ('fontSize' in item ? item.fontSize : 0))).toEqual([16, 16])
+    const nodes = buildScene(current, [])
+    const block = nodes.find((item) => item.kind === 'textBlock')
+    const play = nodes.find((item) => item.kind === 'button')
+    expect(((block?.text?.fontSize ?? 0) / 100) * 80).toBeCloseTo(16)
+    expect(((play?.text?.fontSize ?? 0) / 100) * 40).toBeCloseTo(16)
+  })
 })
 
 describe('component copies', () => {
@@ -972,8 +1057,95 @@ describe('composites', () => {
     if (slot.type === 'composite') slot.compositeId = 'loop'
     composite.components = [slot]
     const scene = buildScene(composite, [composite])
-    expect(scene).toHaveLength(1)
-    expect(scene[0]?.missing).toBe('Composite cycle')
+    expect(scene.map((node) => node.missing)).toEqual(['Composite cycle', null])
+    expect(scene[1]?.id).toBe(slot.id)
+  })
+
+  it('keeps a composite slot clickable across its pieces and its empty area', () => {
+    const child = createMenuComponent('label', [])
+    child.id = 'mark'
+    child.x = 10
+    child.y = 10
+    child.width = 20
+    child.height = 20
+    const filled = createAsset('composite', 'Badge', 'Badge.composite.json', 'badge') as CompositeAsset
+    filled.width = 100
+    filled.height = 100
+    filled.components = [child]
+    const empty = createAsset('composite', 'Empty', 'Empty.composite.json', 'empty') as CompositeAsset
+    empty.width = 40
+    empty.height = 40
+    const slot = createMenuComponent('composite', [])
+    slot.id = 'slot'
+    if (slot.type !== 'composite') throw new Error('slot')
+    slot.compositeId = 'badge'
+    slot.x = 0
+    slot.y = 0
+    slot.width = 100
+    slot.height = 100
+    const blank = createMenuComponent('composite', [slot])
+    blank.id = 'blank'
+    if (blank.type !== 'composite') throw new Error('blank')
+    blank.compositeId = 'empty'
+    blank.x = 200
+    blank.y = 0
+    blank.width = 40
+    blank.height = 40
+    const frame = createMenuComponent('verticalFrame', [slot, blank])
+    frame.id = 'frame'
+    if (frame.type !== 'verticalFrame') throw new Error('frame')
+    frame.x = 0
+    frame.y = 200
+    frame.width = 80
+    frame.height = 80
+    const caption = createMenuComponent('label', [])
+    caption.id = 'caption'
+    caption.width = 40
+    caption.height = 20
+    frame.children = [caption]
+    const menu = createAsset('menu', 'Main', 'Main.menu.json', 'menu') as MenuAsset
+    menu.width = 400
+    menu.height = 400
+    menu.components = [slot, blank, frame]
+    const hits = sceneHits(buildScene(menu, [filled, empty]), menu.width, menu.height)
+    const slotHit = hits.find((item) => item.id === 'slot')
+    const pieceHit = hits.find((item) => item.id === 'slot/mark')
+    expect(slotHit).toMatchObject({ x: 0, y: 0, width: 100, height: 100 })
+    expect(pieceHit).toBeTruthy()
+    expect(hits.findIndex((item) => item.id === 'slot')).toBeLessThan(hits.findIndex((item) => item.id === 'slot/mark'))
+    expect(hits.find((item) => item.id === 'blank')).toMatchObject({ x: 200, y: 0, width: 40, height: 40 })
+    expect(hits.some((item) => item.id === 'frame/caption')).toBe(true)
+    expect(hitComponent(menu.components, 'slot/mark')?.id).toBe('slot')
+    expect(hitComponent(menu.components, 'blank')?.id).toBe('blank')
+    expect(hitComponent(menu.components, 'frame/caption')?.id).toBe('caption')
+  })
+
+  it('selects a scene viewer when the click lands on the scene it shows', () => {
+    const mark = createMenuComponent('label', [])
+    mark.id = 'mark'
+    mark.width = 10
+    mark.height = 10
+    const room = createAsset('scene', 'Room', 'Room.scene.json', 'room') as SceneAsset
+    room.width = 100
+    room.height = 100
+    room.components = [mark]
+    const viewer = createMenuComponent('sceneViewer', [])
+    viewer.id = 'camera'
+    if (viewer.type !== 'sceneViewer') throw new Error('viewer')
+    viewer.sceneId = 'room'
+    viewer.x = 0
+    viewer.y = 0
+    viewer.width = 100
+    viewer.height = 100
+    const menu = createAsset('menu', 'Main', 'Main.menu.json', 'menu') as MenuAsset
+    menu.width = 100
+    menu.height = 100
+    menu.components = [viewer]
+    const hits = sceneHits(buildScene(menu, [room]), menu.width, menu.height)
+    const shown = hits.find((item) => item.id.includes('::'))
+    expect(hits.find((item) => item.id === 'camera')).toMatchObject({ x: 0, y: 0, width: 100, height: 100 })
+    expect(hitComponent(menu.components, shown?.id ?? '')?.id).toBe('camera')
+    expect(hits.findIndex((item) => item.id === 'camera')).toBeLessThan(hits.findIndex((item) => item.id === shown?.id))
   })
 })
 
@@ -1280,7 +1452,7 @@ describe('Z field', () => {
     const field = createMenuComponent('zField', [])
     if (field.type !== 'zField') throw new Error('field')
     field.children = [slot]
-    expect(buildScene(canvas([field]), [group]).map((node) => node.id)).toEqual(['slot/mark'])
+    expect(buildScene(canvas([field]), [group]).map((node) => node.id)).toEqual(['slot/mark', 'slot'])
   })
 
   it('drops a nested field and keeps a child z', () => {

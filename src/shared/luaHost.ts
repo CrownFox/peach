@@ -23,8 +23,9 @@ import {
 } from './collections'
 import { canvasColliders, containingPoint, overlapping, type WorldCollider } from './collisions'
 import { menuPoint, surveyPointer, type MouseTarget, type Point } from './pointer'
-import { componentProperty, componentSharedKeys, componentSpan, readEnabled } from './runtime'
+import { componentCall, componentProperty, componentSharedKeys, componentSpan, readEnabled } from './runtime'
 import { compositeById, instanceEnabled, instanceId, instanceVisible, resolvePiece, scenePieceAllows, visitPieces } from './composites'
+import { childCell, isFrame, isGrid, layoutFrame, moveCell, nextCell } from './frameLayout'
 import { canvasComponents, directPieces, findByHandle, findInList, handleTaken } from './zField'
 import { readComponentProperty, writeComponentProperty, type SceneOverrides, type ScriptValue } from './overrides'
 import { assetLocationOf, findAssetByLocation } from './refs'
@@ -59,6 +60,7 @@ type HostHooks = {
   loadCustom: (index: number) => SavedValue | null
   customInfo: (index: number) => SavedValue | null
   transferSaves: (kind: SaveKind, direction: 'import' | 'export') => void
+  globalScripts: () => string[]
 }
 
 type CompiledScene = {
@@ -66,6 +68,11 @@ type CompiledScene = {
   failed: boolean
   loaded: boolean
   stamp: string
+}
+
+type ProxySlot = {
+  id: number
+  ref: number
 }
 
 type PersistentScene = {
@@ -77,6 +84,7 @@ type PersistentScene = {
   compositeFailed: Set<string>
   overrides: SceneOverrides
   added: AddedMap
+  proxies: Map<string, ProxySlot>
 }
 
 type CompiledMenu = {
@@ -99,12 +107,27 @@ type RuntimeObject =
   | { kind: 'menu'; frame: PlayFrame }
   | { kind: 'component'; frame: PlayFrame; componentId: string }
   | { kind: 'composite'; frame: PlayFrame; instanceId: string }
+  | { kind: 'frame'; frame: PlayFrame; instanceId: string }
   | { kind: 'scene'; frame: PlayFrame; sceneId: string }
 
 const S = (value: string) => to_luastring(value)
 const omitted = Symbol('omit')
 
-const pageViewerOwn = new Set(['loadPage', 'get', 'getInput', 'book', 'page', 'panel', 'progressive', 'rate', 'finished', 'start', 'stop', 'resume', 'finish', 'scrollable'])
+function proxyKey(object: RuntimeObject): string {
+  if (object.kind === 'menu') return 'menu'
+  if (object.kind === 'scene') return `scene\0${object.sceneId}`
+  if (object.kind === 'component') return `component\0${object.componentId}`
+  if (object.kind === 'composite') return `composite\0${object.instanceId}`
+  return `frame\0${object.instanceId}`
+}
+
+function sceneOwnsProxy(sceneId: string, key: string): boolean {
+  if (key === `scene\0${sceneId}`) return true
+  const id = key.slice(key.indexOf('\0') + 1)
+  return id.startsWith(`scene:${sceneId}/`)
+}
+
+const pageViewerOwn = new Set(['loadPage', 'get', 'getInput', 'book', 'page', 'panel', 'progressive', 'rate', 'finished', 'start', 'stop', 'resume', 'finish', 'scrollable', 'scrollTo'])
 
 function pageText(value: ScriptValue | undefined): string {
   if (typeof value === 'string') return value
@@ -116,6 +139,8 @@ function pageText(value: ScriptValue | undefined): string {
 export class LuaHost {
   private readonly state = lauxlib.luaL_newstate()
   private readonly objects = new Map<number, RuntimeObject>()
+  private readonly proxies = new Map<PlayFrame, Map<string, ProxySlot>>()
+  private readonly pins = new Map<string, number>()
   private readonly collections = new Map<number, WorkingCollection>()
   private readonly collectionPaths = new Map<number, string>()
   private readonly books = new Map<number, LoadedBook>()
@@ -145,6 +170,7 @@ export class LuaHost {
   constructor(private readonly hooks: HostHooks) {
     this.openLibraries()
     this.installGame()
+    this.installGlobals()
   }
 
   dispose(): void {
@@ -164,6 +190,7 @@ export class LuaHost {
 
   release(frame: PlayFrame): void {
     this.parkPersistent(frame)
+    this.dropFrameProxies(frame)
     this.dropFrameMethods(frame)
     this.dropKeys(frame)
     this.updateFailed.delete(frame)
@@ -242,17 +269,16 @@ export class LuaHost {
     if (!menu) return
     this.sceneReady = false
     const modal = this.modalFrames.has(frame)
-    if (modal) this.setCurrentModal({ kind: 'menu', frame })
-    else this.setCurrentMenu({ kind: 'menu', frame })
     const stamp = scriptStamp(menu, this.hooks.assets())
     const existing = this.compiled.get(frame)
     if (!existing || existing.stamp !== stamp || runOnLoad) {
       this.release(frame)
       if (modal) this.modalFrames.add(frame)
-      this.compile(frame, menu, stamp)
-    } else {
-      this.adoptPersistent(frame, menu)
     }
+    if (modal) this.setCurrentModal({ kind: 'menu', frame })
+    else this.setCurrentMenu({ kind: 'menu', frame })
+    if (!existing || existing.stamp !== stamp || runOnLoad) this.compile(frame, menu, stamp)
+    else this.adoptPersistent(frame, menu)
     this.refreshProperties(frame)
     this.sceneReady = true
     this.restoreSceneState(frame)
@@ -308,6 +334,16 @@ export class LuaHost {
         this.compilePieces(frame, asset.components, env, id, [...stack, asset.id], componentEnvs, compositeEnvs)
         continue
       }
+      if (isFrame(component)) {
+        const env = this.newEnv(parentRef)
+        componentEnvs.set(id, env)
+        this.setSelf(env, { kind: 'frame', frame, instanceId: id })
+        this.setParent(env, this.containerObject(frame, parent))
+        this.bindProperties(env, component, null)
+        this.runSources(env, sourceFor(this.hooks.assets(), component.scriptId), component.script, component.name)
+        this.compilePieces(frame, component.children, env, id, stack, componentEnvs, compositeEnvs)
+        continue
+      }
       if (component.type === 'composite') continue
       const env = this.newEnv(parentRef)
       componentEnvs.set(id, env)
@@ -332,6 +368,14 @@ export class LuaHost {
         if (!env) continue
         this.setSelf(env, { kind: 'composite', frame, instanceId: id })
         this.callHook(env, 'onLoad', `${asset.name} onLoad`)
+        continue
+      }
+      if (isFrame(component)) {
+        this.runCompositeLoads(frame, component.children, id, stack)
+        const env = compiled.components.get(id)
+        if (!env) continue
+        this.setSelf(env, { kind: 'frame', frame, instanceId: id })
+        this.callHook(env, 'onLoad', `${component.name} onLoad`)
         continue
       }
       if (component.type === 'composite') continue
@@ -451,6 +495,33 @@ export class LuaHost {
     }
     lua.lua_pushcfunction(this.state, (L: unknown) => this.print(L))
     lua.lua_setglobal(this.state, S('print'))
+  }
+
+  private installGlobals(): void {
+    const seen = new Set<string>()
+    for (const id of this.hooks.globalScripts()) {
+      if (!id || seen.has(id)) continue
+      seen.add(id)
+      const asset = this.hooks.assets().find((item) => item.id === id && item.type === 'script')
+      if (!asset || asset.type !== 'script' || !asset.source.trim()) continue
+      this.runGlobal(asset.source, asset.name)
+    }
+  }
+
+  private runGlobal(source: string, name: string): void {
+    const top = lua.lua_gettop(this.state)
+    const bytes = to_luastring(source)
+    if (lauxlib.luaL_loadbuffer(this.state, bytes, bytes.length, S(`@${name} global`)) !== lua.LUA_OK) {
+      this.hooks.log('error', `${name}: ${this.errorText()}`)
+      lua.lua_settop(this.state, top)
+      return
+    }
+    lua.lua_pushglobaltable(this.state)
+    if (lua.lua_setupvalue(this.state, -2, 1) === null) lua.lua_pop(this.state, 1)
+    if (lua.lua_pcall(this.state, 0, 0, 0) !== lua.LUA_OK) {
+      this.hooks.log('error', `${name}: ${this.errorText()}`)
+      lua.lua_settop(this.state, top)
+    }
   }
 
   private installGame(): void {
@@ -791,7 +862,8 @@ export class LuaHost {
         composites,
         compositeFailed,
         overrides,
-        added: this.takeSceneAdded(frame, sceneId)
+        added: this.takeSceneAdded(frame, sceneId),
+        proxies: this.takeSceneProxies(frame, sceneId)
       })
       compiled.scenes.delete(sceneId)
     }
@@ -1031,6 +1103,7 @@ export class LuaHost {
     for (const [key, value] of Object.entries(kept.overrides)) {
       if (key.startsWith(prefix)) frame.overrides[key] = JSON.parse(JSON.stringify(value)) as SceneOverrides[string]
     }
+    this.adoptProxies(frame, kept.proxies)
     const map = this.addedOf(frame)
     for (const [key, list] of Object.entries(kept.added)) map[key] = list
     this.retargetEnv(kept.envRef, compiled.menuRef)
@@ -1041,6 +1114,7 @@ export class LuaHost {
     const kept = this.persistent.get(sceneId)
     this.persistent.delete(sceneId)
     if (!kept) return
+    for (const slot of kept.proxies.values()) this.dropProxySlot(slot)
     for (const ref of kept.components.values()) this.unref(ref)
     for (const ref of kept.composites.values()) this.unref(ref)
     this.unref(kept.envRef)
@@ -1416,7 +1490,7 @@ export class LuaHost {
     loadWorkingCollection(working, changes)
     this.collections.set(id, working)
     this.collectionPaths.set(id, path)
-    this.pushLocked(this.state, (state) => this.collectionIndex(state), [id], 'collection', id)
+    this.pushCollection(this.state, id)
   }
 
   private pushRestoredBook(path: string): number {
@@ -1514,7 +1588,7 @@ export class LuaHost {
       this.nextId += 1
       this.collections.set(id, createWorkingCollection(asset))
       this.collectionPaths.set(id, location)
-      this.pushLocked(L, (state) => this.collectionIndex(state), [id], 'collection', id)
+      this.pushCollection(L, id)
       return 1
     } catch (error) {
       return this.fail(L, error instanceof Error ? error.message : 'Could not load that collection.')
@@ -1615,6 +1689,8 @@ export class LuaHost {
   }
 
   private pushBook(L: unknown, id: number): void {
+    const pin = `book\0${id}`
+    if (this.pushPin(L, pin)) return
     lua.lua_newtable(L)
     lua.lua_newtable(L)
     lua.lua_pushinteger(L, id)
@@ -1627,6 +1703,14 @@ export class LuaHost {
     lua.lua_pushcfunction(L, (state: unknown) => this.fail(state, 'Books cannot be changed from a script.'))
     lua.lua_setfield(L, -2, S('__newindex'))
     lua.lua_setmetatable(L, -2)
+    this.pinTop(L, pin)
+  }
+
+  private pushCollection(L: unknown, id: number): void {
+    const pin = `collection\0${id}`
+    if (this.pushPin(L, pin)) return
+    this.pushLocked(L, (state) => this.collectionIndex(state), [id], 'collection', id)
+    this.pinTop(L, pin)
   }
 
   private bookIndex(L: unknown): number {
@@ -1664,6 +1748,8 @@ export class LuaHost {
   }
 
   private pushPage(L: unknown, bookId: number, path: string): void {
+    const pin = `page\0${bookId}\0${path}`
+    if (this.pushPin(L, pin)) return
     lua.lua_newtable(L)
     lua.lua_newtable(L)
     lua.lua_pushinteger(L, bookId)
@@ -1679,6 +1765,7 @@ export class LuaHost {
     lua.lua_pushcfunction(L, (state: unknown) => this.fail(state, 'Books cannot be changed from a script.'))
     lua.lua_setfield(L, -2, S('__newindex'))
     lua.lua_setmetatable(L, -2)
+    this.pinTop(L, pin)
   }
 
   private pageIndex(L: unknown): number {
@@ -2227,11 +2314,14 @@ export class LuaHost {
 
   private collectionLoad(L: unknown): number {
     try {
-      const working = this.requireWorking(L)
+      const id = lua.lua_tointeger(L, lua.lua_upvalueindex(1))
+      const working = this.collections.get(id)
+      if (!working) throw new Error('That collection is no longer loaded.')
       if (lua.lua_type(L, 2) !== lua.LUA_TSTRING) throw new Error('load expects a save string.')
       const saved = lua.lua_tojsstring(L, 2)
       if (typeof saved !== 'string') throw new Error('load expects a save string.')
       loadWorkingCollection(working, saved)
+      this.dropStaleEntries(id)
       return 0
     } catch (error) {
       return this.fail(L, error instanceof Error ? error.message : 'Could not load that save.')
@@ -2300,7 +2390,10 @@ export class LuaHost {
   }
 
   private pushEntry(L: unknown, collectionId: number, uid: number): void {
+    const pin = `entry\0${collectionId}\0${uid}`
+    if (this.pushPin(L, pin)) return
     this.pushLocked(L, (state) => this.entryIndex(state), [collectionId, uid], 'entry')
+    this.pinTop(L, pin)
   }
 
   private readFieldName(L: unknown, index: number): string {
@@ -2381,17 +2474,11 @@ export class LuaHost {
     return true
   }
 
-  private pushOwnFunction(envRef: number | undefined, key: string): boolean {
-    if (envRef === undefined || !key) return false
+  private writeEnvField(envRef: number, key: string): void {
     this.pushRef(envRef)
-    lua.lua_pushstring(this.state, S(key))
-    lua.lua_rawget(this.state, -2)
-    lua.lua_remove(this.state, -2)
-    if (!lua.lua_isfunction(this.state, -1)) {
-      lua.lua_pop(this.state, 1)
-      return false
-    }
-    return true
+    lua.lua_pushvalue(this.state, 3)
+    lua.lua_setfield(this.state, -2, S(key))
+    lua.lua_pop(this.state, 1)
   }
 
   private pushRef(ref: number): void {
@@ -2513,10 +2600,19 @@ export class LuaHost {
     if (!parent) return { kind: 'menu', frame }
     const sceneRoot = parent.startsWith('scene:') ? parent.slice('scene:'.length) : ''
     if (sceneRoot && !sceneRoot.includes('/')) return { kind: 'scene', frame, sceneId: sceneRoot }
+    const menu = this.menu(frame.menuId)
+    const piece = menu ? resolvePiece(menu, this.hooks.assets(), parent, this.added.get(frame)) : null
+    if (piece && isFrame(piece.component)) return { kind: 'frame', frame, instanceId: parent }
     return { kind: 'composite', frame, instanceId: parent }
   }
 
   private pushProxy(object: RuntimeObject): void {
+    const key = proxyKey(object)
+    const existing = this.proxies.get(object.frame)?.get(key)
+    if (existing) {
+      lua.lua_rawgeti(this.state, lua.LUA_REGISTRYINDEX, existing.ref)
+      return
+    }
     const id = this.nextId
     this.nextId += 1
     this.objects.set(id, object)
@@ -2531,6 +2627,83 @@ export class LuaHost {
     lua.lua_pushinteger(this.state, id)
     lua.lua_setfield(this.state, -2, S('__id'))
     lua.lua_setmetatable(this.state, -2)
+    lua.lua_pushvalue(this.state, -1)
+    const ref = lauxlib.luaL_ref(this.state, lua.LUA_REGISTRYINDEX)
+    let map = this.proxies.get(object.frame)
+    if (!map) {
+      map = new Map()
+      this.proxies.set(object.frame, map)
+    }
+    map.set(key, { id, ref })
+  }
+
+  private dropFrameProxies(frame: PlayFrame): void {
+    const map = this.proxies.get(frame)
+    if (!map) return
+    for (const slot of map.values()) this.dropProxySlot(slot)
+    this.proxies.delete(frame)
+  }
+
+  private dropProxySlot(slot: ProxySlot): void {
+    this.unref(slot.ref)
+    this.objects.delete(slot.id)
+  }
+
+  private takeSceneProxies(frame: PlayFrame, sceneId: string): Map<string, ProxySlot> {
+    const taken = new Map<string, ProxySlot>()
+    const map = this.proxies.get(frame)
+    if (!map) return taken
+    for (const [key, slot] of map) {
+      if (!sceneOwnsProxy(sceneId, key)) continue
+      taken.set(key, slot)
+      map.delete(key)
+    }
+    return taken
+  }
+
+  private adoptProxies(frame: PlayFrame, proxies: Map<string, ProxySlot>): void {
+    if (proxies.size === 0) return
+    let map = this.proxies.get(frame)
+    if (!map) {
+      map = new Map()
+      this.proxies.set(frame, map)
+    }
+    for (const [key, slot] of proxies) {
+      const object = this.objects.get(slot.id)
+      if (object) object.frame = frame
+      map.set(key, slot)
+    }
+    proxies.clear()
+  }
+
+  private pushPin(L: unknown, key: string): boolean {
+    const ref = this.pins.get(key)
+    if (ref === undefined) return false
+    lua.lua_rawgeti(L, lua.LUA_REGISTRYINDEX, ref)
+    return true
+  }
+
+  private pinTop(L: unknown, key: string): void {
+    lua.lua_pushvalue(L, -1)
+    this.pins.set(key, lauxlib.luaL_ref(L, lua.LUA_REGISTRYINDEX))
+  }
+
+  private dropPin(key: string): void {
+    const ref = this.pins.get(key)
+    if (ref === undefined) return
+    this.pins.delete(key)
+    this.unref(ref)
+  }
+
+  private dropStaleEntries(collectionId: number): void {
+    const working = this.collections.get(collectionId)
+    const live = new Set(working?.entries.map((entry) => entry.uid) ?? [])
+    const prefix = `entry\0${collectionId}\0`
+    for (const key of [...this.pins.keys()]) {
+      if (!key.startsWith(prefix)) continue
+      const uid = Number(key.slice(prefix.length))
+      if (!live.has(uid)) this.dropPin(key)
+    }
   }
 
   private indexProxy(L: unknown): number {
@@ -2606,6 +2779,30 @@ export class LuaHost {
       lua.lua_pushnil(L)
       return 1
     }
+    if (object.kind === 'frame') {
+      if (key === 'new') return this.pushConstructors(L)
+      const piece = this.framePiece(object.frame, object.instanceId)
+      const child = key && piece && isFrame(piece.component) ? findByHandle(canvasList(piece.component.children, this.added.get(object.frame), object.instanceId, true), key) : undefined
+      if (child) {
+        this.pushPiece(object.frame, `${object.instanceId}/${child.id}`, child)
+        return 1
+      }
+      if (!piece) {
+        lua.lua_pushnil(L)
+        return 1
+      }
+      if (key === 'remove') return this.pushBound(L, (state) => this.removePiece(state))
+      if (key === 'setPosition') return this.pushBound(L, (state) => this.placeInGrid(state))
+      if ((key === 'x' || key === 'y' || key === 'width' || key === 'height') && this.pushLaidOut(L, object.frame, object.instanceId, key)) return 1
+      if (componentSharedKeys.has(key) || componentProperty(piece.component.type, key)) {
+        this.pushValue(L, readComponentProperty(piece.component, object.frame.overrides[object.instanceId], this.hooks.assets(), key))
+        return 1
+      }
+      const env = this.compiled.get(object.frame)?.components.get(object.instanceId)
+      if (env !== undefined && this.pushRawField(env, key)) return 1
+      lua.lua_pushnil(L)
+      return 1
+    }
     if (key === 'remove') return this.pushBound(L, (state) => this.removePiece(state))
     if (key === 'click') {
       const clicked = this.component(object)
@@ -2622,6 +2819,8 @@ export class LuaHost {
       lua.lua_pushnil(L)
       return 1
     }
+    if (key === 'setPosition') return this.pushBound(L, (state) => this.placeInGrid(state))
+    if ((key === 'x' || key === 'y' || key === 'width' || key === 'height') && this.pushLaidOut(L, object.frame, object.componentId, key)) return 1
     if (component.type === 'zField' && key === 'new') return this.pushConstructors(L)
     if (component.type === 'sceneViewer') {
       if (key === 'new') return this.pushConstructors(L)
@@ -2677,7 +2876,7 @@ export class LuaHost {
     }
     if (!componentProperty(component.type, key)) {
       const env = this.compiled.get(object.frame)?.components.get(object.componentId)
-      if (this.pushOwnFunction(env, key)) return 1
+      if (env !== undefined && this.pushRawField(env, key)) return 1
     }
     this.pushValue(L, readComponentProperty(component, object.frame.overrides[object.componentId], this.hooks.assets(), key, this.displayScale))
     return 1
@@ -2689,6 +2888,7 @@ export class LuaHost {
     if (!object || typeof key !== 'string') return this.fail(L, 'That value cannot be changed from a script.')
     if (object.kind === 'composite') {
       if (key === 'new') return this.fail(L, 'new cannot be changed.')
+      if (key === 'self' || key === 'parent') return this.fail(L, `${key} cannot be changed.`)
       const asset = this.compositeAsset(object.frame, object.instanceId)
       if (key && asset && handleTaken(canvasList(asset.components, this.added.get(object.frame), object.instanceId, true), key, '')) return this.fail(L, 'That value cannot be changed from a script.')
       if (componentSharedKeys.has(key)) {
@@ -2712,13 +2912,21 @@ export class LuaHost {
     }
     if (object.kind === 'menu') {
       if (key === 'new') return this.fail(L, 'new cannot be changed.')
-      if (key === 'type' || key === 'name' || key === 'width' || key === 'height' || key === 'collisionAt') {
+      if (key === 'self' || key === 'parent' || key === 'type' || key === 'name' || key === 'width' || key === 'height' || key === 'collisionAt' || key === 'getMousePosition') {
         return this.fail(L, `${key} cannot be changed.`)
       }
-      return this.fail(L, 'That value cannot be changed from a script.')
+      const menuAsset = this.menu(object.frame.menuId)
+      if (key && menuAsset && handleTaken(canvasList(menuAsset.components, this.added.get(object.frame), '', true), key, '')) {
+        return this.fail(L, 'That value cannot be changed from a script.')
+      }
+      const env = this.compiled.get(object.frame)?.menuRef
+      if (env === undefined) return this.fail(L, 'That value cannot be changed from a script.')
+      this.writeEnvField(env, key)
+      return 0
     }
     if (object.kind === 'scene') {
       if (key === 'new') return this.fail(L, 'new cannot be changed.')
+      if (key === 'self' || key === 'parent') return this.fail(L, `${key} cannot be changed.`)
       const scene = sceneById(this.hooks.assets(), object.sceneId)
       if (key === 'type' || key === 'name' || key === 'width' || key === 'height' || key === 'collisionAt') {
         return this.fail(L, `${key} cannot be changed.`)
@@ -2734,6 +2942,33 @@ export class LuaHost {
       lua.lua_pop(this.state, 1)
       return 0
     }
+    if (object.kind === 'frame') {
+      if (key === 'new') return this.fail(L, 'new cannot be changed.')
+      if (key === 'self' || key === 'parent') return this.fail(L, `${key} cannot be changed.`)
+      const piece = this.framePiece(object.frame, object.instanceId)
+      if (key && piece && isFrame(piece.component) && handleTaken(canvasList(piece.component.children, this.added.get(object.frame), object.instanceId, true), key, '')) {
+        return this.fail(L, 'That value cannot be changed from a script.')
+      }
+      const known = piece ? componentSharedKeys.has(key) || componentProperty(piece.component.type, key) : false
+      if (known) {
+        try {
+          const menu = this.menu(object.frame.menuId)
+          if (!menu) throw new Error('That menu is no longer open.')
+          writeComponentProperty(menu, object.instanceId, object.frame.overrides, key, this.readValue(L, 3), this.hooks.assets(), this.added.get(object.frame))
+          this.hooks.changed()
+        } catch (error) {
+          return this.fail(L, error instanceof Error ? error.message : 'Could not update that value.')
+        }
+        return 0
+      }
+      const env = this.compiled.get(object.frame)?.components.get(object.instanceId)
+      if (env === undefined) return this.fail(L, 'That value cannot be changed from a script.')
+      this.pushRef(env)
+      lua.lua_pushvalue(this.state, 3)
+      lua.lua_setfield(this.state, -2, S(key))
+      lua.lua_pop(this.state, 1)
+      return 0
+    }
     if (object.kind !== 'component') return this.fail(L, 'That value cannot be changed from a script.')
     const component = this.component(object)
     if (component?.type === 'pageViewer' && key === 'finished') return this.fail(L, 'finished cannot be changed.')
@@ -2741,6 +2976,8 @@ export class LuaHost {
       this.storeViewerFunction(object.frame, object.componentId, key)
       return 0
     }
+    if (key === 'self' || key === 'parent' || key === 'new') return this.fail(L, `${key} cannot be changed.`)
+    if (component && componentCall(component.type, key)) return this.fail(L, `${key} cannot be changed.`)
     try {
       const menu = this.menu(object.frame.menuId)
       if (!menu) throw new Error('That menu is no longer open.')
@@ -2750,7 +2987,12 @@ export class LuaHost {
           return this.fail(L, 'That value cannot be changed from a script.')
         }
       }
-      if (key === 'new') return this.fail(L, 'new cannot be changed.')
+      if (component && !componentProperty(component.type, key)) {
+        const env = this.compiled.get(object.frame)?.components.get(object.componentId)
+        if (env === undefined) return this.fail(L, 'That value cannot be changed from a script.')
+        this.writeEnvField(env, key)
+        return 0
+      }
       writeComponentProperty(menu, object.componentId, object.frame.overrides, key, this.readValue(L, 3), this.hooks.assets(), this.added.get(object.frame))
       if (component?.type === 'pageViewer' && key === 'progressive') this.syncProgressive(object.frame, object.componentId)
       this.hooks.changed()
@@ -2780,6 +3022,7 @@ export class LuaHost {
     if (!menu) return this.pushPoint(L, null)
     const survey = surveyPointer(menu, this.hooks.assets(), object.frame.overrides, here, this.displayScale, this.added.get(object.frame))
     if (object.kind === 'composite') return this.pushPoint(L, survey.compositePoint.get(object.instanceId) ?? null)
+    if (object.kind === 'frame') return this.pushPoint(L, survey.framePoint.get(object.instanceId) ?? null)
     return this.pushPoint(L, survey.scenePoint.get(object.sceneId) ?? null)
   }
 
@@ -3159,8 +3402,113 @@ export class LuaHost {
     return 1
   }
 
+  private framePiece(frame: PlayFrame, id: string) {
+    const menu = this.menu(frame.menuId)
+    if (!menu) return null
+    return resolvePiece(menu, this.hooks.assets(), id, this.added.get(frame))
+  }
+
+  private pushLaidOut(L: unknown, frame: PlayFrame, id: string, key: 'x' | 'y' | 'width' | 'height'): boolean {
+    const slash = id.lastIndexOf('/')
+    if (slash < 0) return false
+    const parent = this.framePiece(frame, id.slice(0, slash))
+    if (!parent || !isFrame(parent.component)) return false
+    const added = this.added.get(frame)
+    const kids = canvasList(parent.component.children, added, parent.instanceId, true)
+    const placed = frame.overrides[parent.instanceId]
+    const width = Math.max(1, Math.abs(typeof placed?.width === 'number' ? placed.width : parent.component.width))
+    const height = Math.max(1, Math.abs(typeof placed?.height === 'number' ? placed.height : parent.component.height))
+    const host = this.frameForLayout(parent.component, placed)
+    const laid = layoutFrame(
+      host,
+      width,
+      height,
+      kids.map((child) => {
+        const childId = instanceId(parent.instanceId, child.id)
+        const span = componentSpan(child, frame.overrides[childId])
+        const cell = childCell(child, frame.overrides[childId])
+        return { id: child.id, width: Math.abs(span.width), height: Math.abs(span.height), row: cell.row, column: cell.column }
+      })
+    )
+    const place = laid.places.find((item) => item.id === id.slice(slash + 1))
+    if (!place) return false
+    this.pushValue(L, place[key])
+    return true
+  }
+
+  private frameForLayout(component: MenuComponent, placed: SceneOverrides[string] | undefined): MenuComponent & { type: 'verticalFrame' | 'horizontalFrame' | 'gridFrame' } {
+    if (!isFrame(component)) return component as never
+    const shared = {
+      gap: typeof placed?.gap === 'number' ? placed.gap : component.gap,
+      padding: typeof placed?.padding === 'number' ? placed.padding : component.padding,
+      alignMain: placed?.alignMain ?? component.alignMain,
+      alignCross: placed?.alignCross ?? component.alignCross
+    }
+    if (component.type === 'gridFrame') {
+      return {
+        ...component,
+        ...shared,
+        flow: placed?.flow ?? component.flow,
+        sizing: placed?.sizing ?? component.sizing,
+        cellWidth: typeof placed?.cellWidth === 'number' ? placed.cellWidth : component.cellWidth,
+        cellHeight: typeof placed?.cellHeight === 'number' ? placed.cellHeight : component.cellHeight
+      }
+    }
+    return { ...component, ...shared, count: typeof placed?.count === 'number' ? placed.count : component.count }
+  }
+
+  private placeNewCell(target: SpawnTarget, component: MenuComponent): void {
+    if (!target.parent) return
+    const parent = this.framePiece(target.frame, target.parent)
+    if (!parent || !isGrid(parent.component)) return
+    const kids = canvasList(parent.component.children, this.added.get(target.frame), parent.instanceId, true)
+    const flow = target.frame.overrides[parent.instanceId]?.flow ?? parent.component.flow
+    const cell = nextCell(
+      kids.map((child) => ({ id: child.id, ...childCell(child, target.frame.overrides[instanceId(parent.instanceId, child.id)]) })),
+      flow
+    )
+    component.row = cell.row
+    component.column = cell.column
+  }
+
+  private placeInGrid(L: unknown): number {
+    try {
+      const object = this.objects.get(lua.lua_tointeger(L, lua.lua_upvalueindex(1)))
+      if (!object || (object.kind !== 'component' && object.kind !== 'frame')) throw new Error('setPosition works on a component inside a grid.')
+      const row = this.wholeArg(L, 2, 'setPosition')
+      const column = this.wholeArg(L, 3, 'setPosition')
+      if (row < 1 || column < 1) throw new Error('setPosition expects a row and column of 1 or more.')
+      const componentId = object.kind === 'component' ? object.componentId : object.instanceId
+      const slash = componentId.lastIndexOf('/')
+      if (slash < 0) throw new Error('setPosition works on a component inside a grid.')
+      const parentId = componentId.slice(0, slash)
+      const parent = this.framePiece(object.frame, parentId)
+      if (!parent || !isGrid(parent.component)) throw new Error('setPosition works on a component inside a grid.')
+      const kids = canvasList(parent.component.children, this.added.get(object.frame), parentId, true)
+      const cells = kids.map((child) => ({ id: child.id, ...childCell(child, object.frame.overrides[instanceId(parentId, child.id)]) }))
+      const childId = componentId.slice(slash + 1)
+      if (!cells.some((cell) => cell.id === childId)) throw new Error('setPosition works on a component inside a grid.')
+      const flow = object.frame.overrides[parentId]?.flow ?? parent.component.flow
+      const moved = moveCell(cells, childId, row, column, flow)
+      moved.forEach((cell) => {
+        const before = cells.find((item) => item.id === cell.id)
+        if (before && before.row === cell.row && before.column === cell.column) return
+        const id = instanceId(parentId, cell.id)
+        const current = { ...(object.frame.overrides[id] ?? {}) }
+        current.row = cell.row
+        current.column = cell.column
+        object.frame.overrides[id] = current
+      })
+      this.hooks.changed()
+      return 0
+    } catch (error) {
+      return this.fail(L, error instanceof Error ? error.message : 'Could not move that component.')
+    }
+  }
+
   private pushPiece(frame: PlayFrame, id: string, component: MenuComponent): void {
     if (component.type === 'composite') this.pushProxy({ kind: 'composite', frame, instanceId: id })
+    else if (isFrame(component)) this.pushProxy({ kind: 'frame', frame, instanceId: id })
     else this.pushProxy({ kind: 'component', frame, componentId: id })
   }
 
@@ -3219,6 +3567,7 @@ export class LuaHost {
         throw new Error('That composite is already inside itself.')
       }
       if (target.field) component.z = 0
+      this.placeNewCell(target, component)
       this.adopt(target.frame, this.storageKey(target), component)
       this.compileSpawned(target, component, true)
       this.hooks.changed()
@@ -3257,6 +3606,11 @@ export class LuaHost {
       const parent = `scene:${object.sceneId}`
       return { frame: object.frame, parent, parentRef: env, stack: this.assetStack(object.frame, parent) }
     }
+    if (object.kind === 'frame') {
+      const env = this.compiled.get(object.frame)?.components.get(object.instanceId)
+      if (env === undefined) throw new Error('That frame is no longer open.')
+      return { frame: object.frame, parent: object.instanceId, parentRef: env, stack: this.assetStack(object.frame, object.instanceId) }
+    }
     if (object.kind === 'composite') {
       const env = this.compiled.get(object.frame)?.composites.get(object.instanceId)
       if (env === undefined) throw new Error('That composite is no longer open.')
@@ -3293,7 +3647,12 @@ export class LuaHost {
   }
 
   private authoredAt(target: SpawnTarget): readonly MenuComponent[] {
-    if (!target.parent) return this.menu(target.frame.menuId)?.components ?? []
+    const menu = this.menu(target.frame.menuId)
+    if (menu && target.parent) {
+      const piece = resolvePiece(menu, this.hooks.assets(), target.parent, this.added.get(target.frame))
+      if (piece && isFrame(piece.component)) return piece.component.children
+    }
+    if (!target.parent) return menu?.components ?? []
     if (target.parent.startsWith('scene:') && !target.parent.slice('scene:'.length).includes('/')) {
       return sceneById(this.hooks.assets(), target.parent.slice('scene:'.length))?.components ?? []
     }
@@ -3312,6 +3671,10 @@ export class LuaHost {
     if (!compiled) throw new Error('That canvas is no longer open.')
     this.compilePieces(target.frame, [component], target.parentRef, target.parent, target.stack, compiled.components, compiled.composites)
     if (!live) return
+    if (isFrame(component)) {
+      this.runCompositeLoads(target.frame, [component], target.parent, target.stack, false)
+      return
+    }
     if (component.type === 'composite') {
       this.runCompositeLoads(target.frame, [component], target.parent, target.stack, false)
       const sceneId = target.parent.startsWith('scene:') ? target.parent.slice('scene:'.length).split('/')[0] ?? '' : ''
@@ -3354,6 +3717,9 @@ export class LuaHost {
     if (parent.startsWith('scene:') && !parent.slice('scene:'.length).includes('/')) {
       return compiled.scenes.get(parent.slice('scene:'.length))?.envRef
     }
+    const menu = this.menu(frame.menuId)
+    const piece = menu ? resolvePiece(menu, this.hooks.assets(), parent, this.added.get(frame)) : null
+    if (piece && isFrame(piece.component)) return compiled.components.get(parent)
     return compiled.composites.get(parent)
   }
 
@@ -3383,10 +3749,10 @@ export class LuaHost {
 
   private removePiece(L: unknown): number {
     const object = this.objects.get(lua.lua_tointeger(L, lua.lua_upvalueindex(1)))
-    if (!object || (object.kind !== 'component' && object.kind !== 'composite')) {
+    if (!object || (object.kind !== 'component' && object.kind !== 'composite' && object.kind !== 'frame')) {
       return this.fail(L, 'Only a component added from a script can be removed.')
     }
-    const id = object.kind === 'composite' ? object.instanceId : object.componentId
+    const id = object.kind === 'component' ? object.componentId : object.instanceId
     try {
       this.removeAdded(object.frame, id)
       this.hooks.changed()

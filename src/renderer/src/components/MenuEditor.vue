@@ -1,43 +1,25 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { minimumCanvasSize, rectPercent } from '@shared/assets'
-import { centerContent } from '@shared/canvasView'
+import { centerContent, actualSize, fitContent } from '@shared/canvasView'
 import { storedFromVisual, visualRect } from '@shared/composites'
 import { alignMove, alignResize } from '@shared/align'
 import type { Rect } from '@shared/resize'
 import { resizeRect, snapTilemapSize, snapToGrid } from '@shared/resize'
 import { eraseCells, fillPicked, fillRegion, fitTileSpan, imageForTileset, lineCells, mapSize, mergeAt, paintAssigned, paintCells, placedTile, pruneCells, rectangleTiles, stampCells, tileGrid, tilemapCellSize, tileRoll, tilesetById } from '@shared/tiles'
-import { buildScene } from '@shared/scene'
-import { findComponent, frontOrder } from '@shared/zField'
+import { componentMenu } from '@shared/componentMenu'
+import { frameLocksAxis, isFrame } from '@shared/frameLayout'
+import { buildScene, sceneHits } from '@shared/scene'
+import { enclosingFrame, findComponent, hitComponent } from '@shared/zField'
 import { DEFAULT_MENU_HEIGHT, DEFAULT_MENU_WIDTH, isCanvas, type MenuComponent } from '@shared/types'
 import { fileUrl } from '@/thumbs'
 import { useCanvasView } from '@/canvasView'
+import { registerCanvas, registerDismiss } from '@/shortcuts'
 import { usePlayStore } from '@/stores/play'
 import { useProjectStore } from '@/stores/project'
 import { useSessionStore } from '@/stores/session'
 import AssetSelect from './AssetSelect.vue'
 import SceneView from './SceneView.vue'
-
-const componentTypes: { type: MenuComponent['type']; label: string }[] = [
-  { type: 'image', label: 'Image' },
-  { type: 'button', label: 'Button' },
-  { type: 'panel', label: 'Panel' },
-  { type: 'label', label: 'Label' },
-  { type: 'text', label: 'Text' },
-  { type: 'textarea', label: 'Text area' },
-  { type: 'toggle', label: 'Toggle' },
-  { type: 'toggleGroup', label: 'Toggle group' },
-  { type: 'slider', label: 'Slider' },
-  { type: 'dropdown', label: 'Dropdown' },
-  { type: 'meter', label: 'Meter' },
-  { type: 'pageViewer', label: 'Page viewer' },
-  { type: 'composite', label: 'Composite' },
-  { type: 'sceneViewer', label: 'Scene viewer' },
-  { type: 'tile', label: 'Tile' },
-  { type: 'tilemap', label: 'Tilemap' },
-  { type: 'collider', label: 'Collider' },
-  { type: 'zField', label: 'Z field' }
-]
 
 const props = defineProps<{ menuId: string }>()
 const project = useProjectStore()
@@ -45,9 +27,8 @@ const session = useSessionStore()
 const play = usePlayStore()
 const frameEl = ref<HTMLElement | null>(null)
 const stageEl = ref<HTMLElement | null>(null)
-const { zoom, panning, setView, onPointerDown: onViewPointer, worldStyle, gridStyle, bindWheel } = useCanvasView()
+const { zoom, panning, view, setView, onPointerDown: onViewPointer, worldStyle, gridStyle, bindWheel } = useCanvasView()
 const context = ref<{ x: number; y: number; componentId: string | null; roomOnRight: boolean; submenuTop: number } | null>(null)
-const addOpen = ref(false)
 const menu = computed(() => {
   const asset = project.asset(props.menuId)
   return asset && isCanvas(asset) ? asset : null
@@ -62,9 +43,13 @@ const frame = ref({
   height: menu.value?.height ?? DEFAULT_MENU_HEIGHT
 })
 const palette = computed(() => {
-  let items = menu.value?.type === 'scene' ? componentTypes.filter((item) => item.type !== 'sceneViewer') : componentTypes
-  if (editingField.value) items = items.filter((item) => item.type !== 'zField')
-  return items
+  const target = context.value?.componentId ? findComponent(menu.value?.components ?? [], context.value.componentId) : null
+  const host = target ? (isFrame(target) ? target : enclosingFrame(menu.value?.components ?? [], target.id)) : null
+  return componentMenu({
+    scene: menu.value?.type === 'scene',
+    insideField: editingField.value !== null,
+    insideFrame: host !== null
+  })
 })
 const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']
 const tool = ref<'paint' | 'line' | 'bucket'>('paint')
@@ -191,8 +176,10 @@ const nodes = computed(() => {
 const selected = computed(() => (menu.value ? findComponent(menu.value.components, session.selectedComponentId ?? '') : null))
 const marqueeStyle = computed(() => {
   if (!selected.value || !menu.value) return {}
-  const placed = rectPercent(visualRect(selected.value, project.assets), menu.value.width, menu.value.height)
-  return { left: `${placed.x}%`, top: `${placed.y}%`, width: `${placed.width}%`, height: `${placed.height}%` }
+  const hit = sceneHits(nodes.value, menu.value.width, menu.value.height).find((item) => item.id === selected.value?.id)
+  const placed = hit ?? visualRect(selected.value, project.assets)
+  const percent = rectPercent(placed, menu.value.width, menu.value.height)
+  return { left: `${percent.x}%`, top: `${percent.y}%`, width: `${percent.width}%`, height: `${percent.height}%` }
 })
 const designGridStyle = computed(() => {
   const size = menu.value?.snapToGrid ? menu.value.gridSize : 0
@@ -471,15 +458,50 @@ function beginStroke(cell: { x: number; y: number }): void {
   window.addEventListener('pointerup', up)
 }
 
-function onPointerDown(event: PointerEvent): void {
+function canvasPoint(clientX: number, clientY: number): { x: number; y: number } | null {
+  const bounds = frameEl.value?.getBoundingClientRect()
+  const canvas = menu.value
+  if (!bounds || !canvas || bounds.width <= 0 || bounds.height <= 0) return null
+  return {
+    x: ((clientX - bounds.left) / bounds.width) * canvas.width,
+    y: ((clientY - bounds.top) / bounds.height) * canvas.height
+  }
+}
+
+function noteOutsideClick(event: PointerEvent): void {
+  stopOutside?.()
+  const startX = event.clientX
+  const startY = event.clientY
+  let dragged = false
+  const move = (ev: PointerEvent): void => {
+    const dx = ev.clientX - startX
+    const dy = ev.clientY - startY
+    if (dx * dx + dy * dy > 16) dragged = true
+  }
+  const up = (): void => {
+    stopOutside?.()
+    if (!dragged && !editingField.value) session.selectedComponentId = null
+  }
+  stopOutside = () => {
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerup', up)
+    stopOutside = null
+  }
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', up)
+}
+
+function onPointerDown(event: PointerEvent, outside = false): void {
   if (event.button !== 0) return
   if (!menu.value || !frameEl.value) return
+  const point = canvasPoint(event.clientX, event.clientY)
+  if (!point) return
   const bounds = frameEl.value.getBoundingClientRect()
   const menuW = menu.value.width
   const menuH = menu.value.height
   const handle = editing.value ? null : ((event.target as HTMLElement).dataset.handle ?? null)
-  const xPx = ((event.clientX - bounds.left) / bounds.width) * menuW
-  const yPx = ((event.clientY - bounds.top) / bounds.height) * menuH
+  const xPx = point.x
+  const yPx = point.y
   if (editing.value) {
     const grid = metrics.value
     if (grid && grid.cellW > 0 && grid.cellH > 0) {
@@ -487,15 +509,21 @@ function onPointerDown(event: PointerEvent): void {
       const y = Math.floor((yPx - grid.y) / grid.cellH)
       if (x >= 0 && y >= 0 && x < grid.cols && y < grid.rows) {
         beginStroke({ x, y })
+        tookPointer = true
         return
       }
     }
   }
   const component = handle ? selected.value : pickComponent(xPx, yPx, false)
   if (!component) {
+    if (outside) {
+      noteOutsideClick(event)
+      return
+    }
     if (!editingField.value) session.selectedComponentId = null
     return
   }
+  tookPointer = true
   session.selectedComponentId = component.id
   const drag = {
     id: component.id,
@@ -538,10 +566,21 @@ function onPointerDown(event: PointerEvent): void {
       if (cell && edge) next = snapTilemapSize(drag.rect, next, edge, cell.tileWidth, cell.tileHeight, aspect, fromCenter)
       else if (grid > 0) next = snapToGrid(drag.rect, next, edge, grid, grid, aspect, fromCenter)
     }
+    const holder = menu.value ? enclosingFrame(menu.value.components, drag.id) : null
     if (!edge) {
+      if (holder) return
       project.patchComponent(props.menuId, drag.id, (item) => {
         item.x = drag.storedX + next.x - drag.rect.x
         item.y = drag.storedY + next.y - drag.rect.y
+      })
+      return
+    }
+    if (holder) {
+      const scaleW = drag.rect.width !== 0 ? component.width / drag.rect.width : 1
+      const scaleH = drag.rect.height !== 0 ? component.height / drag.rect.height : 1
+      project.patchComponent(props.menuId, drag.id, (item) => {
+        if (!frameLocksAxis(holder, 'width')) item.width = Math.round(component.width + (next.width - drag.rect.width) * scaleW)
+        if (!frameLocksAxis(holder, 'height')) item.height = Math.round(component.height + (next.height - drag.rect.height) * scaleH)
       })
       return
     }
@@ -674,29 +713,24 @@ function resizeFrame(event: PointerEvent): void {
 }
 
 function componentAt(event: MouseEvent): MenuComponent | null {
-  if (!menu.value || !frameEl.value) return null
-  const bounds = frameEl.value.getBoundingClientRect()
-  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
-    return null
-  }
+  if (!menu.value || !frameEl.value || !stageEl.value) return null
+  const stage = stageEl.value.getBoundingClientRect()
+  if (event.clientX < stage.left || event.clientX > stage.right || event.clientY < stage.top || event.clientY > stage.bottom) return null
   const target = event.target as HTMLElement
   if (target.dataset.handle && selected.value) return selected.value
-  const xPx = ((event.clientX - bounds.left) / bounds.width) * menu.value.width
-  const yPx = ((event.clientY - bounds.top) / bounds.height) * menu.value.height
-  return pickComponent(xPx, yPx, true)
+  const point = canvasPoint(event.clientX, event.clientY)
+  if (!point) return null
+  return pickComponent(point.x, point.y, true)
 }
 
 function pickComponent(xPx: number, yPx: number, skipHidden: boolean): MenuComponent | null {
   if (!menu.value) return null
-  const field = editingField.value
-  const items = field ? frontOrder([field]) : frontOrder(menu.value.components)
-  return (
-    items.find((item) => {
-      if (skipHidden && !item.visible) return false
-      const box = hitRect(item)
-      return xPx >= box.x && xPx <= box.x + box.width && yPx >= box.y && yPx <= box.y + box.height
-    }) ?? null
-  )
+  const hit = sceneHits(nodes.value, menu.value.width, menu.value.height).find((item) => {
+    if (xPx < item.x || xPx > item.x + item.width || yPx < item.y || yPx > item.y + item.height) return false
+    const component = hitComponent(menu.value?.components ?? [], item.id)
+    return component ? !skipHidden || component.visible : false
+  })
+  return hit ? hitComponent(menu.value.components, hit.id) : null
 }
 
 function onContextMenu(event: MouseEvent): void {
@@ -707,7 +741,6 @@ function onContextMenu(event: MouseEvent): void {
   const field = editingField.value
   const inField = !field || (component ? field.children.some((child) => child.id === component.id) : false)
   if (!field || (component && inField)) session.selectedComponentId = component?.id ?? (field ? session.selectedComponentId : null)
-  addOpen.value = false
   const contextId = component && inField ? component.id : null
   context.value = {
     x: Math.min(event.clientX, window.innerWidth - 200),
@@ -721,7 +754,6 @@ function onContextMenu(event: MouseEvent): void {
 function closeContext(event: PointerEvent): void {
   if ((event.target as HTMLElement).closest('.context-menu')) return
   context.value = null
-  addOpen.value = false
 }
 
 function setPersistent(event: Event): void {
@@ -738,8 +770,16 @@ function setMenuScript(id: string | null): void {
 }
 
 function addFromMenu(type: MenuComponent['type']): void {
+  const canvas = menu.value
+  const targetId = context.value?.componentId
   context.value = null
-  addOpen.value = false
+  const target = canvas && targetId ? findComponent(canvas.components, targetId) : null
+  const frame = target && isFrame(target) ? target : target && canvas ? enclosingFrame(canvas.components, target.id) : null
+  if (frame) {
+    if (type === 'zField') return
+    project.addFrameComponent(props.menuId, frame.id, type)
+    return
+  }
   const field = editingField.value
   if (field) {
     if (type === 'zField') return
@@ -767,20 +807,27 @@ function onKey(event: KeyboardEvent): void {
   if (event.key === 'Escape' && (session.tilemapEdit?.startsWith(`${props.menuId}/`) || session.zFieldEdit?.startsWith(`${props.menuId}/`))) {
     finishTiles()
     finishField()
-    return
-  }
-  if ((event.key === 'Delete' || event.key === 'Backspace') && session.selectedComponentId) {
-    project.removeComponent(props.menuId, session.selectedComponentId)
   }
 }
 
 let stopWheel: (() => void) | null = null
+let stopCanvas: (() => void) | null = null
+let stopDismiss: (() => void) | null = null
+let stopOutside: (() => void) | null = null
 let stageObserver: ResizeObserver | null = null
 let placedView = false
+let tookPointer = false
 
-function panStage(event: PointerEvent): boolean {
+function onFrame(event: PointerEvent): boolean {
   const target = event.target instanceof Element ? event.target : null
-  return !target?.closest('.menu-frame, .frame-grip')
+  return !!target?.closest('.menu-frame, .frame-grip')
+}
+
+function onStagePointerDown(event: PointerEvent): void {
+  tookPointer = false
+  if (event.button === 0 && !onFrame(event)) onPointerDown(event, true)
+  if (tookPointer) return
+  onViewPointer(event, (ev) => !onFrame(ev))
 }
 
 function placeFrame(): void {
@@ -793,6 +840,9 @@ function placeFrame(): void {
 onMounted(() => {
   window.addEventListener('keydown', onKey)
   window.addEventListener('pointerdown', closeContext)
+  stopDismiss = registerDismiss(() => {
+    context.value = null
+  })
   if (stageEl.value) {
     stopWheel = bindWheel(stageEl.value)
     stageObserver = new ResizeObserver(() => placeFrame())
@@ -803,9 +853,34 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('pointerdown', closeContext)
+  stopOutside?.()
   stageObserver?.disconnect()
   stopWheel?.()
+  stopCanvas?.()
+  stopDismiss?.()
 })
+
+watch(
+  () => project.workspace.activeTab === scriptKey.value,
+  (active) => {
+    stopCanvas?.()
+    stopCanvas = null
+    if (!active) return
+    stopCanvas = registerCanvas({
+      fit() {
+        const stage = stageEl.value
+        if (!stage) return
+        setView(fitContent(stage.clientWidth, stage.clientHeight, frame.value.width, frame.value.height))
+      },
+      actual() {
+        const stage = stageEl.value
+        if (!stage) return
+        setView(actualSize(view.value, stage.clientWidth, stage.clientHeight))
+      }
+    })
+  },
+  { immediate: true }
+)
 </script>
 
 <template>
@@ -869,15 +944,16 @@ onBeforeUnmount(() => {
       class="menu-stage"
       :class="{ 'is-panning': panning }"
       :style="gridStyle"
-      @pointerdown="onViewPointer($event, panStage)"
+      @pointerdown="onStagePointerDown"
     >
       <div class="menu-world" :style="worldStyle">
         <div class="menu-frame-wrap" :style="{ width: `${frame.width}px`, height: `${frame.height}px` }">
           <div ref="frameEl" class="menu-frame" @pointerdown="onPointerDown" @pointermove="hoverCell = editing ? pointerCell($event) : null" @pointerleave="hoverCell = null">
-            <SceneView :nodes="nodes" />
+            <SceneView :nodes="nodes" show-overflow />
             <div v-if="menu?.snapToGrid" class="design-grid" :style="designGridStyle"></div>
             <div v-if="editing && metrics" class="tilemap-cells" :style="cellGridStyle"></div>
             <div v-if="menu?.type === 'composite'" class="origin-mark" :style="originStyle"></div>
+            <div class="canvas-bound" aria-hidden="true"></div>
             <div class="overlay" :class="{ 'is-painting': editing }">
               <div v-for="ghost in ghosts" :key="ghost.key" class="tile-ghost" :class="{ 'is-erase': ghost.erase }" :style="ghost.style"></div>
               <div v-if="alignGuideStyle.x" class="align-guide align-guide-x" :style="{ left: alignGuideStyle.x }"></div>
@@ -905,10 +981,15 @@ onBeforeUnmount(() => {
         </template>
     </div>
     <div v-if="context" class="context-menu" :style="{ left: `${context.x}px`, top: `${context.y}px` }" @contextmenu.stop.prevent>
-      <div class="context-add">
-        <button type="button" @click.stop="addOpen = !addOpen">Add</button>
-        <div v-if="addOpen" class="context-menu context-submenu" :class="{ 'open-left': !context.roomOnRight }" :style="{ top: `${context.submenuTop}px` }">
-          <button v-for="item in palette" :key="item.type" type="button" @click="addFromMenu(item.type)">{{ item.label }}</button>
+      <div class="mixin-folder context-add">
+        <button type="button">Add</button>
+        <div class="context-menu context-submenu" :class="{ 'open-left': !context.roomOnRight }" :style="{ top: `${context.submenuTop}px` }">
+          <div v-for="group in palette" :key="group.category" class="mixin-folder">
+            <button type="button">{{ group.category }}</button>
+            <div class="context-menu context-submenu" :class="{ 'open-left': !context.roomOnRight }">
+              <button v-for="item in group.items" :key="item.type" type="button" @click="addFromMenu(item.type)">{{ item.label }}</button>
+            </div>
+          </div>
         </div>
       </div>
       <template v-if="context.componentId">

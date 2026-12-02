@@ -8,6 +8,7 @@ import type { LabelAlignX, LabelAlignY, MenuComponent, PageInputStyle } from '@s
 import { usePlayStore } from '@/stores/play'
 import { useProjectStore } from '@/stores/project'
 import AssetSelect from './AssetSelect.vue'
+import CssField from './CssField.vue'
 import InputStyleEditor from './InputStyleEditor.vue'
 
 const labelSpots: { alignX: LabelAlignX; alignY: LabelAlignY; name: string }[] = [
@@ -85,9 +86,19 @@ function setProgressive(event: Event): void {
 function setScrollable(event: Event): void {
   const scrollable = (event.target as HTMLInputElement).checked
   patch((component) => {
-    if (component.type === 'pageViewer') component.scrollable = scrollable
+    if (component.type === 'pageViewer' || component.type === 'textBlock' || component.type === 'verticalFrame' || component.type === 'horizontalFrame' || component.type === 'gridFrame') {
+      component.scrollable = scrollable
+    }
   })
   forget('scrollable')
+}
+
+function setScrollEdge(event: Event): void {
+  const value = (event.target as HTMLSelectElement).value === 'end' ? 'end' : 'start'
+  patch((component) => {
+    if (component.type === 'pageViewer' || component.type === 'textBlock') component.scrollTo = value
+  })
+  forget('scrollTo')
 }
 
 function setTextRate(event: Event): void {
@@ -117,11 +128,47 @@ function setLabelAlign(alignX: LabelAlignX, alignY: LabelAlignY): void {
 }
 
 function setText(event: Event): void {
-  const value = (event.target as HTMLInputElement).value
+  const value = (event.target as HTMLInputElement | HTMLTextAreaElement).value
   patch((component) => {
-    if (component.type === 'label' || component.type === 'toggle') component.text = value
+    if (component.type === 'label' || component.type === 'toggle' || component.type === 'textBlock') component.text = value
   })
   forget('text')
+}
+
+function setFrameNumber(key: 'gap' | 'padding' | 'count' | 'cellWidth' | 'cellHeight', event: Event): void {
+  const value = numberValue(event)
+  if (value === null) return
+  patch((component) => {
+    if (component.type !== 'verticalFrame' && component.type !== 'horizontalFrame' && component.type !== 'gridFrame') return
+    if (key === 'count' && component.type !== 'gridFrame') component.count = Math.max(1, Math.round(value))
+    if (key === 'gap' || key === 'padding') component[key] = Math.max(0, value)
+    if ((key === 'cellWidth' || key === 'cellHeight') && component.type === 'gridFrame') component[key] = Math.max(1, value)
+  })
+}
+
+function setFrameChoice(key: 'alignMain' | 'alignCross' | 'flow' | 'sizing', event: Event): void {
+  const value = (event.target as HTMLSelectElement).value
+  patch((component) => {
+    if (component.type !== 'verticalFrame' && component.type !== 'horizontalFrame' && component.type !== 'gridFrame') return
+    if (key === 'alignMain' && (value === 'start' || value === 'center' || value === 'end' || value === 'space-between')) component.alignMain = value
+    if (key === 'alignCross' && (value === 'start' || value === 'center' || value === 'end' || value === 'stretch')) component.alignCross = value
+    if (component.type === 'gridFrame' && key === 'flow' && (value === 'row' || value === 'column')) component.flow = value
+    if (component.type === 'gridFrame' && key === 'sizing' && (value === 'content' || value === 'fixed')) component.sizing = value
+  })
+}
+
+function setFrameStyle(value: string): void {
+  patch((component) => {
+    if (component.type === 'verticalFrame' || component.type === 'horizontalFrame' || component.type === 'gridFrame') component.frameStyle = value
+  })
+}
+
+function setCell(key: 'row' | 'column', event: Event): void {
+  const value = numberValue(event)
+  if (value === null) return
+  patch((component) => {
+    component[key] = Math.max(1, Math.round(value))
+  })
 }
 
 function setFont(event: Event): void {
@@ -135,8 +182,7 @@ function setFontSize(event: Event): void {
   const value = numberValue(event)
   if (value === null) return
   patch((component) => {
-    const min = component.type === 'pageViewer' ? 1 : 8
-    if ('fontFamily' in component) component.fontSize = Math.min(80, Math.max(min, value))
+    if ('fontFamily' in component) component.fontSize = Math.min(999, Math.max(1, Math.round(value)))
   })
 }
 
@@ -290,9 +336,92 @@ function toggleSelected(id: string, event: Event): void {
       <span>Scrollable</span>
     </label>
     <label class="field">
+      <span class="field-label">Scroll to</span>
+      <select :value="component.scrollTo" @change="setScrollEdge">
+        <option value="start">Start</option>
+        <option value="end">End</option>
+      </select>
+    </label>
+    <label class="field">
       <span class="field-label">Characters / second</span>
       <input type="number" min="1" max="1000" :value="component.rate" @change="setTextRate" />
     </label>
+  </template>
+  <template v-if="component.type === 'textBlock'">
+    <label class="field">
+      <span class="field-label">Text</span>
+      <textarea :value="component.text" rows="6" @change="setText"></textarea>
+    </label>
+    <label class="check">
+      <input type="checkbox" :checked="component.scrollable" @change="setScrollable" />
+      <span>Scrollable</span>
+    </label>
+    <label class="field">
+      <span class="field-label">Scroll to</span>
+      <select :value="component.scrollTo" @change="setScrollEdge">
+        <option value="start">Start</option>
+        <option value="end">End</option>
+      </select>
+    </label>
+  </template>
+  <template v-if="component.type === 'verticalFrame' || component.type === 'horizontalFrame' || component.type === 'gridFrame'">
+    <label class="check">
+      <input type="checkbox" :checked="component.scrollable" @change="setScrollable" />
+      <span>Scrollable</span>
+    </label>
+    <div class="grid-2">
+      <label class="field"><span class="field-label">Gap</span><input type="number" min="0" :value="component.gap" @change="setFrameNumber('gap', $event)" /></label>
+      <label class="field"><span class="field-label">Padding</span><input type="number" min="0" :value="component.padding" @change="setFrameNumber('padding', $event)" /></label>
+      <label v-if="component.type !== 'gridFrame'" class="field">
+        <span class="field-label">{{ component.type === 'verticalFrame' ? 'Columns' : 'Rows' }}</span>
+        <input type="number" min="1" step="1" :value="component.count" @change="setFrameNumber('count', $event)" />
+      </label>
+    </div>
+    <label class="field">
+      <span class="field-label">Main align</span>
+      <select :value="component.alignMain" @change="setFrameChoice('alignMain', $event)">
+        <option value="start">Start</option>
+        <option value="center">Center</option>
+        <option value="end">End</option>
+        <option value="space-between">Space between</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="field-label">Cross align</span>
+      <select :value="component.alignCross" @change="setFrameChoice('alignCross', $event)">
+        <option value="stretch">Stretch</option>
+        <option value="start">Start</option>
+        <option value="center">Center</option>
+        <option value="end">End</option>
+      </select>
+    </label>
+    <template v-if="component.type === 'gridFrame'">
+      <label class="field">
+        <span class="field-label">Flow</span>
+        <select :value="component.flow" @change="setFrameChoice('flow', $event)">
+          <option value="row">Row, then column</option>
+          <option value="column">Column, then row</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">Cell size</span>
+        <select :value="component.sizing" @change="setFrameChoice('sizing', $event)">
+          <option value="content">Content</option>
+          <option value="fixed">Fixed</option>
+        </select>
+      </label>
+      <div v-if="component.sizing === 'fixed'" class="grid-2">
+        <label class="field"><span class="field-label">Cell width</span><input type="number" min="1" :value="component.cellWidth" @change="setFrameNumber('cellWidth', $event)" /></label>
+        <label class="field"><span class="field-label">Cell height</span><input type="number" min="1" :value="component.cellHeight" @change="setFrameNumber('cellHeight', $event)" /></label>
+      </div>
+    </template>
+    <CssField v-if="!component.panelId" :source="component.frameStyle" hint="Used when this frame has no panel. Padding and gap stay on the fields above." @change="setFrameStyle" />
+  </template>
+  <template v-if="typeof component.row === 'number' && typeof component.column === 'number'">
+    <div class="grid-2">
+      <label class="field"><span class="field-label">Row</span><input type="number" min="1" step="1" :value="component.row" @change="setCell('row', $event)" /></label>
+      <label class="field"><span class="field-label">Column</span><input type="number" min="1" step="1" :value="component.column" @change="setCell('column', $event)" /></label>
+    </div>
   </template>
   <template v-if="component.type === 'label' || component.type === 'toggle'">
     <label class="field">
@@ -383,8 +512,8 @@ function toggleSelected(id: string, event: Event): void {
     </label>
     <div class="grid-2">
       <label class="field">
-        <span class="field-label">Font size %</span>
-        <input type="number" :min="component.type === 'pageViewer' ? 1 : 8" max="80" :value="component.fontSize" @change="setFontSize" />
+        <span class="field-label">Font size</span>
+        <input type="number" min="1" max="999" :value="component.fontSize" @change="setFontSize" />
       </label>
       <label class="field">
         <span class="field-label">Text color</span>

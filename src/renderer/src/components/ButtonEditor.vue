@@ -54,7 +54,7 @@ const nodes = computed(() => {
           enabled: true,
           text: '',
           fontFamily: DEFAULT_FONT_FAMILY,
-          fontSize: 40,
+          fontSize: 26,
           color: '#ffffff',
           tint: '#ffffff',
           visible: true

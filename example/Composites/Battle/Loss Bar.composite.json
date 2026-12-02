@@ -1,0 +1,53 @@
+{
+  "formatVersion": 3,
+  "id": "a441f6f8-b02d-4d06-8b51-b7433b4e3b7a",
+  "name": "Loss Bar",
+  "width": 688,
+  "height": 80,
+  "gridSize": 8,
+  "snapToGrid": true,
+  "scriptId": null,
+  "script": "function onLoad()\n  if (game.state.battleData.state == \"Loss\") then\n    self.visible = true\n  else\n    self.visible = false\n  end\nend\n\nfunction onShow()\nend\n\nfunction onUpdate(dt)\nend\n",
+  "components": [
+    {
+      "id": "786f8d3d-7c4a-483a-8952-1e3398071f9c",
+      "name": "Panel",
+      "x": 0,
+      "y": 0,
+      "width": 688,
+      "height": 80,
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#9e9e9e",
+      "visible": true,
+      "type": "panel",
+      "panelId": "3730d64f-ecfb-4321-b0c4-672aee1ed525"
+    },
+    {
+      "id": "8d425876-2815-4b90-8969-f1faf084df41",
+      "name": "Main Menu Button",
+      "x": 16,
+      "y": 16,
+      "width": 152,
+      "height": 48,
+      "handle": "",
+      "scriptId": null,
+      "script": "-- function greet() can be called on this component from outside. local function stays private.\n-- self.x        horizontal position, in the same pixels as the editor\n-- self.y        vertical position, in the same pixels as the editor\n-- self.width    width. A negative width flips left to right\n-- self.height   height. A negative height flips top to bottom\n-- self.z        draw order inside a Z field. Higher draws in front\n-- self.visible  true or false. False hides this component\n-- self.enabled  true or false. False means the player cannot use this\n-- self.color    a color such as \"#ff8800\". White \"#ffffff\" leaves this unchanged\n-- self.type     the component type. It cannot be changed\n-- self.name     the name from the editor. It cannot be changed\n-- parent       the menu, scene, composite, or frame this component sits on\n-- onMouseDown, onMouseUp, onMouseEnter, and onMouseLeave follow the pointer.\n-- game.getMousePosition() returns x and y on the open menu.\n-- Called when this button is clicked.\n-- self.text           the label\n-- self.enabled        true or false. False shows the disabled image and ignores clicks.\n-- self.button         a button path, such as \"ui/Continue\"\n-- self.defaultImage   an image path\n-- self.pressedImage   an image path\n-- self.disabledImage  an image path\n-- self:click()        runs onInteract\nfunction onLoad()\n\nend\nfunction onInteract()\n  game.openMenu(\"Menus/Main Menu\")\nend\n",
+      "properties": {},
+      "tint": "#767676",
+      "visible": true,
+      "type": "button",
+      "buttonId": "ca9289ad-a71c-4665-8197-b41c371fa976",
+      "enabled": true,
+      "text": "Main Menu",
+      "fontFamily": "Arial, sans-serif",
+      "fontSize": 16,
+      "color": "#ffffff"
+    }
+  ],
+  "type": "composite",
+  "originX": 0,
+  "originY": 0
+}

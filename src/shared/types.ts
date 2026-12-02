@@ -1,4 +1,4 @@
-export const FORMAT_VERSION = 2
+export const FORMAT_VERSION = 3
 
 export type AssetType = 'menu' | 'button' | 'image' | 'script' | 'panel' | 'collection' | 'book' | 'composite' | 'scene' | 'tileset' | 'mixin'
 
@@ -11,6 +11,7 @@ export type ProjectMeta = {
   icon: string | null
   entryMenuId: string | null
   inputStyle: PageInputStyle
+  globalScriptIds: string[]
 }
 
 export type ButtonSlices = {
@@ -83,6 +84,8 @@ export type ComponentBase = {
   tint: string
   visible: boolean
   z?: number
+  row?: number
+  column?: number
 }
 
 export type ImageFit = 'stretch' | 'tile'
@@ -217,6 +220,12 @@ export type PageBlock = PageParagraph | PageConditional
 
 export const DEFAULT_TEXT_RATE = 40
 
+export type ScrollEdge = 'start' | 'end'
+export type FrameAlignMain = 'start' | 'center' | 'end' | 'space-between'
+export type FrameAlignCross = 'start' | 'center' | 'end' | 'stretch'
+export type GridFlow = 'row' | 'column'
+export type GridSizing = 'content' | 'fixed'
+
 export type PageViewerComponent = ComponentBase & {
   type: 'pageViewer'
   bookId: string | null
@@ -228,8 +237,43 @@ export type PageViewerComponent = ComponentBase & {
   progressive: boolean
   rate: number
   scrollable: boolean
+  scrollTo: ScrollEdge
   inputStyle: PageInputStyle
 }
+
+export type TextBlockComponent = ComponentBase & {
+  type: 'textBlock'
+  text: string
+  fontFamily: string
+  fontSize: number
+  color: string
+  panelId: string | null
+  scrollable: boolean
+  scrollTo: ScrollEdge
+}
+
+type FrameFields = {
+  children: MenuComponent[]
+  scrollable: boolean
+  gap: number
+  padding: number
+  alignMain: FrameAlignMain
+  alignCross: FrameAlignCross
+  panelId: string | null
+  frameStyle: string
+}
+
+export type VerticalFrameComponent = ComponentBase & FrameFields & { type: 'verticalFrame'; count: number }
+export type HorizontalFrameComponent = ComponentBase & FrameFields & { type: 'horizontalFrame'; count: number }
+export type GridFrameComponent = ComponentBase &
+  FrameFields & {
+    type: 'gridFrame'
+    flow: GridFlow
+    sizing: GridSizing
+    cellWidth: number
+    cellHeight: number
+  }
+export type FrameComponent = VerticalFrameComponent | HorizontalFrameComponent | GridFrameComponent
 
 export type CompositeComponent = ComponentBase & {
   type: 'composite'
@@ -296,6 +340,10 @@ export type MenuComponent =
   | TilemapComponent
   | ColliderComponent
   | ZFieldComponent
+  | TextBlockComponent
+  | VerticalFrameComponent
+  | HorizontalFrameComponent
+  | GridFrameComponent
 
 export const DEFAULT_MENU_WIDTH = 880
 export const DEFAULT_MENU_HEIGHT = 495

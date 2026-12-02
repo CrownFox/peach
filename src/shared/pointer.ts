@@ -1,4 +1,5 @@
 import { fittedContent, instanceId, normalizeBox, shiftOrigin, type Box } from './composites'
+import { childCell, isFrame, layoutFrame } from './frameLayout'
 import { canvasList, type AddedMap } from './spawned'
 import { componentSpan, readEnabled } from './runtime'
 import { fitFrame } from './scene'
@@ -86,6 +87,7 @@ export type PointerSurvey = {
   targets: MouseTarget[]
   compositePoint: Map<string, Point>
   scenePoint: Map<string, Point>
+  framePoint: Map<string, Point>
 }
 
 export function surveyPointer(
@@ -99,6 +101,7 @@ export function surveyPointer(
   const byId = new Map<string, Asset>()
   for (const asset of assets) byId.set(asset.id, asset)
   const compositePoint = new Map<string, Point>()
+  const framePoint = new Map<string, Point>()
   const scenePick = new Map<string, { point: Point; over: boolean }>()
   const hit: { component: MouseTarget | null; chain: MouseTarget[] } = { component: null, chain: [] }
   let region: MouseTarget[] = []
@@ -121,6 +124,40 @@ export function surveyPointer(
       const live = interactive && shown && enabled
       if (component.type === 'zField') {
         visit(orderZChildren(component.children, parent, overrides), parent, cursor, ancestors, stack, live, false)
+        continue
+      }
+      if (isFrame(component)) {
+        const box = normalizeBox(span)
+        const over = live && containsPoint(box, cursor)
+        const target: MouseTarget = { kind: 'component', id, name: component.name }
+        if (over) {
+          hit.component = target
+          hit.chain = ancestors
+          region = [...ancestors, target]
+        }
+        if (!shown || !containsPoint(box, cursor)) continue
+        const localWidth = Math.max(1, Math.abs(component.width))
+        const localHeight = Math.max(1, Math.abs(component.height))
+        const local = {
+          x: box.width !== 0 ? ((cursor.x - box.x) / box.width) * localWidth : 0,
+          y: box.height !== 0 ? ((cursor.y - box.y) / box.height) * localHeight : 0
+        }
+        framePoint.set(id, local)
+        const kids = canvasList(component.children, added, id, includeAdded)
+        const frame = component.type === 'gridFrame'
+          ? { ...component, flow: placed?.flow ?? component.flow, sizing: placed?.sizing ?? component.sizing, cellWidth: placed?.cellWidth ?? component.cellWidth, cellHeight: placed?.cellHeight ?? component.cellHeight }
+          : { ...component, count: placed?.count ?? component.count }
+        const laid = layoutFrame(frame, localWidth, localHeight, kids.map((child) => {
+          const childId = instanceId(id, child.id)
+          const childSpan = componentSpan(child, overrides[childId])
+          const cell = childCell(child, overrides[childId])
+          return { id: child.id, width: Math.abs(childSpan.width), height: Math.abs(childSpan.height), row: cell.row, column: cell.column }
+        }))
+        const copies = kids.flatMap((child) => {
+          const place = laid.places.find((item) => item.id === child.id)
+          return place ? [{ ...child, x: place.x, y: place.y, width: place.width, height: place.height }] : []
+        })
+        visit(copies, id, local, [...ancestors, target], stack, live, false)
         continue
       }
       if (component.type === 'composite') {
@@ -177,5 +214,5 @@ export function surveyPointer(
     if (target) targets.push(target)
   }
   targets.push({ kind: 'menu', id: menu.id, name: menu.name })
-  return { targets, compositePoint, scenePoint }
+  return { targets, compositePoint, scenePoint, framePoint }
 }

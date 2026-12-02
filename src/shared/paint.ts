@@ -1,7 +1,8 @@
 import { devicePixelScale, nineSliceLayout, snapNineSlice, type SceneControl, type SceneNode } from './scene'
 import type { DisplayBlock, DisplayRun } from './books'
 import type { PageMarks } from './types'
-import { setSceneInputStyles, type InputSceneSheet } from './inputStyle'
+import { parseInputStyle, setSceneInputStyles, type InputSceneSheet } from './inputStyle'
+import type { ScrollEdge } from './types'
 import { installSceneStyles } from './sceneCss'
 import type { TileStamp } from './tiles'
 
@@ -48,11 +49,22 @@ export function syncScene(
   installSceneStyles()
   const interactive = hooks?.interactive === true
   container.classList.toggle('is-interactive', interactive)
-  const focus = pageFieldFocus(container)
+  syncNodes(container, nodes, resolveUrl, hooks, pageFieldFocus(container), interactive)
+  setSceneInputStyles(container, inputSheet(nodes))
+}
+
+function syncNodes(
+  container: HTMLElement,
+  nodes: SceneNode[],
+  resolveUrl: (relativePath: string) => string,
+  hooks: SceneHooks | undefined,
+  focus: PageFieldFocus | null,
+  interactive: boolean
+): void {
   const seen = new Set<string>()
   nodes.forEach((node, index) => {
     seen.add(node.id)
-    let el = container.querySelector<HTMLElement>(`[data-node-id="${node.id}"]`)
+    let el = directNode(container, node.id)
     if (!el) {
       el = document.createElement('div')
       el.dataset.nodeId = node.id
@@ -90,11 +102,20 @@ export function syncScene(
       el.onpointerdown = null
       el.onpointerup = null
     }
+    const content = el.querySelector<HTMLElement>(':scope > .frame-scroll > .frame-content')
+    if (node.kind === 'frame' && content) syncNodes(content, node.children ?? [], resolveUrl, hooks, focus, interactive)
   })
-  for (const child of Array.from(container.querySelectorAll<HTMLElement>(':scope > [data-node-id]'))) {
-    if (!seen.has(child.dataset.nodeId ?? '')) child.remove()
+  for (const child of Array.from(container.children)) {
+    if (!(child instanceof HTMLElement) || !child.dataset.nodeId) continue
+    if (!seen.has(child.dataset.nodeId)) child.remove()
   }
-  setSceneInputStyles(container, inputSheet(nodes))
+}
+
+function directNode(container: HTMLElement, id: string): HTMLElement | null {
+  for (const child of container.children) {
+    if (child instanceof HTMLElement && child.dataset.nodeId === id) return child
+  }
+  return null
 }
 
 function placeNode(container: HTMLElement, el: HTMLElement, index: number): void {
@@ -201,10 +222,21 @@ function paintNode(
     label.style.alignItems = 'stretch'
     label.style.justifyContent = node.text.alignY === 'top' ? 'flex-start' : node.text.alignY === 'bottom' ? 'flex-end' : 'center'
     label.style.textAlign = node.text.alignX === 'left' ? 'left' : node.text.alignX === 'right' ? 'right' : 'center'
+    if (node.kind === 'textBlock') {
+      label.style.padding = '0'
+      label.style.overflow = node.scrollable ? 'auto' : 'hidden'
+      label.style.pointerEvents = node.scrollable ? 'auto' : 'none'
+      holdScroll(label, node.id, node.scrollable, node.scrollTo ?? 'start', 'y')
+    } else {
+      label.style.padding = ''
+      label.style.overflow = ''
+      label.style.pointerEvents = ''
+    }
   } else {
     label.style.display = 'none'
     label.textContent = ''
   }
+  paintFrame(el, node)
   paintFill(body, node)
   paintControl(body, node, usesControl ? onValue : undefined)
   paintPage(body, node, resolveUrl, interactive ? onValue : undefined, focus)
@@ -643,6 +675,80 @@ function clearFace(face: HTMLElement): void {
   face.style.borderImageRepeat = ''
 }
 
+function paintFrame(el: HTMLElement, node: SceneNode): void {
+  let scroll = el.querySelector<HTMLElement>(':scope > .frame-scroll')
+  if (node.kind !== 'frame') {
+    scroll?.remove()
+    el.querySelector(':scope > style.frame-style')?.remove()
+    return
+  }
+  if (!scroll) {
+    scroll = document.createElement('div')
+    scroll.className = 'frame-scroll'
+    const content = document.createElement('div')
+    content.className = 'frame-content'
+    scroll.append(content)
+    el.append(scroll)
+  }
+  const content = scroll.querySelector<HTMLElement>(':scope > .frame-content')
+  if (content) {
+    content.style.width = `${node.contentWidth ?? 100}%`
+    content.style.height = `${node.contentHeight ?? 100}%`
+  }
+  const axis = node.scrollAxis ?? 'none'
+  scroll.style.overflowX = node.scrollable && (axis === 'x' || axis === 'both') ? 'auto' : 'hidden'
+  scroll.style.overflowY = node.scrollable && (axis === 'y' || axis === 'both') ? 'auto' : 'hidden'
+  holdScroll(scroll, node.id, node.scrollable, 'start', axis)
+  let style = el.querySelector<HTMLStyleElement>(':scope > style.frame-style')
+  const css = node.frameStyle ? frameRuleCss(node.id, node.frameStyle) : ''
+  if (!css) {
+    style?.remove()
+    return
+  }
+  if (!style) {
+    style = document.createElement('style')
+    style.className = 'frame-style'
+    el.append(style)
+  }
+  style.textContent = css
+}
+
+function frameRuleCss(id: string, source: string): string {
+  const parsed = parseInputStyle(source)
+  if (!parsed.ok) return ''
+  const selector = `.scene-node[data-node-id="${CSS.escape(id)}"]`
+  const rules: string[] = []
+  if (parsed.parts.base) rules.push(`${selector}{${parsed.parts.base}}`)
+  if (parsed.parts.hover) rules.push(`${selector}:hover{${parsed.parts.hover}}`)
+  if (parsed.parts.focus) rules.push(`${selector}:focus{${parsed.parts.focus}}`)
+  if (parsed.parts.disabled) rules.push(`${selector}:disabled{${parsed.parts.disabled}}`)
+  return rules.join('')
+}
+
+function holdScroll(el: HTMLElement, key: string, scrollable: boolean, edge: ScrollEdge, axis: 'x' | 'y' | 'both' | 'none'): void {
+  const vertical = axis === 'y' || axis === 'both'
+  const horizontal = axis === 'x' || axis === 'both'
+  if (vertical) {
+    const anchor = pageScrollAnchor(
+      { pageKey: el.dataset.scrollKey ?? '', scrollTop: el.scrollTop, scrollHeight: el.scrollHeight, clientHeight: el.clientHeight },
+      key,
+      scrollable,
+      edge
+    )
+    el.scrollTop = anchor.follow ? el.scrollHeight : anchor.scrollTop
+  }
+  if (horizontal) {
+    const anchor = pageScrollAnchor(
+      { pageKey: el.dataset.scrollKey ?? '', scrollTop: el.scrollLeft, scrollHeight: el.scrollWidth, clientHeight: el.clientWidth },
+      key,
+      scrollable,
+      edge
+    )
+    el.scrollLeft = anchor.follow ? el.scrollWidth : anchor.scrollTop
+  }
+  el.dataset.scrollKey = key
+}
+
 function paintPage(
   el: HTMLElement,
   node: SceneNode,
@@ -668,7 +774,7 @@ function paintPage(
   view.dataset.inputScope = node.id
   if (!node.scrollable) view.scrollTop = 0
   const stamp = JSON.stringify(node.page)
-  if (view.dataset.stamp === stamp && view.dataset.pageKey === node.pageKey) {
+  if (view.dataset.stamp === stamp && view.dataset.pageKey === node.pageKey && view.dataset.scrollEdge === (node.scrollTo ?? 'start')) {
     lockPageInputs(view, node.enabled)
     restorePageField(view, node.id, focus)
     return
@@ -687,10 +793,12 @@ function paintPage(
       clientHeight: view.clientHeight
     },
     node.pageKey,
-    node.scrollable
+    node.scrollable,
+    node.scrollTo ?? 'start'
   )
   view.dataset.stamp = stamp
   view.dataset.pageKey = node.pageKey
+  view.dataset.scrollEdge = node.scrollTo ?? 'start'
   view.replaceChildren()
   if (node.page.missing && node.page.blocks.length === 0) {
     const note = document.createElement('div')
@@ -707,12 +815,16 @@ function paintPage(
 export function pageScrollAnchor(
   previous: { pageKey: string; scrollTop: number; scrollHeight: number; clientHeight: number },
   pageKey: string,
-  scrollable: boolean
+  scrollable: boolean,
+  edge: ScrollEdge = 'start'
 ): { scrollTop: number; follow: boolean } {
-  if (!scrollable || previous.pageKey !== pageKey) return { scrollTop: 0, follow: false }
+  if (!scrollable) return { scrollTop: 0, follow: false }
+  if (previous.pageKey !== pageKey) return edge === 'end' ? { scrollTop: 0, follow: true } : { scrollTop: 0, follow: false }
   const room = previous.scrollHeight - previous.clientHeight
-  if (room > 2 && room - previous.scrollTop <= 2) return { scrollTop: previous.scrollTop, follow: true }
-  return { scrollTop: previous.scrollTop, follow: false }
+  const atStart = previous.scrollTop <= 2
+  const atEnd = room <= 2 || room - previous.scrollTop <= 2
+  if (edge === 'end') return atEnd ? { scrollTop: previous.scrollTop, follow: true } : { scrollTop: previous.scrollTop, follow: false }
+  return atStart ? { scrollTop: 0, follow: false } : { scrollTop: previous.scrollTop, follow: false }
 }
 
 function restorePageField(view: HTMLElement, nodeId: string, focus: PageFieldFocus | null): void {
@@ -741,7 +853,9 @@ function lockPageInputs(view: HTMLElement, enabled: boolean): void {
 function inputSheet(nodes: SceneNode[]): InputSceneSheet {
   const viewers: InputSceneSheet['viewers'] = []
   const inserts: InputSceneSheet['inserts'] = []
-  for (const node of nodes) {
+  const visit = (list: readonly SceneNode[]): void => {
+  for (const node of list) {
+    if (node.children?.length) visit(node.children)
     if (node.inputStyle) viewers.push({ id: node.id, style: node.inputStyle })
     if (!node.page) continue
     for (const block of node.page.blocks) {
@@ -754,6 +868,8 @@ function inputSheet(nodes: SceneNode[]): InputSceneSheet {
       }
     }
   }
+  }
+  visit(nodes)
   return { viewers, inserts }
 }
 

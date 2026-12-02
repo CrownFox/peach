@@ -188,7 +188,7 @@ function scriptTitle(key: string): string {
 <template>
   <div class="app">
     <header class="topbar">
-      <div class="brand">Peach</div>
+      <div class="brand"><img src="/peach.png" alt="" />Peach</div>
       <div v-if="project.meta" class="project-title">{{ project.meta.name }}</div>
       <div class="top-actions">
         <button class="btn quiet" type="button" :disabled="project.busy" @click="creating = true">New</button>

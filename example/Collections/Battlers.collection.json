@@ -1,0 +1,156 @@
+{
+  "formatVersion": 3,
+  "id": "9166cdd5-8770-4f2d-a515-bb05f6418611",
+  "type": "collection",
+  "name": "Battlers",
+  "fields": [
+    {
+      "id": "29ef51d8-3de9-4b6a-bb3a-58c3422efd42",
+      "name": "ID",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "17f7a4a3-3c6a-4d5c-bc98-0af15106704d",
+      "name": "Name",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "12851859-8486-49e0-8490-555a52605f01",
+      "name": "STR",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "e2f9a82c-5dee-4062-903c-21f12af5c470",
+      "name": "VIT",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "4250e199-2365-451a-ae89-07ab87b39a7f",
+      "name": "END",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "48014458-6fb6-4913-af17-78c1d0814be9",
+      "name": "WIS",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "cd0adc68-cfa2-4c61-a4fa-fa43fd819a5a",
+      "name": "INT",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "8d1a561b-662e-450e-903b-98a453fe4ad1",
+      "name": "AGI",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "c82f59bd-357a-4e49-9dd4-37c97603b491",
+      "name": "Weapon",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "b9da968e-94d4-442c-b6b1-c28671b994b8",
+      "name": "Armor",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "a23f0ec8-7bd8-4b10-a3fb-82f58853114c",
+      "name": "Acc1",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "1f333455-73ac-4916-aaef-a6b67dc29690",
+      "name": "Acc2",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "985ce81f-76ac-4e3d-a9d2-531b0fad76db",
+      "name": "Acc3",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "564ca76e-c022-46f5-932a-1a5a66752cb3",
+      "name": "Level",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    },
+    {
+      "id": "aeed448c-a132-4b2a-af87-99ee3e91af59",
+      "name": "Exp",
+      "type": "text",
+      "presets": [],
+      "enforcePresets": false
+    }
+  ],
+  "masterKeyId": "29ef51d8-3de9-4b6a-bb3a-58c3422efd42",
+  "entries": [
+    {
+      "id": "2561e5b2-563a-4d68-9345-783fbeb9926b",
+      "values": {
+        "29ef51d8-3de9-4b6a-bb3a-58c3422efd42": "player",
+        "17f7a4a3-3c6a-4d5c-bc98-0af15106704d": "player",
+        "12851859-8486-49e0-8490-555a52605f01": "10",
+        "e2f9a82c-5dee-4062-903c-21f12af5c470": "10",
+        "4250e199-2365-451a-ae89-07ab87b39a7f": "10",
+        "48014458-6fb6-4913-af17-78c1d0814be9": "10",
+        "cd0adc68-cfa2-4c61-a4fa-fa43fd819a5a": "10",
+        "8d1a561b-662e-450e-903b-98a453fe4ad1": "10",
+        "c82f59bd-357a-4e49-9dd4-37c97603b491": "sword002",
+        "b9da968e-94d4-442c-b6b1-c28671b994b8": "armor002",
+        "a23f0ec8-7bd8-4b10-a3fb-82f58853114c": "None",
+        "1f333455-73ac-4916-aaef-a6b67dc29690": "None",
+        "985ce81f-76ac-4e3d-a9d2-531b0fad76db": "None",
+        "564ca76e-c022-46f5-932a-1a5a66752cb3": "1",
+        "aeed448c-a132-4b2a-af87-99ee3e91af59": "0"
+      }
+    },
+    {
+      "id": "d29ee347-429e-4d7a-8b36-4b798ee8c90e",
+      "values": {
+        "29ef51d8-3de9-4b6a-bb3a-58c3422efd42": "enemy001",
+        "17f7a4a3-3c6a-4d5c-bc98-0af15106704d": "Goblin",
+        "12851859-8486-49e0-8490-555a52605f01": "6",
+        "e2f9a82c-5dee-4062-903c-21f12af5c470": "4",
+        "4250e199-2365-451a-ae89-07ab87b39a7f": "5",
+        "48014458-6fb6-4913-af17-78c1d0814be9": "2",
+        "cd0adc68-cfa2-4c61-a4fa-fa43fd819a5a": "2",
+        "8d1a561b-662e-450e-903b-98a453fe4ad1": "6",
+        "c82f59bd-357a-4e49-9dd4-37c97603b491": "sword001",
+        "b9da968e-94d4-442c-b6b1-c28671b994b8": "armor001",
+        "a23f0ec8-7bd8-4b10-a3fb-82f58853114c": "None",
+        "1f333455-73ac-4916-aaef-a6b67dc29690": "None",
+        "985ce81f-76ac-4e3d-a9d2-531b0fad76db": "None",
+        "564ca76e-c022-46f5-932a-1a5a66752cb3": "1",
+        "aeed448c-a132-4b2a-af87-99ee3e91af59": "10"
+      }
+    }
+  ]
+}

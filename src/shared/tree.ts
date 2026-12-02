@@ -107,3 +107,49 @@ function stemsInFolder(folder: string, folders: string[], assetPaths: string[]):
 function samePath(left: string, right: string): boolean {
   return left.toLowerCase() === right.toLowerCase()
 }
+
+export type TreeArrowKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight'
+
+export type TreeArrow =
+  | { action: 'select'; path: string }
+  | { action: 'expand'; path: string }
+  | { action: 'collapse'; path: string }
+
+export function visibleTreeNodes(root: TreeNode, expanded: readonly string[]): TreeNode[] {
+  const open = new Set(expanded)
+  const rows: TreeNode[] = []
+  const walk = (node: TreeNode): void => {
+    rows.push(node)
+    if (node.kind === 'folder' && open.has(node.relativePath)) {
+      for (const child of node.children) walk(child)
+    }
+  }
+  for (const child of root.children) walk(child)
+  return rows
+}
+
+export function treeArrow(root: TreeNode, expanded: readonly string[], selected: string, key: TreeArrowKey): TreeArrow | null {
+  const rows = visibleTreeNodes(root, expanded)
+  if (rows.length === 0) return null
+  const index = rows.findIndex((node) => node.relativePath === selected)
+  if (key === 'ArrowDown' || key === 'ArrowUp') {
+    const nextIndex = index < 0 ? (key === 'ArrowDown' ? 0 : rows.length - 1) : index + (key === 'ArrowDown' ? 1 : -1)
+    const next = rows[nextIndex]
+    if (!next || next.relativePath === selected) return null
+    return { action: 'select', path: next.relativePath }
+  }
+  const current = index >= 0 ? rows[index] : null
+  if (!current) return null
+  const open = new Set(expanded)
+  if (key === 'ArrowRight') {
+    if (current.kind !== 'folder') return null
+    if (!open.has(current.relativePath)) return { action: 'expand', path: current.relativePath }
+    const first = current.children[0]
+    if (!first) return null
+    return { action: 'select', path: first.relativePath }
+  }
+  if (current.kind === 'folder' && open.has(current.relativePath)) return { action: 'collapse', path: current.relativePath }
+  const parent = parentPath(current.relativePath)
+  if (!parent) return null
+  return { action: 'select', path: parent }
+}

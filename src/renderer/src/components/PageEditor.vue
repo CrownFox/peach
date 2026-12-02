@@ -8,6 +8,7 @@ import { uniqueName } from '@shared/paths'
 import { assetLocationOf, findAssetByLocation } from '@shared/refs'
 import type { BookAsset, BookPage, PageAlign, PageBlock, PageConditional, PageField, PageInputStyle, PageMarks, PageRun } from '@shared/types'
 import { useProjectStore } from '@/stores/project'
+import { registerDismiss } from '@/shortcuts'
 import { fileUrl, thumbnailFile } from '@/thumbs'
 import { caretInParagraphs, paragraphElements, type EditableParagraph } from '@/pageEdit'
 import AssetSelect from './AssetSelect.vue'
@@ -359,8 +360,15 @@ function insertMixin(mixinId: string): void {
   generation.value += 1
 }
 
+const stopDismiss = registerDismiss(() => {
+  mixinOpen.value = false
+})
+
 onMounted(() => document.addEventListener('pointerdown', closeMixinMenu))
-onBeforeUnmount(() => document.removeEventListener('pointerdown', closeMixinMenu))
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', closeMixinMenu)
+  stopDismiss()
+})
 
 function insertCondition(): void {
   const spot = focus.value

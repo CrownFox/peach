@@ -15,7 +15,8 @@ import {
   uniqueName
 } from './paths'
 import { FORMAT_VERSION, DEFAULT_MENU_HEIGHT, DEFAULT_MENU_WIDTH, MIN_COMPOSITE_SIZE, MIN_MENU_HEIGHT, MIN_MENU_WIDTH, type Asset, type AssetType, type ButtonAsset, type ButtonComponent, type ButtonSlices, type SliceFill, type ChoiceOption, type ColliderComponent, type ZFieldComponent, type CollectionAsset, type CollectionEntry, type CollectionField, type ComponentBase, type CompositeAsset, type CompositeComponent, type DropdownComponent, type ImageAsset, type ImageComponent, type LabelAlignX, type LabelAlignY, type LabelComponent, type MenuAsset, type MenuComponent, type MeterComponent, type PanelAsset, type PanelComponent, type ProjectMeta, type SceneAsset, type SceneViewerComponent, type MixinAsset, type ScriptAsset, type TileCell, type TileComponent, type TilemapComponent, type TileSpan, type TilesetAsset, type SliderComponent, type TextAreaComponent, type TextComponent, type ToggleComponent, type ToggleGroupComponent } from './types'
-import { DEFAULT_TEXT_RATE, type BookAsset, type BookChapter, type BookPage, type PageBlock, type PageField, type PageMarks, type PageParagraph, type PageRun, type PageViewerComponent } from './types'
+import { DEFAULT_TEXT_RATE, type BookAsset, type BookChapter, type BookPage, type FrameAlignCross, type FrameAlignMain, type GridFlow, type GridFrameComponent, type GridSizing, type HorizontalFrameComponent, type PageBlock, type PageField, type PageMarks, type PageParagraph, type PageRun, type PageViewerComponent, type ScrollEdge, type TextBlockComponent, type VerticalFrameComponent } from './types'
+import { isFrame } from './frameLayout'
 import { canvasComponents } from './zField'
 
 export function defaultSlices(): ButtonSlices {
@@ -251,7 +252,11 @@ const COMPONENT_NAMES: Record<MenuComponent['type'], string> = {
   tile: 'Tile',
   tilemap: 'Tilemap',
   collider: 'Collider',
-  zField: 'Z field'
+  zField: 'Z field',
+  textBlock: 'Text Block',
+  verticalFrame: 'Vertical Frame',
+  horizontalFrame: 'Horizontal Frame',
+  gridFrame: 'Grid Frame'
 }
 
 function textStyle(value: Record<string, unknown>): { fontFamily: string; fontSize: number; color: string } {
@@ -363,7 +368,19 @@ function parseComponent(value: unknown): MenuComponent | null {
       progressive: value.progressive === true,
       rate: Math.max(1, num(value.rate, DEFAULT_TEXT_RATE)),
       scrollable: value.scrollable !== false,
+      scrollTo: scrollEdge(value.scrollTo),
       inputStyle: readInputStyle(value.inputStyle)
+    }
+  }
+  if (type === 'textBlock') {
+    return {
+      ...base,
+      type,
+      text: str(value.text),
+      ...textStyle(value),
+      panelId,
+      scrollable: value.scrollable !== false,
+      scrollTo: scrollEdge(value.scrollTo)
     }
   }
   if (type === 'composite') {
@@ -410,6 +427,31 @@ function parseComponent(value: unknown): MenuComponent | null {
       enabled: value.enabled !== false
     }
   }
+  if (type === 'verticalFrame' || type === 'horizontalFrame' || type === 'gridFrame') {
+    const frame = {
+      ...base,
+      type,
+      children: parseFrameChildren(value.children),
+      scrollable: value.scrollable !== false,
+      gap: Math.max(0, num(value.gap, 0)),
+      padding: Math.max(0, num(value.padding, 0)),
+      alignMain: alignMain(value.alignMain),
+      alignCross: alignCross(value.alignCross),
+      panelId,
+      frameStyle: str(value.frameStyle)
+    }
+    if (type === 'gridFrame') {
+      return {
+        ...frame,
+        type,
+        flow: value.flow === 'column' ? 'column' : 'row',
+        sizing: value.sizing === 'fixed' ? 'fixed' : 'content',
+        cellWidth: Math.max(1, num(value.cellWidth, 32)),
+        cellHeight: Math.max(1, num(value.cellHeight, 32))
+      }
+    }
+    return { ...frame, type, count: Math.max(1, Math.round(num(value.count, 1))) }
+  }
   if (type === 'zField') {
     const children = Array.isArray(value.children)
       ? value.children.flatMap((child) => {
@@ -423,6 +465,30 @@ function parseComponent(value: unknown): MenuComponent | null {
     return { ...base, type, x: 0, y: 0, width: 0, height: 0, children }
   }
   return { ...base, type, options: parseOptions(value.options), value: str(value.value), ...textStyle(value), panelId }
+}
+
+function scrollEdge(value: unknown): ScrollEdge {
+  return value === 'end' ? 'end' : 'start'
+}
+
+function alignMain(value: unknown): FrameAlignMain {
+  return value === 'center' || value === 'end' || value === 'space-between' ? value : 'start'
+}
+
+function alignCross(value: unknown): FrameAlignCross {
+  return value === 'start' || value === 'center' || value === 'end' ? value : 'stretch'
+}
+
+function parseFrameChildren(value: unknown): MenuComponent[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((child) => {
+    const parsed = parseComponent(child)
+    if (!parsed || parsed.type === 'zField') return []
+    const record = isRecord(child) ? child : {}
+    if (typeof record.row === 'number' && record.row >= 1) parsed.row = Math.floor(record.row)
+    if (typeof record.column === 'number' && record.column >= 1) parsed.column = Math.floor(record.column)
+    return [parsed]
+  })
 }
 
 function parseTileCell(value: unknown, fallbackTilesetId: string | null): TileCell | null {
@@ -720,10 +786,13 @@ function parseCanvasAsset(
   const min = minimumCanvasSize(type)
   const width = Math.max(min.width, num(value.width, DEFAULT_MENU_WIDTH))
   const height = Math.max(min.height, num(value.height, DEFAULT_MENU_HEIGHT))
-  const legacy = type === 'menu' && num(value.formatVersion, 1) < 2
+  const version = num(value.formatVersion, 1)
+  const legacy = type === 'menu' && version < 2
+  const percentFonts = version < 3
   const placed = components.map((component) => {
     const rect = legacy ? pixelsFromPercent(component, width, height) : roundRect(component)
-    return { ...component, ...rect }
+    const next = { ...component, ...rect }
+    return percentFonts ? fontPixelsFromPercent(next) : next
   })
   const canvas = {
     id,
@@ -746,7 +815,7 @@ function parseCanvasAsset(
 
 export function parseMeta(value: unknown, fallbackName: string): ProjectMeta {
   if (!isRecord(value)) {
-    return { formatVersion: FORMAT_VERSION, name: fallbackName, author: '', icon: null, entryMenuId: null, inputStyle: emptyInputStyle() }
+    return { formatVersion: FORMAT_VERSION, name: fallbackName, author: '', icon: null, entryMenuId: null, inputStyle: emptyInputStyle(), globalScriptIds: [] }
   }
   const name = str(value.name, fallbackName).trim() || fallbackName
   const icon = str(value.icon).trim()
@@ -756,8 +825,30 @@ export function parseMeta(value: unknown, fallbackName: string): ProjectMeta {
     author: str(value.author).trim(),
     icon: icon || null,
     entryMenuId: idOrNull(value.entryMenuId),
-    inputStyle: readInputStyle(value.inputStyle)
+    inputStyle: readInputStyle(value.inputStyle),
+    globalScriptIds: readGlobalScriptIds(value.globalScriptIds)
   }
+}
+
+export function readGlobalScriptIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  const ids: string[] = []
+  const seen = new Set<string>()
+  for (const item of value) {
+    if (typeof item !== 'string' || !item.trim() || seen.has(item)) continue
+    seen.add(item)
+    ids.push(item)
+  }
+  return ids
+}
+
+export function globalScriptsAfterDelete(ids: readonly string[], assets: readonly Asset[], targetPath: string): string[] {
+  const removed = new Set(
+    assets
+      .filter((asset) => asset.type === 'script' && (asset.relativePath === targetPath || isInside(targetPath, asset.relativePath)))
+      .map((asset) => asset.id)
+  )
+  return ids.filter((id) => !removed.has(id))
 }
 
 export function minimumCanvasSize(type: 'menu' | 'composite' | 'scene'): { width: number; height: number } {
@@ -861,8 +952,18 @@ function componentBase(components: MenuComponent[], label: string, rect: { x: nu
   }
 }
 
-function styled<T extends { fontFamily: string; fontSize: number; color: string }>(value: Omit<T, 'fontFamily' | 'fontSize' | 'color'>): T {
-  return { ...value, fontFamily: DEFAULT_FONT_FAMILY, fontSize: 40, color: '#ffffff' } as T
+function styled<T extends { fontFamily: string; fontSize: number; color: string }>(value: Omit<T, 'fontFamily' | 'color'>): T {
+  return { ...value, fontFamily: DEFAULT_FONT_FAMILY, color: '#ffffff' } as T
+}
+
+function fontPixelsFromPercent(component: MenuComponent): MenuComponent {
+  const next = { ...component } as MenuComponent
+  if ('fontSize' in next) {
+    const height = Math.max(1, Math.abs(next.height))
+    next.fontSize = Math.max(1, Math.round((next.fontSize / 100) * height))
+  }
+  if (next.type === 'zField' || isFrame(next)) next.children = next.children.map(fontPixelsFromPercent)
+  return next
 }
 
 function starterOptions(): ChoiceOption[] {
@@ -890,6 +991,10 @@ export function createMenuComponent(type: MenuComponent['type'], components: Men
   if (type === 'tilemap') return createTilemapComponent(components)
   if (type === 'collider') return createColliderComponent(components)
   if (type === 'zField') return createZFieldComponent(components)
+  if (type === 'textBlock') return createTextBlockComponent(components)
+  if (type === 'verticalFrame') return createVerticalFrameComponent(components)
+  if (type === 'horizontalFrame') return createHorizontalFrameComponent(components)
+  if (type === 'gridFrame') return createGridFrameComponent(components)
   return createDropdownComponent(components)
 }
 
@@ -946,6 +1051,7 @@ export function createLabelComponent(components: MenuComponent[]): LabelComponen
     ...componentBase(components, 'Label', { x: 8, y: 8, width: 40, height: 10 }),
     type: 'label',
     text: 'Label',
+    fontSize: 4,
     alignX: 'middle',
     alignY: 'center',
     panelId: null
@@ -978,6 +1084,7 @@ export function createTextComponent(components: MenuComponent[]): TextComponent 
     type: 'text',
     value: '',
     placeholder: '',
+    fontSize: 4,
     panelId: null
   })
 }
@@ -988,6 +1095,7 @@ export function createTextAreaComponent(components: MenuComponent[]): TextAreaCo
     type: 'textarea',
     value: '',
     placeholder: '',
+    fontSize: 10,
     panelId: null
   })
 }
@@ -998,6 +1106,7 @@ export function createToggleComponent(components: MenuComponent[]): ToggleCompon
     type: 'toggle',
     value: false,
     text: 'Option',
+    fontSize: 4,
     panelId: null
   })
 }
@@ -1009,6 +1118,7 @@ export function createToggleGroupComponent(components: MenuComponent[]): ToggleG
     mode: 'one',
     options: starterOptions(),
     selected: [],
+    fontSize: 11,
     panelId: null
   })
 }
@@ -1033,6 +1143,7 @@ export function createDropdownComponent(components: MenuComponent[]): DropdownCo
     type: 'dropdown',
     options,
     value: options[0]?.id ?? '',
+    fontSize: 4,
     panelId: null
   })
 }
@@ -1044,13 +1155,59 @@ export function createPageViewerComponent(components: MenuComponent[]): PageView
     bookId: null,
     pagePath: '',
     fontFamily: DEFAULT_FONT_FAMILY,
-    fontSize: 4,
+    fontSize: 3,
     color: '#f4efe8',
     panelId: null,
     progressive: false,
     rate: DEFAULT_TEXT_RATE,
     scrollable: true,
+    scrollTo: 'start',
     inputStyle: emptyInputStyle()
+  }
+}
+
+export function createTextBlockComponent(components: MenuComponent[]): TextBlockComponent {
+  return styled({
+    ...componentBase(components, 'Text Block', { x: 8, y: 8, width: 48, height: 36 }),
+    type: 'textBlock',
+    text: '',
+    fontSize: 14,
+    panelId: null,
+    scrollable: true,
+    scrollTo: 'start'
+  })
+}
+
+function frameBase(components: MenuComponent[], name: string): Omit<VerticalFrameComponent, 'type' | 'count'> {
+  return {
+    ...componentBase(components, name, { x: 8, y: 8, width: 48, height: 64 }),
+    children: [],
+    scrollable: true,
+    gap: 4,
+    padding: 0,
+    alignMain: 'start',
+    alignCross: 'stretch',
+    panelId: null,
+    frameStyle: ''
+  }
+}
+
+export function createVerticalFrameComponent(components: MenuComponent[]): VerticalFrameComponent {
+  return { ...frameBase(components, 'Vertical Frame'), type: 'verticalFrame', count: 1 }
+}
+
+export function createHorizontalFrameComponent(components: MenuComponent[]): HorizontalFrameComponent {
+  return { ...frameBase(components, 'Horizontal Frame'), type: 'horizontalFrame', width: 64, height: 48, count: 1 }
+}
+
+export function createGridFrameComponent(components: MenuComponent[]): GridFrameComponent {
+  return {
+    ...frameBase(components, 'Grid Frame'),
+    type: 'gridFrame',
+    flow: 'row' satisfies GridFlow,
+    sizing: 'content' satisfies GridSizing,
+    cellWidth: 32,
+    cellHeight: 32
   }
 }
 
@@ -1079,17 +1236,23 @@ export function duplicateMenuComponent(
     copy.y = 0
     copy.width = 0
     copy.height = 0
-    copy.children = copy.children.flatMap((child) => {
-      if (child.type === 'zField') return []
-      const next = { ...child, id: createId() }
-      if (next.handle) {
-        next.handle = uniqueScriptHandle(next.handle, handles)
-        handles.push(next.handle)
-      }
-      return [next]
-    })
+    copy.children = retargetChildren(copy.children, handles)
   }
+  if (isFrame(copy)) copy.children = retargetChildren(copy.children, handles)
   return copy
+}
+
+function retargetChildren(children: MenuComponent[], handles: string[]): MenuComponent[] {
+  return children.flatMap((child) => {
+    if (child.type === 'zField') return []
+    const next = { ...child, id: createId() }
+    if (next.handle) {
+      next.handle = uniqueScriptHandle(next.handle, handles)
+      handles.push(next.handle)
+    }
+    if (isFrame(next)) next.children = retargetChildren(next.children, handles)
+    return [next]
+  })
 }
 
 function uniqueScriptHandle(desired: string, existing: string[]): string {
@@ -1116,7 +1279,7 @@ export function createButtonComponent(components: MenuComponent[]): ButtonCompon
     enabled: true,
     text: '',
     fontFamily: DEFAULT_FONT_FAMILY,
-    fontSize: 40,
+    fontSize: 5,
     color: '#ffffff',
     tint: '#ffffff',
     visible: true
@@ -1301,6 +1464,14 @@ function remapComponent(component: MenuComponent, idMap: Map<string, string>): M
     return {
       ...component,
       scriptId,
+      children: component.children.flatMap((child) => (child.type === 'zField' ? [] : [remapComponent(child, idMap)]))
+    }
+  }
+  if (isFrame(component)) {
+    return {
+      ...component,
+      scriptId,
+      panelId: remapId(component.panelId, idMap),
       children: component.children.flatMap((child) => (child.type === 'zField' ? [] : [remapComponent(child, idMap)]))
     }
   }

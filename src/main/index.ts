@@ -1,4 +1,5 @@
-import { app, BrowserWindow, dialog, ipcMain, protocol } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, protocol } from 'electron'
+import { BROWSER_SHORTCUTS, matchShortcut, type ShortcutInput } from '@shared/editorShortcuts'
 import { readFile, writeFile } from 'fs/promises'
 import path from 'path'
 import type { Asset, AssetType, ProjectSnapshot, Workspace } from '@shared/types'
@@ -41,6 +42,18 @@ protocol.registerSchemesAsPrivileged([
 
 let mainWindow: BrowserWindow | null = null
 
+function shortcutInput(input: Electron.Input): ShortcutInput {
+  return {
+    key: input.key,
+    code: input.code,
+    ctrl: input.control,
+    meta: input.meta,
+    shift: input.shift,
+    alt: input.alt,
+    repeat: input.isAutoRepeat
+  }
+}
+
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 1440,
@@ -51,6 +64,7 @@ function createWindow(): void {
     backgroundColor: '#1a1714',
     autoHideMenuBar: true,
     title: 'Peach Game Maker',
+    icon: path.join(__dirname, '../../resources/peach.ico'),
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -59,12 +73,25 @@ function createWindow(): void {
     }
   })
   mainWindow.on('ready-to-show', () => mainWindow?.show())
+  mainWindow.webContents.setVisualZoomLevelLimits(1, 1).catch(() => undefined)
+  mainWindow.webContents.on('zoom-changed', () => {
+    mainWindow?.webContents.setZoomFactor(1)
+  })
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown' || !mainWindow) return
+    const shortcut = shortcutInput(input)
+    const name = matchShortcut(shortcut)
+    if (!name || !BROWSER_SHORTCUTS.has(name)) return
+    event.preventDefault()
+    mainWindow.webContents.send('editor:shortcut', shortcut)
+  })
   const devUrl = process.env.ELECTRON_RENDERER_URL
   if (devUrl) void mainWindow.loadURL(devUrl)
   else void mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'))
 }
 
 app.whenReady().then(() => {
+  Menu.setApplicationMenu(null)
   registerAssetProtocol()
   createWindow()
   mainWindow?.webContents.on('did-fail-load', (_event, code, description) => {

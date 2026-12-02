@@ -13,18 +13,26 @@ describe('page scroll', () => {
     })
   })
 
-  it('keeps a reader who is already at the end of the same page', () => {
-    expect(pageScrollAnchor({ pageKey: 'book\nChapter/Page', scrollTop: 0, scrollHeight: 400, clientHeight: 80 }, 'book\nChapter/Page', true)).toEqual({
+  it('stays on the chosen edge and leaves a reader who has moved away', () => {
+    expect(pageScrollAnchor({ pageKey: 'book\nChapter/Page', scrollTop: 0, scrollHeight: 400, clientHeight: 80 }, 'book\nChapter/Page', true, 'start')).toEqual({
       scrollTop: 0,
       follow: false
     })
-    expect(pageScrollAnchor({ pageKey: 'book\nChapter/Page', scrollTop: 320, scrollHeight: 400, clientHeight: 80 }, 'book\nChapter/Page', true)).toEqual({
+    expect(pageScrollAnchor({ pageKey: 'book\nChapter/Page', scrollTop: 320, scrollHeight: 400, clientHeight: 80 }, 'book\nChapter/Page', true, 'start')).toEqual({
+      scrollTop: 320,
+      follow: false
+    })
+    expect(pageScrollAnchor({ pageKey: 'book\nChapter/Page', scrollTop: 320, scrollHeight: 400, clientHeight: 80 }, 'book\nChapter/Page', true, 'end')).toEqual({
       scrollTop: 320,
       follow: true
     })
-    expect(pageScrollAnchor({ pageKey: 'book\nChapter/Page', scrollTop: 40, scrollHeight: 400, clientHeight: 80 }, 'book\nChapter/Page', true)).toEqual({
+    expect(pageScrollAnchor({ pageKey: 'book\nChapter/Page', scrollTop: 40, scrollHeight: 400, clientHeight: 80 }, 'book\nChapter/Page', true, 'end')).toEqual({
       scrollTop: 40,
       follow: false
+    })
+    expect(pageScrollAnchor({ pageKey: '', scrollTop: 0, scrollHeight: 0, clientHeight: 0 }, 'block', true, 'end')).toEqual({
+      scrollTop: 0,
+      follow: true
     })
   })
 

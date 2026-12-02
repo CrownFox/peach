@@ -1,4 +1,5 @@
 import { compositeById, fittedContent, instanceId, normalizeBox, shiftOrigin, type Box } from './composites'
+import { childCell, clipBox, isFrame, layoutFrame } from './frameLayout'
 import type { SceneOverrides } from './overrides'
 import { componentSpan, readEnabled } from './runtime'
 import { canvasList, type AddedMap } from './spawned'
@@ -92,7 +93,8 @@ function walk(
   overrides: SceneOverrides,
   found: WorldCollider[],
   added: AddedMap | undefined,
-  includeAdded: boolean
+  includeAdded: boolean,
+  clipToContent = false
 ): void {
   const scaleX = canvasWidth > 0 ? content.width / canvasWidth : 0
   const scaleY = canvasHeight > 0 ? content.height / canvasHeight : 0
@@ -111,6 +113,41 @@ function walk(
     if (component.type === 'zField') {
       const fieldEnabled = ancestorEnabled && readEnabled(component, placed)
       walk(component.children, canvasWidth, canvasHeight, content, parent, stack, fieldEnabled, flipX, flipY, assets, overrides, found, added, false)
+      continue
+    }
+    if (isFrame(component)) {
+      const enabled = ancestorEnabled && readEnabled(component, placed)
+      if (!enabled) continue
+      const box = reflectBox(normalizeBox(signed), content, flipX, flipY)
+      const localWidth = Math.max(1, Math.abs(typeof placed?.width === 'number' ? placed.width : component.width))
+      const localHeight = Math.max(1, Math.abs(typeof placed?.height === 'number' ? placed.height : component.height))
+      const kids = canvasList(component.children, added, id, includeAdded)
+      const frame = component.type === 'gridFrame'
+        ? { ...component, gap: placed?.gap ?? component.gap, padding: placed?.padding ?? component.padding, alignMain: placed?.alignMain ?? component.alignMain, alignCross: placed?.alignCross ?? component.alignCross, flow: placed?.flow ?? component.flow, sizing: placed?.sizing ?? component.sizing, cellWidth: placed?.cellWidth ?? component.cellWidth, cellHeight: placed?.cellHeight ?? component.cellHeight }
+        : { ...component, gap: placed?.gap ?? component.gap, padding: placed?.padding ?? component.padding, alignMain: placed?.alignMain ?? component.alignMain, alignCross: placed?.alignCross ?? component.alignCross, count: placed?.count ?? component.count }
+      const laid = layoutFrame(frame, localWidth, localHeight, kids.map((child) => {
+        const childId = instanceId(id, child.id)
+        const childSpan = componentSpan(child, overrides[childId])
+        const cell = childCell(child, overrides[childId])
+        return { id: child.id, width: Math.abs(childSpan.width), height: Math.abs(childSpan.height), row: cell.row, column: cell.column }
+      }))
+      const copies = kids.flatMap((child) => {
+        const place = laid.places.find((item) => item.id === child.id)
+        return place ? [{ ...child, x: place.x, y: place.y, width: place.width, height: place.height }] : []
+      })
+      const localOverrides: SceneOverrides = { ...overrides }
+      for (const child of copies) {
+        const childId = instanceId(id, child.id)
+        const current = localOverrides[childId]
+        if (!current) continue
+        const next = { ...current }
+        delete next.x
+        delete next.y
+        delete next.width
+        delete next.height
+        localOverrides[childId] = next
+      }
+      walk(copies, localWidth, localHeight, box, id, stack, enabled, drawFlipX, drawFlipY, assets, localOverrides, found, added, false, true)
       continue
     }
     if (component.type === 'sceneViewer') continue
@@ -145,8 +182,9 @@ function walk(
     if (component.type !== 'collider') continue
     const enabled = ancestorEnabled && readEnabled(component, placed)
     if (!enabled) continue
-    const box = reflectBox(normalizeBox(signed), content, flipX, flipY)
-    if (!(box.width > 0) || !(box.height > 0)) continue
+    const raw = reflectBox(normalizeBox(signed), content, flipX, flipY)
+    const box = clipToContent ? clipBox(raw, content) : raw
+    if (!box || !(box.width > 0) || !(box.height > 0)) continue
     const anchor = reflectPoint({ x: signed.x, y: signed.y }, content, flipX, flipY)
     found.push({
       id,

@@ -22,6 +22,11 @@ export function useCanvasView(initial?: Partial<CanvasView>) {
   }
 
   function onWheel(event: WheelEvent): void {
+    const target = event.target
+    if (target instanceof Element) {
+      const scroller = target.closest('.frame-scroll, .text-scroll, .page-view')
+      if (scroller instanceof HTMLElement && (scroller.scrollHeight > scroller.clientHeight + 1 || scroller.scrollWidth > scroller.clientWidth + 1)) return
+    }
     event.preventDefault()
     const host = event.currentTarget as HTMLElement
     const local = pointIn(event, host)

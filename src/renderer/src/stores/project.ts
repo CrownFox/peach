@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia'
 import { doodadScripts } from '@shared/books'
 import { createMenuComponent, duplicateMenuComponent } from '@shared/assets'
-import { canvasComponents, findComponent, placeInCanvas, type LayerPlace } from '@shared/zField'
+import { isFrame, isGrid, nextCell } from '@shared/frameLayout'
+import { canvasComponents, enclosingFrame, findComponent, placeInCanvas, type LayerPlace } from '@shared/zField'
 import { componentScriptTemplate } from '@shared/componentScript'
 import { joinPath } from '@shared/paths'
 import { buildTree, expandFolderPath } from '@shared/tree'
@@ -63,6 +64,7 @@ export const useProjectStore = defineStore('project', {
       const play = usePlayStore()
       play.bindProject(snapshot.projectDir)
       play.bindAssets(() => this.assets)
+      play.bindGlobalScripts(() => this.meta?.globalScriptIds ?? [])
       if (resetPlay) play.reset(snapshot.meta.entryMenuId)
       else play.prune(new Set(snapshot.assets.filter(isMenu).map((menu) => menu.id)))
       const session = useSessionStore()
@@ -180,9 +182,16 @@ export const useProjectStore = defineStore('project', {
         }
       })
     },
-    async updateMeta(patch: { name?: string; author?: string; inputStyle?: PageInputStyle }) {
+    async setScriptGlobal(id: string, global: boolean) {
       if (!this.meta) return
-      const previous = { name: this.meta.name, author: this.meta.author, inputStyle: this.meta.inputStyle }
+      const current = this.meta.globalScriptIds
+      const next = global ? (current.includes(id) ? current : [...current, id]) : current.filter((item) => item !== id)
+      if (next.length === current.length && next.every((item, index) => item === current[index])) return
+      await this.updateMeta({ globalScriptIds: next })
+    },
+    async updateMeta(patch: { name?: string; author?: string; inputStyle?: PageInputStyle; globalScriptIds?: string[] }) {
+      if (!this.meta) return
+      const previous = { name: this.meta.name, author: this.meta.author, inputStyle: this.meta.inputStyle, globalScriptIds: this.meta.globalScriptIds }
       const meta = cloneData({ ...this.meta, ...patch })
       this.meta = meta
       setGlobalInputStyle(meta.inputStyle)
@@ -197,7 +206,7 @@ export const useProjectStore = defineStore('project', {
       })
     },
     openGameProperties() {
-      this.ensureWindow(GAME_PROPERTIES_WINDOW, 420, 520)
+      this.ensureWindow(GAME_PROPERTIES_WINDOW, 420, 640)
       this.focusWindow(GAME_PROPERTIES_WINDOW)
       this.setTab('editor')
     },
@@ -617,6 +626,28 @@ export const useProjectStore = defineStore('project', {
       })
       if (created) useSessionStore().selectedComponentId = created
     },
+    addFrameComponent(menuId: string, frameId: string, type: MenuComponent['type']) {
+      if (type === 'zField') return
+      let created = ''
+      this.patchAsset(menuId, (asset) => {
+        if (!isCanvas(asset)) return
+        if (type === 'sceneViewer' && asset.type === 'scene') return
+        const frame = findComponent(asset.components, frameId)
+        if (!frame || !isFrame(frame)) return
+        const component = createMenuComponent(type, frame.children)
+        if (isGrid(frame)) {
+          const cell = nextCell(
+            frame.children.map((child) => ({ id: child.id, row: child.row ?? 0, column: child.column ?? 0 })),
+            frame.flow
+          )
+          component.row = cell.row
+          component.column = cell.column
+        }
+        frame.children.push(component)
+        created = component.id
+      })
+      if (created) useSessionStore().selectedComponentId = created
+    },
     duplicateComponent(menuId: string, componentId: string) {
       let created = ''
       this.patchAsset(menuId, (asset) => {
@@ -629,27 +660,56 @@ export const useProjectStore = defineStore('project', {
           asset.components.splice(index + 1, 0, copy)
           return
         }
-        for (const field of asset.components) {
-          if (field.type !== 'zField') continue
-          const childIndex = field.children.findIndex((item) => item.id === componentId)
-          const child = field.children[childIndex]
-          if (!child || childIndex < 0) continue
-          const copy = duplicateMenuComponent(child, field.children, asset.width, asset.height, asset.components)
-          created = copy.id
-          field.children.splice(childIndex + 1, 0, copy)
+        const frame = enclosingFrame(asset.components, componentId)
+        if (frame) {
+          const childIndex = frame.children.findIndex((item) => item.id === componentId)
+          const child = frame.children[childIndex]
+          if (child && childIndex >= 0) {
+            const copy = duplicateMenuComponent(child, frame.children, asset.width, asset.height, frame.children)
+            if (isGrid(frame)) {
+              const cell = nextCell(
+                frame.children.map((item) => ({ id: item.id, row: item.row ?? 0, column: item.column ?? 0 })),
+                frame.flow
+              )
+              copy.row = cell.row
+              copy.column = cell.column
+            }
+            created = copy.id
+            frame.children.splice(childIndex + 1, 0, copy)
+          }
           return
         }
+        const removeFrom = (list: MenuComponent[]): boolean => {
+          for (const field of list) {
+            if (field.type === 'zField') {
+              const childIndex = field.children.findIndex((item) => item.id === componentId)
+              const child = field.children[childIndex]
+              if (child && childIndex >= 0) {
+                const copy = duplicateMenuComponent(child, field.children, asset.width, asset.height, asset.components)
+                created = copy.id
+                field.children.splice(childIndex + 1, 0, copy)
+                return true
+              }
+              if (removeFrom(field.children)) return true
+            }
+            if (isFrame(field) && removeFrom(field.children)) return true
+          }
+          return false
+        }
+        removeFrom(asset.components)
       })
       if (created) useSessionStore().selectedComponentId = created
     },
     removeComponent(menuId: string, componentId: string) {
       this.patchAsset(menuId, (asset) => {
         if (!isCanvas(asset)) return
-        asset.components = asset.components.flatMap((component) => {
-          if (component.id === componentId) return []
-          if (component.type === 'zField') component.children = component.children.filter((child) => child.id !== componentId)
-          return [component]
-        })
+        const drop = (list: MenuComponent[]): MenuComponent[] =>
+          list.flatMap((component) => {
+            if (component.id === componentId) return []
+            if (component.type === 'zField' || isFrame(component)) component.children = drop(component.children)
+            return [component]
+          })
+        asset.components = drop(asset.components)
       })
       const session = useSessionStore()
       if (session.tilemapEdit === `${menuId}/${componentId}`) session.tilemapEdit = null
@@ -673,13 +733,14 @@ export const useProjectStore = defineStore('project', {
           if (component) asset.components.splice(nextIndex, 0, component)
           return
         }
-        for (const field of asset.components) {
-          if (field.type !== 'zField') continue
-          const childIndex = field.children.findIndex((child) => child.id === componentId)
+        const frame = enclosingFrame(asset.components, componentId)
+        const lists = frame ? [frame.children] : asset.components.filter((item) => item.type === 'zField').map((item) => item.children)
+        for (const children of lists) {
+          const childIndex = children.findIndex((child) => child.id === componentId)
           const nextIndex = childIndex + direction
-          if (childIndex < 0 || nextIndex < 0 || nextIndex >= field.children.length) continue
-          const [child] = field.children.splice(childIndex, 1)
-          if (child) field.children.splice(nextIndex, 0, child)
+          if (childIndex < 0 || nextIndex < 0 || nextIndex >= children.length) continue
+          const [child] = children.splice(childIndex, 1)
+          if (child) children.splice(nextIndex, 0, child)
           return
         }
       })

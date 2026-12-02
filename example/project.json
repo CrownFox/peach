@@ -5,7 +5,11 @@
   "icon": null,
   "entryMenuId": "fc4babfb-9a71-4688-a78a-a6cfe32033cf",
   "inputStyle": {
-    "text": "background-color: rgba(0,0,0,0.5);",
+    "text": "background-color: rgba(40,40,40,1);\r\nbox-shadow: inset 0px 0px 5px rgba(0,0,0,0.5), 0px 0px 2px 1px rgba(255,255,255,0.5);\r\nborder: 1px solid rgba(255,255,255,0.5);",
     "dropdown": "background-color: rgba(0,0,0,0.5);"
-  }
+  },
+  "globalScriptIds": [
+    "aa664bfb-a23f-4d84-93e3-abfe1e71b4f3",
+    "57c2a2ef-f772-4db2-a238-328eb64fe55a"
+  ]
 }

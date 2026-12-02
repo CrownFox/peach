@@ -71,6 +71,14 @@ const removeEntry: ApiEntry = {
   detail: 'Takes this component off the canvas. It has to be one a script added.'
 }
 
+const setPositionEntry: ApiEntry = {
+  name: 'setPosition',
+  label: 'setPosition(row, column)',
+  kind: 'call',
+  insertText: 'setPosition(${1:1}, ${2:1})',
+  detail: 'Moves this component to a cell in a grid. Row 1, column 1 is the first cell.'
+}
+
 const getMousePosition: ApiEntry = {
   name: 'getMousePosition',
   label: 'getMousePosition()',
@@ -114,7 +122,7 @@ class Root {
 }
 
 class Component extends Root {
-  static override own = [...boxEntries, ...presenceEntries, onLoad, onMouseDown, onMouseUp, onMouseEnter, onMouseLeave, removeEntry]
+  static override own = [...boxEntries, ...presenceEntries, onLoad, onMouseDown, onMouseUp, onMouseEnter, onMouseLeave, removeEntry, setPositionEntry]
 }
 
 class FileAsset extends Root {
@@ -192,7 +200,8 @@ class PageViewer extends Component {
     { name: 'get', label: 'get(field)', kind: 'call', insertText: 'get("${1:field}")', detail: 'Page data for the loaded page.' },
     { name: 'getInput', label: 'getInput(key)', kind: 'call', insertText: 'getInput("${1:key}")', detail: 'Text in a field or dropdown on the page.' },
     { name: 'progressive', kind: 'property', detail: 'True streams the page in. False shows it all at once.' },
-    { name: 'scrollable', kind: 'property', detail: 'True scrolls. False hides the rest of the page. A page opens at the top.' },
+    { name: 'scrollable', kind: 'property', detail: 'True scrolls. False hides the rest of the page.' },
+    { name: 'scrollTo', kind: 'property', detail: '"start" or "end". A new page opens on that edge, and stays there while the reader is still on it.' },
     { name: 'rate', kind: 'property', detail: 'Characters per second while streaming.' },
     { name: 'finished', kind: 'property', detail: 'True when streaming has finished. It cannot be set.' },
     { name: 'start', label: 'start()', kind: 'call', insertText: 'start()', detail: 'Turns streaming on and starts from the first character.' },
@@ -256,6 +265,50 @@ class Collider extends Component {
   ]
 }
 
+const frameEntries: ApiEntry[] = [
+  newEntry,
+  { name: 'scrollable', kind: 'property', detail: 'True scrolls when the contents are larger than the frame. False clips them. A frame opens at the start.' },
+  { name: 'gap', kind: 'property', detail: 'Space between children, in pixels.' },
+  { name: 'padding', kind: 'property', detail: 'Space inside the frame, in pixels.' },
+  { name: 'alignMain', kind: 'property', detail: '"start", "center", "end", or "space-between" along the scrolling direction.' },
+  { name: 'alignCross', kind: 'property', detail: '"start", "center", "end", or "stretch" across the scrolling direction.' },
+  panelEntry,
+  { name: 'frameStyle', kind: 'property', detail: 'CSS for the frame when no panel is set.' }
+]
+
+class TextBlock extends Component {
+  static override own: ApiEntry[] = [
+    textEntry,
+    panelEntry,
+    { name: 'scrollable', kind: 'property', detail: 'True scrolls. False clips the text.' },
+    { name: 'scrollTo', kind: 'property', detail: '"start" or "end". The block opens on that edge, and stays there while the reader is still on it.' }
+  ]
+}
+
+class VerticalFrame extends Component {
+  static override own: ApiEntry[] = [
+    ...frameEntries,
+    { name: 'count', kind: 'property', detail: 'How many columns the children wrap into.' }
+  ]
+}
+
+class HorizontalFrame extends Component {
+  static override own: ApiEntry[] = [
+    ...frameEntries,
+    { name: 'count', kind: 'property', detail: 'How many rows the children wrap into.' }
+  ]
+}
+
+class GridFrame extends Component {
+  static override own: ApiEntry[] = [
+    ...frameEntries,
+    { name: 'flow', kind: 'property', detail: '"row" fills across, then down. "column" fills down, then across. It only chooses a cell for a new or displaced child.' },
+    { name: 'sizing', kind: 'property', detail: '"content" sizes a track from its children. "fixed" stretches each child to the cell.' },
+    { name: 'cellWidth', kind: 'property', detail: 'Width of a fixed cell, in pixels.' },
+    { name: 'cellHeight', kind: 'property', detail: 'Height of a fixed cell, in pixels.' }
+  ]
+}
+
 class ZField extends Component {
   static override box = false
   static override own: ApiEntry[] = [
@@ -281,7 +334,11 @@ const componentClass: Record<MenuComponent['type'], typeof Component> = {
   tile: Tile,
   tilemap: Tilemap,
   collider: Collider,
-  zField: ZField
+  zField: ZField,
+  textBlock: TextBlock,
+  verticalFrame: VerticalFrame,
+  horizontalFrame: HorizontalFrame,
+  gridFrame: GridFrame
 }
 
 const canvasClass = { menu: Menu, scene: Scene } as const
@@ -299,6 +356,11 @@ export function componentSurface(type: MenuComponent['type']): { shared: ApiEntr
 export function componentProperty(type: MenuComponent['type'], key: string): boolean {
   const surface = componentSurface(type)
   return [...surface.shared, ...surface.own].some((entry) => entry.kind === 'property' && entry.name === key)
+}
+
+export function componentCall(type: MenuComponent['type'], key: string): boolean {
+  const surface = componentSurface(type)
+  return [...surface.shared, ...surface.own].some((entry) => entry.kind === 'call' && entry.name === key)
 }
 
 export function canvasSurface(kind: 'menu' | 'scene'): { shared: ApiEntry[]; own: ApiEntry[] } {
@@ -424,7 +486,11 @@ const typeTitle: Record<MenuComponent['type'], string> = {
   tile: 'Tile',
   tilemap: 'Tilemap',
   collider: 'Collider',
-  zField: 'Z field'
+  zField: 'Z field',
+  textBlock: 'Text Block',
+  verticalFrame: 'Vertical Frame',
+  horizontalFrame: 'Horizontal Frame',
+  gridFrame: 'Grid Frame'
 }
 
 function blocksFrom(shared: ApiEntry[], own: ApiEntry[]): ApiBlock[] {

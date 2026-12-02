@@ -18,6 +18,8 @@ describe('script suggestions', () => {
     expect(labels).toContain('self')
     expect(labels).toContain('onInteract')
     expect(labels).toContain('string')
+    expect(scriptSuggestions('', { ...menu, globals: ['greet', 'onLoad'] }).map((item) => item.label)).toContain('greet')
+    expect(scriptSuggestions('', { ...menu, globals: ['greet', 'onLoad'] }).filter((item) => item.label === 'onLoad')).toHaveLength(1)
   })
 
   it('suggests menu handles and then that component’s fields', () => {
@@ -30,16 +32,16 @@ describe('script suggestions', () => {
     expect(play).toContain('width')
     expect(play).not.toContain('image')
     expect(scriptSuggestions('game.currentMenu.portrait.', menu).map((item) => item.label)).toEqual([
-      'image', 'click', 'onInteract', 'type', 'name', 'x', 'y', 'width', 'height', 'visible', 'color', 'enabled', 'z', 'onLoad', 'onMouseDown', 'onMouseUp', 'onMouseEnter', 'onMouseLeave', 'remove'
+      'image', 'click', 'onInteract', 'type', 'name', 'x', 'y', 'width', 'height', 'visible', 'color', 'enabled', 'z', 'onLoad', 'onMouseDown', 'onMouseUp', 'onMouseEnter', 'onMouseLeave', 'remove', 'setPosition'
     ])
   })
 
   it('suggests value on a text component and not a click', () => {
     const text: ScriptHints = { self: 'text', handles: [] }
     expect(scriptSuggestions('self.', text).map((item) => item.label)).toEqual([
-      'value', 'panel', 'onChange', 'type', 'name', 'x', 'y', 'width', 'height', 'visible', 'color', 'enabled', 'z', 'onLoad', 'onMouseDown', 'onMouseUp', 'onMouseEnter', 'onMouseLeave', 'remove'
+      'value', 'panel', 'onChange', 'type', 'name', 'x', 'y', 'width', 'height', 'visible', 'color', 'enabled', 'z', 'onLoad', 'onMouseDown', 'onMouseUp', 'onMouseEnter', 'onMouseLeave', 'remove', 'setPosition'
     ])
-    expect(scriptSuggestions('self:', text).map((item) => item.label)).toEqual(['remove'])
+    expect(scriptSuggestions('self:', text).map((item) => item.label)).toEqual(['remove', 'setPosition'])
   })
 
   it('suggests self from the script’s point of view', () => {
@@ -48,7 +50,7 @@ describe('script suggestions', () => {
     ])
     expect(scriptSuggestions('self.', button).map((item) => item.label)).toContain('defaultImage')
     expect(scriptSuggestions('self.', button).map((item) => item.label)).toContain('x')
-    expect(scriptSuggestions('self:', button).map((item) => item.label)).toEqual(['click', 'remove'])
+    expect(scriptSuggestions('self:', button).map((item) => item.label)).toEqual(['click', 'remove', 'setPosition'])
     expect(scriptSuggestions('self:', menu).map((item) => item.label)).toEqual(['collisionAt', 'getMousePosition'])
   })
 
@@ -91,8 +93,8 @@ describe('script suggestions', () => {
     expect(scriptSuggestions('self.card.', nested).map((item) => item.label)).toContain('mark')
     expect(scriptSuggestions('self.card.', nested).map((item) => item.label)).toContain('getMousePosition')
     expect(scriptSuggestions('self.card.mark.', nested).map((item) => item.label)).toContain('text')
-    expect(scriptSuggestions('self.card:', nested).map((item) => item.label)).toEqual(['collisionAt', 'getMousePosition', 'remove'])
-    expect(scriptSuggestions('game.currentMenu.camera.hero:', nested).map((item) => item.label)).toEqual(['collisionWith', 'remove'])
+    expect(scriptSuggestions('self.card:', nested).map((item) => item.label)).toEqual(['collisionAt', 'getMousePosition', 'remove', 'setPosition'])
+    expect(scriptSuggestions('game.currentMenu.camera.hero:', nested).map((item) => item.label)).toEqual(['collisionWith', 'remove', 'setPosition'])
     expect(scriptSuggestions('game.currentMenu.new.', menu).map((item) => item.label)).toEqual([
       'composite', 'image', 'button', 'panel', 'scene', 'label', 'text', 'collider'
     ])

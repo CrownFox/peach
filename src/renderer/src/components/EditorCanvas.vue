@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { actualSize, fitBounds } from '@shared/canvasView'
 import { useCanvasView } from '@/canvasView'
+import { editorWindowFrame, registerCanvas } from '@/shortcuts'
 import { useProjectStore } from '@/stores/project'
 import { resizeRect, snapToGrid } from '@shared/resize'
 import { GAME_PROPERTIES_WINDOW, INPUT_STYLE_WINDOW } from '@shared/workspace'
@@ -13,7 +15,7 @@ import TilesetEditor from './TilesetEditor.vue'
 
 const project = useProjectStore()
 const edges = ['n', 's', 'e', 'w', 'nw', 'ne', 'sw', 'se']
-const { zoom, panX, panY, panning, onPointerDown, worldStyle, bindWheel } = useCanvasView({ panX: 48, panY: 48 })
+const { zoom, panX, panY, panning, view, setView, onPointerDown, worldStyle, bindWheel } = useCanvasView({ panX: 48, panY: 48 })
 const windows = computed(() =>
   [...project.workspace.windows]
     .filter((window) => window.assetId === GAME_PROPERTIES_WINDOW || window.assetId === INPUT_STYLE_WINDOW || project.asset(window.assetId))
@@ -145,10 +147,41 @@ function onResize(event: PointerEvent, assetId: string): void {
 
 const canvasEl = ref<HTMLElement | null>(null)
 let stopWheel: (() => void) | null = null
+let stopCanvas: (() => void) | null = null
 onMounted(() => {
   if (canvasEl.value) stopWheel = bindWheel(canvasEl.value)
 })
-onBeforeUnmount(() => stopWheel?.())
+onBeforeUnmount(() => {
+  stopWheel?.()
+  stopCanvas?.()
+})
+
+watch(
+  () => project.workspace.activeTab === 'editor',
+  (active) => {
+    stopCanvas?.()
+    stopCanvas = null
+    if (!active) return
+    stopCanvas = registerCanvas({
+      fit() {
+        const host = canvasEl.value
+        if (!host) return
+        const bounds = editorWindowFrame(windows.value)
+        if (!bounds) {
+          setView(actualSize(view.value, host.clientWidth, host.clientHeight))
+          return
+        }
+        setView(fitBounds(host.clientWidth, host.clientHeight, bounds))
+      },
+      actual() {
+        const host = canvasEl.value
+        if (!host) return
+        setView(actualSize(view.value, host.clientWidth, host.clientHeight))
+      }
+    })
+  },
+  { immediate: true }
+)
 </script>
 
 <template>

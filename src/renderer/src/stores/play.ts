@@ -20,6 +20,7 @@ export const usePlayStore = defineStore('play', {
     pages: {} as Record<string, PageDisplay>,
     modals: [] as { menuId: string; overrides: SceneOverrides; added: AddedMap }[],
     assetsOf: (() => []) as () => Asset[],
+    globalScriptIdsOf: (() => []) as () => string[],
     projectDir: null as string | null
   }),
   getters: {
@@ -38,6 +39,10 @@ export const usePlayStore = defineStore('play', {
       this.assetsOf = assetsOf
       if (session) session.assetsOf = assetsOf
     },
+    bindGlobalScripts(globalScriptIdsOf: () => string[]) {
+      this.globalScriptIdsOf = globalScriptIdsOf
+      if (session) session.globalScriptIdsOf = globalScriptIdsOf
+    },
     bindProject(projectDir: string | null) {
       this.projectDir = projectDir
     },
@@ -46,6 +51,7 @@ export const usePlayStore = defineStore('play', {
       session = new PlaySession()
       session.attachSaves(this.projectDir ? editorSavePort(this.projectDir) : null)
       session.assetsOf = this.assetsOf
+      session.globalScriptIdsOf = this.globalScriptIdsOf
       session.onChange = () => this.publish()
       session.reset(entryId)
       this.pressedId = null

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { PlaySession } from './playSession'
 import { buildScene } from './scene'
-import { createAsset, createMenuComponent, createPageViewerComponent } from './assets'
+import { createAsset, createGridFrameComponent, createLabelComponent, createMenuComponent, createPageViewerComponent, createVerticalFrameComponent } from './assets'
 import { encodeBookPage, plainMarks } from './books'
-import { documentText, emptyDocument, memorySavePort, parseDocument } from './saves'
+import { documentText, emptyDocument, localSlotTime, memorySavePort, parseDocument } from './saves'
 import type { Asset, BookAsset, ButtonAsset, CollectionAsset, CompositeAsset, ImageAsset, MenuAsset, MenuComponent, SceneAsset } from './types'
 
 function image(id: string, name: string, relativePath: string): ImageAsset {
@@ -64,9 +64,10 @@ function menu(id: string, relativePath: string, script: string, components: Menu
   }
 }
 
-function start(assets: Asset[], entryId: string): PlaySession {
+function start(assets: Asset[], entryId: string, globalScriptIds: string[] = []): PlaySession {
   const session = new PlaySession()
   session.assetsOf = () => assets
+  session.globalScriptIdsOf = () => globalScriptIds
   session.reset(entryId)
   return session
 }
@@ -193,6 +194,54 @@ describe('play session', () => {
     expect(session.frames[0]?.overrides.play?.text).toBe('Ready')
     session.activate('portrait')
     expect(session.frames[0]?.overrides.portrait?.imageRef).toBeUndefined()
+  })
+
+  it('runs global scripts in load order and lets a menu replace a function', () => {
+    const first = createAsset('script', 'First', 'First.script.json', 'first')
+    const second = createAsset('script', 'Second', 'Second.script.json', 'second')
+    if (first.type !== 'script' || second.type !== 'script') throw new Error('expected scripts')
+    first.source = `function greet()
+  print("one")
+end
+function kept()
+  print("kept")
+end
+local function hidden()
+end
+function onLoad()
+  print("nope")
+end`
+    second.source = `function greet()
+  print("two")
+end`
+    const play = button('play', 'play', `function onLoad()
+  greet()
+end`)
+    const main = menu(
+      'main',
+      'Main.menu.json',
+      `function greet()
+  print("menu")
+end
+function onLoad()
+  greet()
+end`,
+      [play]
+    )
+    const other = menu(
+      'other',
+      'Other.menu.json',
+      `function onLoad()
+  greet()
+  kept()
+  if hidden == nil then print("private") end
+end`,
+      []
+    )
+    const session = start([main, other, first, second, plate, plateButton], 'main', ['first', 'second'])
+    session.navigate('other')
+    expect(session.logs.filter((entry) => entry.tone !== 'error').map((entry) => entry.text)).toEqual(['menu', 'menu', 'two', 'kept', 'private'])
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
   })
 
   it('lets a local script replace a function from the referenced script', () => {
@@ -691,6 +740,112 @@ describe('play session', () => {
     expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
   })
 
+  it('reuses one table for the same menu, component, page, and entry', () => {
+    const confirm = menu(
+      'confirm',
+      'Confirm.menu.json',
+      `function onLoad()
+        if self == game.currentModal then print("menu") end
+        if self.ok == game.currentModal.ok then print("button") end
+      end`,
+      [
+        button(
+          'ok',
+          'ok',
+          `function onLoad()
+            if parent == game.currentModal then print("piece") end
+            if self == parent.ok then print("self") end
+          end`
+        )
+      ]
+    )
+    const main = menu(
+      'main',
+      'Main Menu.menu.json',
+      `function onLoad()
+        if self == game.currentMenu then print("root") end
+        if game.currentModal == nil then print("clear") end
+        local book = game.loadBook("Books/Journal")
+        local again = game.loadBook("Books/Journal")
+        if book ~= again then print("books") end
+        local page = book:openPage("Chapter/Page")
+        if page == book:openPage("Chapter/Page") then print("page") end
+        local items = game.loadCollection("Collections/Items")
+        local other = game.loadCollection("Collections/Items")
+        if items ~= other then print("copies") end
+        local sword = items:get("Iron Sword")
+        if sword == items:get("Iron Sword") and sword == items:find("Name", "Iron Sword")[1] then print("entry") end
+        game.openModal("Confirm")
+      end`,
+      [button('play', 'play', `function onLoad() if parent == game.currentMenu then print("play") end end`)]
+    )
+    const journal = createAsset('book', 'Journal', 'Books/Journal.book.json', 'journal')
+    const collection: CollectionAsset = {
+      id: 'items',
+      type: 'collection',
+      name: 'Items',
+      relativePath: 'Collections/Items.collection.json',
+      masterKeyId: 'name',
+      fields: [{ id: 'name', name: 'Name', type: 'text', presets: [], enforcePresets: false }],
+      entries: [{ id: 'a', values: { name: 'Iron Sword' } }]
+    }
+    const session = start([main, confirm, journal, collection, plate, plateButton], 'main')
+    expect(session.logs.filter((entry) => entry.tone !== 'error').map((entry) => entry.text)).toEqual([
+      'play',
+      'root',
+      'clear',
+      'books',
+      'page',
+      'copies',
+      'entry',
+      'piece',
+      'self',
+      'menu',
+      'button'
+    ])
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+  })
+
+  it('keeps the same scene table when a persistent scene moves to the next menu', () => {
+    const town = createAsset('scene', 'Town', 'Town.scene.json', 'town') as SceneAsset
+    town.persistent = true
+    town.components = [
+      button(
+        'hero',
+        'hero',
+        `function who()
+          return parent
+        end`
+      )
+    ]
+    town.script = `function onLoad()
+      game.state.scene = self
+      game.state.hero = self.hero
+    end
+    function onShow()
+      if game.state.scene == self then print("scene") end
+      if game.state.hero == self.hero then print("hero") end
+      if self.hero:who() == self then print("parent") end
+    end`
+    const camera = createMenuComponent('sceneViewer', [])
+    camera.id = 'camera'
+    camera.handle = 'camera'
+    if (camera.type === 'sceneViewer') camera.sceneId = 'town'
+    const main = menu('main', 'Main Menu.menu.json', '', [camera])
+    const next = menu('next', 'Next.menu.json', '', [camera])
+    const session = start([main, next, town, plate, plateButton], 'main')
+    session.navigate('next')
+    expect(session.logs.filter((entry) => entry.tone !== 'error').map((entry) => entry.text)).toEqual([
+      'scene',
+      'hero',
+      'parent',
+      'scene',
+      'hero',
+      'parent'
+    ])
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+  })
+
   it('closes a lower modal and every modal above it', () => {
     const warn = menu('warn', 'Warn.menu.json', '', [button('close', 'close', `function onInteract() game.closeModal(game.state.keep) end`)])
     const confirm = menu(
@@ -859,7 +1014,7 @@ end
 function onLoad()
   self.mark.greet("Hi")
   if self.mark.hidden == nil then print("private") end
-  if self.mark.note == nil then print("hidden-value") end
+  print(self.mark.note)
   if self.mark.paint == nil then print("not-menu") end
   if self.mark.text == "Hi label" then print("label") end
 end`,
@@ -867,7 +1022,75 @@ end`,
     )
     const session = start([main, plate, plateButton], 'main')
     expect(session.logs.filter((entry) => entry.tone !== 'error').map((entry) => entry.text)).toEqual([
-      'called', 'menu', 'private', 'hidden-value', 'not-menu', 'label'
+      'called', 'menu', 'private', '4', 'not-menu', 'label'
+    ])
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+  })
+
+  it('lets another script change a value defined on a menu, component, scene, or composite', () => {
+    const play = button(
+      'play',
+      'play',
+      `note = "wait"
+      local secret = "stay"
+      function onLoad()
+        if game.currentMenu.secret == nil then print("menu-local") end
+        game.currentMenu.skillSelected = "Attack"
+        if self.secret == nil then print("button-local") end
+      end`
+    )
+    const hero = button(
+      'hero',
+      'hero',
+      `function onLoad()
+        parent.picked = "Guard"
+        print(parent:chosen())
+      end`
+    )
+    const town = createAsset('scene', 'Town', 'Town.scene.json', 'town') as SceneAsset
+    town.script = `picked = "none"
+      function chosen()
+        return picked
+      end`
+    town.components = [hero]
+    const camera = createMenuComponent('sceneViewer', [])
+    camera.id = 'camera'
+    camera.handle = 'camera'
+    if (camera.type === 'sceneViewer') camera.sceneId = 'town'
+    const badge = createAsset('composite', 'Badge', 'Badge.composite.json', 'badge') as CompositeAsset
+    badge.script = `picked = "none"`
+    const slot = createMenuComponent('composite', [])
+    slot.id = 'badge'
+    slot.handle = 'badge'
+    if (slot.type === 'composite') slot.compositeId = 'badge'
+    const main = menu(
+      'main',
+      'Main.menu.json',
+      `skillSelected = "Wait"
+      local secret = "stay"
+      function chosen()
+        return skillSelected
+      end
+      function onLoad()
+        print(game.currentMenu:chosen())
+        self.play.note = "ready"
+        print(self.play.note)
+        self.badge.picked = "Item"
+        print(self.badge.picked)
+        local ok = pcall(function() game.currentMenu.play = "nope" end)
+        print(ok and "changed" or "kept")
+      end`,
+      [play, camera, slot]
+    )
+    const session = start([main, town, badge, plate, plateButton], 'main')
+    expect(session.logs.filter((entry) => entry.tone !== 'error').map((entry) => entry.text)).toEqual([
+      'Guard',
+      'menu-local',
+      'button-local',
+      'Attack',
+      'ready',
+      'Item',
+      'kept'
     ])
     expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
   })
@@ -1796,6 +2019,17 @@ end`,
     expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
   })
 
+  it('returns a slot time in the computer local clock', () => {
+    const stored = '2026-12-02T00:52:07.000Z'
+    const date = new Date(stored)
+    const pad = (value: number) => String(value).padStart(2, '0')
+    expect(localSlotTime(stored)).toBe(
+      `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+    )
+    expect(localSlotTime(stored)).not.toBe(stored)
+    expect(localSlotTime('not a time')).toBe('not a time')
+  })
+
   it('saves the visit and game state, and keeps custom slots separate', () => {
     const collection: CollectionAsset = {
       id: 'items',
@@ -1843,6 +2077,7 @@ end`,
               local info = game.slotInfo(1)
               print(info.image)
               print(type(info.time) == "string" and "timed" or "notime")
+              print(info.time:match("^%d%d%d%d%-%d%d%-%d%dT%d%d:%d%d:%d%d$") and "localtime" or "utc")
               print(game.slotInfo(2) == nil and "empty" or "full")
               game.customSaveSlot(1, { gold = 3 }, { label = "Morning" })
               game.state.gold = 1
@@ -1881,6 +2116,7 @@ end`,
       'page Chapter/Page',
       'characters/Hero',
       'timed',
+      'localtime',
       'empty',
       '9.0',
       'rare',
@@ -2662,6 +2898,56 @@ end`
     expect(restored && again.currentOverrides()[`scene:town/${restored.id}`]?.z).toBe(4)
     expect(again.logs.filter((entry) => entry.text === 'load')).toHaveLength(1)
     expect(again.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+  })
+
+  it('lays out a frame and moves a grid cell without pushing the rest', () => {
+    const mark = createLabelComponent([])
+    mark.handle = 'mark'
+    mark.width = 20
+    mark.height = 10
+    mark.script = `function onLoad()
+      self.text = "child"
+    end`
+    const frame = createVerticalFrameComponent([])
+    frame.handle = 'frame'
+    frame.width = 100
+    frame.height = 80
+    frame.gap = 0
+    frame.padding = 0
+    frame.children = [mark]
+    frame.script = `function onLoad()
+      print(self.mark.text)
+      print(tostring(self.mark.x) .. "," .. tostring(self.mark.width))
+      local ok, err = pcall(function() self.mark.x = 4 end)
+      if not ok then print(err) end
+    end`
+    const grid = createGridFrameComponent([])
+    grid.handle = 'grid'
+    grid.flow = 'row'
+    grid.script = `function onLoad()
+      local first = self.new.label("A", "alpha")
+      local second = self.new.label("B", "beta")
+      second:setPosition(1, 1)
+      print(first and second and "moved")
+    end`
+    const play = button('play', 'play', `function onLoad()
+      local ok, err = pcall(function() self:setPosition(0, 1) end)
+      if not ok then print(err) end
+    end`)
+    const main = menu('main', 'Main Menu.menu.json', '', [frame, grid, play])
+    const session = start([main, plate, plateButton], 'main')
+    expect(session.logs.map((entry) => entry.text)).toEqual(expect.arrayContaining(['child', '0.0,100.0', 'moved']))
+    expect(session.logs.some((entry) => entry.text.includes('A frame places this component.'))).toBe(true)
+    expect(session.logs.some((entry) => entry.text.includes('setPosition expects a row and column of 1 or more.'))).toBe(true)
+    const added = session.addedPieces()[grid.id] ?? []
+    const alpha = added.find((item) => item.handle === 'alpha')
+    const beta = added.find((item) => item.handle === 'beta')
+    expect(alpha && session.currentOverrides()[`${grid.id}/${alpha.id}`]).toMatchObject({ row: 2, column: 1 })
+    expect(beta && session.currentOverrides()[`${grid.id}/${beta.id}`]).toMatchObject({ row: 1, column: 1 })
+    const drawn = buildScene(main, [main]).find((node) => node.id === frame.id)
+    expect(drawn?.kind).toBe('frame')
+    expect(drawn?.children?.[0]?.width).toBe(100)
     expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
   })
 })

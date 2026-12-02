@@ -1,5 +1,5 @@
 {
-  "formatVersion": 2,
+  "formatVersion": 3,
   "id": "5089f2ad-4b3f-4954-8a4e-0cbc4d8266f4",
   "name": "NavButton",
   "width": 112,
@@ -7,7 +7,7 @@
   "gridSize": 8,
   "snapToGrid": false,
   "scriptId": null,
-  "script": "---@property shortkey string \"Shortcut Key\"\n\n\n\nfunction refresh()\n  self.button.refresh()\nend\n\nfunction onLoad()\n  self.shortcut.text = shortkey\nend\n\nfunction onShow()\nend\n\nfunction onUpdate(dt)\nend\n",
+  "script": "---@property shortkey string \"Shortcut Key\"\n\nlocal key = {\n  [\"Q\"] = BTN_Q,\n  [\"W\"] = BTN_W,\n  [\"E\"] = BTN_E,\n  [\"R\"] = BTN_R,\n  [\"T\"] = BTN_T,\n  [\"A\"] = BTN_A,\n  [\"S\"] = BTN_S,\n  [\"D\"] = BTN_D,\n  [\"F\"] = BTN_F,\n  [\"G\"] = BTN_G,\n}\n\n\nfunction refresh()\n  self.button.refresh()\nend\n\nfunction onLoad()\n  self.shortcut.text = shortkey\nend\n\nfunction onShow()\n  game.registerKey(key[shortkey], \"down\", self.button.onInteract)\nend\n\nfunction onUpdate(dt)\nend\n",
   "components": [
     {
       "id": "201fedf0-1d55-4153-b03c-4dde25c66610",
@@ -27,7 +27,7 @@
       "enabled": true,
       "text": "",
       "fontFamily": "Arial, sans-serif",
-      "fontSize": 40,
+      "fontSize": 16,
       "color": "#c9c9c9"
     },
     {
@@ -46,7 +46,7 @@
       "type": "label",
       "text": "Q",
       "fontFamily": "Arial, sans-serif",
-      "fontSize": 60,
+      "fontSize": 6,
       "color": "#828282",
       "alignX": "middle",
       "alignY": "center",
@@ -68,7 +68,7 @@
       "type": "label",
       "text": "This is some dummy text",
       "fontFamily": "Arial, sans-serif",
-      "fontSize": 34,
+      "fontSize": 12,
       "color": "#ffffff",
       "alignX": "middle",
       "alignY": "center",

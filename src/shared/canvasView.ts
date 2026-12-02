@@ -79,3 +79,20 @@ export function fitContent(viewWidth: number, viewHeight: number, contentWidth: 
   const zoom = clampZoom(Math.min(innerWidth / Math.max(1, contentWidth), innerHeight / Math.max(1, contentHeight)))
   return centerContent(viewWidth, viewHeight, contentWidth, contentHeight, zoom)
 }
+
+export function fitBounds(
+  viewWidth: number,
+  viewHeight: number,
+  bounds: { x: number; y: number; width: number; height: number }
+): CanvasView {
+  const fitted = fitContent(viewWidth, viewHeight, bounds.width, bounds.height)
+  return {
+    zoom: fitted.zoom,
+    panX: fitted.panX - bounds.x * fitted.zoom,
+    panY: fitted.panY - bounds.y * fitted.zoom
+  }
+}
+
+export function actualSize(view: CanvasView, viewWidth: number, viewHeight: number): CanvasView {
+  return zoomAt(view, viewWidth / 2, viewHeight / 2, 1)
+}

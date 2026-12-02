@@ -1,0 +1,7 @@
+{
+  "formatVersion": 3,
+  "id": "57c2a2ef-f772-4db2-a238-328eb64fe55a",
+  "type": "script",
+  "name": "Item Library",
+  "source": "-- Shared script. Functions here are available to the menu or component that uses this script.\n\nitems = {}\n\nitems.library = game.loadCollection(\"Collections/Items\")\n\nfunction items:getItem(id)\n  local reference = self.library:get(id)\n  local item = {}\n  item.name = reference:get(\"Name\")\n  item.type = reference:get(\"Type\")\n  item.description = reference:get(\"Description\")\n  item.power = reference:get(\"Power\")\n  return item\nend"
+}

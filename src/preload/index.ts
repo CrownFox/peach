@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { PeachApi } from '@shared/api'
+import type { ShortcutInput } from '@shared/editorShortcuts'
 import { encodeRelative } from '@shared/paths'
 
 const api: PeachApi = {
@@ -29,7 +30,12 @@ const api: PeachApi = {
   exportGame: (projectDir, destination) => ipcRenderer.invoke('project:export', projectDir, destination),
   listRecentProjects: () => ipcRenderer.invoke('recent:list'),
   forgetRecentProject: (projectPath) => ipcRenderer.invoke('recent:forget', projectPath),
-  assetUrl: (relativePath) => `peach-asset://local/${encodeRelative(relativePath)}`
+  assetUrl: (relativePath) => `peach-asset://local/${encodeRelative(relativePath)}`,
+  onEditorShortcut: (listener) => {
+    const onShortcut = (_event: Electron.IpcRendererEvent, input: ShortcutInput): void => listener(input)
+    ipcRenderer.on('editor:shortcut', onShortcut)
+    return () => ipcRenderer.removeListener('editor:shortcut', onShortcut)
+  }
 }
 
 contextBridge.exposeInMainWorld('peach', api)

@@ -5,6 +5,7 @@ import {
   assetDocument,
   createAsset,
   entryClearedByDelete,
+  globalScriptsAfterDelete,
   parseAsset,
   parseMeta,
   planDuplicate,
@@ -38,7 +39,7 @@ export async function createProject(parentDir: string, name: string): Promise<Pr
     }
     throw error
   }
-  const meta = { formatVersion: FORMAT_VERSION, name: stem, author: '', icon: null, entryMenuId: null }
+  const meta = { formatVersion: FORMAT_VERSION, name: stem, author: '', icon: null, entryMenuId: null, globalScriptIds: [] }
   await writeJson(path.join(dir, 'project.json'), meta)
   await writeJson(path.join(dir, 'workspace.json'), defaultWorkspace())
   return readProject(dir)
@@ -260,8 +261,14 @@ export async function deleteNode(projectDir: string, relativePath: string): Prom
   const asset = snapshot.assets.find((item) => item.relativePath === relativePath)
   if (asset?.type === 'image' && asset.file) await deleteImageFileIfUnused(projectDir, snapshot.assets, asset.file, asset.id)
   await fs.rm(abs, { recursive: true, force: true })
-  if (entryClearedByDelete(snapshot.meta.entryMenuId, snapshot.assets, relativePath)) {
-    await saveMeta(projectDir, { ...snapshot.meta, entryMenuId: null })
+  const globalScriptIds = globalScriptsAfterDelete(snapshot.meta.globalScriptIds, snapshot.assets, relativePath)
+  const clearEntry = entryClearedByDelete(snapshot.meta.entryMenuId, snapshot.assets, relativePath)
+  if (clearEntry || globalScriptIds.length !== snapshot.meta.globalScriptIds.length) {
+    await saveMeta(projectDir, {
+      ...snapshot.meta,
+      entryMenuId: clearEntry ? null : snapshot.meta.entryMenuId,
+      globalScriptIds
+    })
   }
   return readProject(projectDir)
 }

@@ -52,6 +52,7 @@ export async function exportGame(projectDir: string, destination: string): Promi
     icon,
     entryMenuId: snapshot.meta.entryMenuId,
     inputStyle: snapshot.meta.inputStyle,
+    globalScriptIds: snapshot.meta.globalScriptIds,
     assets
   }
   await fs.writeFile(path.join(destination, 'game.json'), `${JSON.stringify(game, null, 2)}\n`, 'utf8')

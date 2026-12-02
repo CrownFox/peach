@@ -11,9 +11,10 @@
     "Composites",
     "Scenes",
     "Tilesets",
-    "Composites/Props",
     "Mixins",
-    "Mixins/Player"
+    "Mixins/Player",
+    "Scripts",
+    "Composites/Battle"
   ],
   "windows": [
     {
@@ -22,7 +23,7 @@
       "y": -160,
       "width": 704,
       "height": 960,
-      "z": 847
+      "z": 924
     },
     {
       "assetId": "10b011cc-84a9-4b67-9c55-b99529c7030c",
@@ -30,7 +31,7 @@
       "y": 384,
       "width": 448,
       "height": 512,
-      "z": 852
+      "z": 923
     },
     {
       "assetId": "754e318e-2cb5-4e07-a248-e3b1161c2511",
@@ -46,7 +47,7 @@
       "y": -160,
       "width": 576,
       "height": 704,
-      "z": 833
+      "z": 853
     },
     {
       "assetId": "0f3a3cc6-0a36-4ee5-848d-1ff6fe545450",
@@ -54,15 +55,15 @@
       "y": 576,
       "width": 576,
       "height": 960,
-      "z": 837
+      "z": 925
     },
     {
       "assetId": "game-properties",
       "x": -1120,
       "y": 992,
       "width": 448,
-      "height": 544,
-      "z": 825
+      "height": 608,
+      "z": 922
     },
     {
       "assetId": "cb5aa758-673d-4818-bf1c-12cce13d689e",
@@ -86,7 +87,7 @@
       "y": 1376,
       "width": 448,
       "height": 544,
-      "z": 799
+      "z": 904
     },
     {
       "assetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942",
@@ -94,7 +95,7 @@
       "y": 1376,
       "width": 576,
       "height": 736,
-      "z": 789
+      "z": 906
     },
     {
       "assetId": "12e02752-a46c-491f-9a87-483eadc77661",
@@ -102,7 +103,7 @@
       "y": -160,
       "width": 448,
       "height": 544,
-      "z": 815
+      "z": 886
     },
     {
       "assetId": "53335d54-cebe-44f8-b365-0934aa53a4a9",
@@ -110,7 +111,7 @@
       "y": -160,
       "width": 544,
       "height": 704,
-      "z": 851
+      "z": 901
     },
     {
       "assetId": "f8eaf7be-efcb-46d9-9b40-0ee55c20ddf0",
@@ -118,7 +119,7 @@
       "y": -160,
       "width": 448,
       "height": 544,
-      "z": 805
+      "z": 902
     },
     {
       "assetId": "38ac60f3-bf4a-4368-a43c-fd961335836c",
@@ -126,7 +127,7 @@
       "y": -160,
       "width": 576,
       "height": 736,
-      "z": 784
+      "z": 903
     },
     {
       "assetId": "6796634d-5622-4a74-a0c1-fcf627e67870",
@@ -142,7 +143,7 @@
       "y": 608,
       "width": 576,
       "height": 736,
-      "z": 850
+      "z": 897
     },
     {
       "assetId": "input-style",
@@ -150,21 +151,47 @@
       "y": 416,
       "width": 448,
       "height": 544,
-      "z": 826
+      "z": 917
     }
   ],
   "editorGrid": 32,
   "editorSnap": true,
   "openMenuIds": [
     "fc4babfb-9a71-4688-a78a-a6cfe32033cf",
-    "817c03b6-e560-4f68-81ef-e2592dea3bc5",
-    "a191c230-ff0b-4a03-b52f-6fbc1519974f"
+    "17d87115-4fdb-4eb0-90bd-6eab6b27dca5",
+    "f0616584-52df-45d4-942c-455e133f4693",
+    "2a857b50-55c1-43d7-a74d-95ac8d145beb",
+    "a191c230-ff0b-4a03-b52f-6fbc1519974f",
+    "817c03b6-e560-4f68-81ef-e2592dea3bc5"
   ],
-  "openCompositeIds": [],
+  "openCompositeIds": [
+    "e7f69afe-8158-4c1d-ba0b-1e5497aa0cb0",
+    "d5c8a58e-3723-4352-86b3-2e6bee1d8fef",
+    "d20a0b99-afbc-46cd-a877-06bd1e06c8bf",
+    "9caaa8db-ca92-4b2c-b039-98437ab80cb4",
+    "a441f6f8-b02d-4d06-8b51-b7433b4e3b7a",
+    "a2f652fd-424c-4079-8dbf-bae0c5c57351",
+    "145bbefd-79f6-4e4f-93a8-31d500304e81",
+    "4e095bc7-0d20-4561-8b42-f767e64c556c"
+  ],
   "openSceneIds": [],
-  "openCollectionIds": [],
+  "openCollectionIds": [
+    "9166cdd5-8770-4f2d-a515-bb05f6418611",
+    "d4d1fe0d-89aa-4576-8516-afa222b20b21"
+  ],
   "openBookIds": [],
   "openPageTabs": [],
-  "openScriptTabs": [],
-  "activeTab": "editor"
+  "openScriptTabs": [
+    "component:d5c8a58e-3723-4352-86b3-2e6bee1d8fef:07cca858-a496-433b-a99a-043f7fe200f4",
+    "asset:aa664bfb-a23f-4d84-93e3-abfe1e71b4f3",
+    "component:e7f69afe-8158-4c1d-ba0b-1e5497aa0cb0:7e157ba9-f8c1-40c3-bcaa-7f6b1df2bb10",
+    "menu:17d87115-4fdb-4eb0-90bd-6eab6b27dca5",
+    "component:fc4babfb-9a71-4688-a78a-a6cfe32033cf:0b519645-5bd9-44f0-8bc5-4002fae48f97",
+    "component:817c03b6-e560-4f68-81ef-e2592dea3bc5:fcdb2d7d-b7bf-415e-aa1c-d268781ece1c",
+    "component:17d87115-4fdb-4eb0-90bd-6eab6b27dca5:999622f0-7ab9-47fe-afae-7ccbcd332c1f",
+    "composite:a441f6f8-b02d-4d06-8b51-b7433b4e3b7a",
+    "composite:4e095bc7-0d20-4561-8b42-f767e64c556c",
+    "composite:d20a0b99-afbc-46cd-a877-06bd1e06c8bf"
+  ],
+  "activeTab": "game"
 }

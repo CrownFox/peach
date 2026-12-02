@@ -8,8 +8,10 @@ import { compositeBlocked } from '@shared/composites'
 import { applyIntrinsicSize, intrinsicSize } from '@shared/intrinsicSize'
 import { fitTileSpan, imageForTileset, mapSize, mergeAt, pruneCells, tileGrid, tilemapCellSize, tilesetById } from '@shared/tiles'
 import { scriptDocs } from '@shared/runtime'
-import { isCanvas, type ButtonComponent } from '@shared/types'
-import { enclosingField, findComponent, handleTaken, type LayerPlace } from '@shared/zField'
+import { isCanvas, type ButtonComponent, type MenuComponent } from '@shared/types'
+import { frameLocksAxis, isFrame } from '@shared/frameLayout'
+import { enclosingField, enclosingFrame, findComponent, handleTaken, type LayerPlace } from '@shared/zField'
+import { rejectFieldCommit } from '@/fieldCommit'
 import { fileUrl } from '@/thumbs'
 import { usePlayStore } from '@/stores/play'
 import { useProjectStore } from '@/stores/project'
@@ -51,18 +53,16 @@ const blockedComposites = computed(() => {
 })
 const layerRows = computed(() => {
   const rows: { id: string; name: string; type: string; depth: number; fieldId: string | null }[] = []
-  const components = menu.value?.components ?? []
-  for (let index = components.length - 1; index >= 0; index -= 1) {
-    const component = components[index]
-    if (!component) continue
-    rows.push({ id: component.id, name: component.name, type: component.type, depth: 0, fieldId: null })
-    if (component.type !== 'zField') continue
-    for (let childIndex = component.children.length - 1; childIndex >= 0; childIndex -= 1) {
-      const child = component.children[childIndex]
-      if (!child || child.type === 'zField') continue
-      rows.push({ id: child.id, name: child.name, type: child.type, depth: 1, fieldId: component.id })
+  const visit = (components: readonly MenuComponent[], depth: number, fieldId: string | null): void => {
+    for (let index = components.length - 1; index >= 0; index -= 1) {
+      const component = components[index]
+      if (!component || component.type === 'zField' && depth > 0) continue
+      rows.push({ id: component.id, name: component.name, type: component.type, depth, fieldId })
+      if (component.type === 'zField') visit(component.children.filter((child) => child.type !== 'zField'), depth + 1, component.id)
+      if (isFrame(component)) visit(component.children, depth + 1, fieldId)
     }
   }
+  visit(menu.value?.components ?? [], 0, null)
   return rows
 })
 const pickingTile = ref(false)
@@ -79,6 +79,16 @@ const mixinAsset = computed(() => {
   if (!key.startsWith('asset:')) return null
   const asset = project.asset(key.slice(6))
   return asset?.type === 'mixin' ? asset : null
+})
+const scriptAsset = computed(() => {
+  const key = scriptKey.value
+  if (!key.startsWith('asset:')) return null
+  const asset = project.asset(key.slice(6))
+  return asset?.type === 'script' ? asset : null
+})
+const scriptIsGlobal = computed(() => {
+  const id = scriptAsset.value?.id
+  return id ? (project.meta?.globalScriptIds.includes(id) ?? false) : false
 })
 const focused = computed(() => {
   if (project.workspace.activeTab !== 'editor') return null
@@ -205,11 +215,17 @@ function setMixinShape(event: Event): void {
   project.setMixinShape(mixin.id, value === 'paragraph' ? 'paragraph' : 'inline')
 }
 
+function setScriptGlobal(event: Event): void {
+  const script = scriptAsset.value
+  if (!script) return
+  void project.setScriptGlobal(script.id, (event.target as HTMLInputElement).checked)
+}
+
 function setFontSize(event: Event): void {
   const value = numberValue(event)
   if (value === null) return
   patchButton((component) => {
-    component.fontSize = Math.min(80, Math.max(8, value))
+    component.fontSize = Math.min(999, Math.max(1, Math.round(value)))
   })
 }
 
@@ -304,12 +320,14 @@ function setHandle(event: Event): void {
   const handle = input.value.trim()
   const problem = handle ? handleProblem(handle) : null
   if (problem) {
+    rejectFieldCommit()
     session.fail(problem)
     input.value = selected.value.handle
     return
   }
   const taken = handleTaken(menu.value.components, handle, selected.value.id)
   if (handle && taken) {
+    rejectFieldCommit()
     session.fail('That script id is already used on this menu.')
     input.value = selected.value.handle
     return
@@ -428,6 +446,11 @@ function editTilemap(): void {
 }
 
 const editingZField = computed(() => (menu.value && selected.value ? session.zFieldEdit === `${menu.value.id}/${selected.value.id}` : false))
+const frameParent = computed(() => (menu.value && selected.value ? enclosingFrame(menu.value.components, selected.value.id) : null))
+function frameLocks(axis: 'x' | 'y' | 'width' | 'height'): boolean {
+  const frame = frameParent.value
+  return frame ? frameLocksAxis(frame, axis) : false
+}
 
 function editZField(): void {
   if (!menu.value || selected.value?.type !== 'zField') return
@@ -697,11 +720,12 @@ function patchButton(recipe: (component: ButtonComponent) => void): void {
           <input type="number" :value="selected.z ?? 0" @change="setZ" />
         </label>
         <div v-if="selected.type !== 'zField'" class="grid-2">
-          <label class="field"><span class="field-label">X</span><input type="number" :value="selected.x" @change="setRect('x', $event)" /></label>
-          <label class="field"><span class="field-label">Y</span><input type="number" :value="selected.y" @change="setRect('y', $event)" /></label>
-          <label class="field"><span class="field-label">Width</span><input type="number" :value="selected.width" @change="setRect('width', $event)" /></label>
-          <label class="field"><span class="field-label">Height</span><input type="number" :value="selected.height" @change="setRect('height', $event)" /></label>
+          <label class="field"><span class="field-label">X</span><input type="number" :value="selected.x" :disabled="frameLocks('x')" @change="setRect('x', $event)" /></label>
+          <label class="field"><span class="field-label">Y</span><input type="number" :value="selected.y" :disabled="frameLocks('y')" @change="setRect('y', $event)" /></label>
+          <label class="field"><span class="field-label">Width</span><input type="number" :value="selected.width" :disabled="frameLocks('width')" @change="setRect('width', $event)" /></label>
+          <label class="field"><span class="field-label">Height</span><input type="number" :value="selected.height" :disabled="frameLocks('height')" @change="setRect('height', $event)" /></label>
         </div>
+        <p v-if="frameParent" class="tree-hint">A frame places this component.</p>
         <button v-if="sizedComponent" class="btn" type="button" :disabled="!naturalSize" @click="resetSize">Reset size</button>
         <label class="field">
           <span class="field-label">Color</span>
@@ -755,8 +779,8 @@ function patchButton(recipe: (component: ButtonComponent) => void): void {
           </label>
           <div class="grid-2">
             <label class="field">
-              <span class="field-label">Font size %</span>
-              <input type="number" min="8" max="80" :value="selected.fontSize" @change="setFontSize" />
+              <span class="field-label">Font size</span>
+              <input type="number" min="1" max="999" :value="selected.fontSize" @change="setFontSize" />
             </label>
             <label class="field">
               <span class="field-label">Text color</span>
@@ -776,6 +800,11 @@ function patchButton(recipe: (component: ButtonComponent) => void): void {
 
     <template v-else-if="scriptKey">
       <p>{{ mixinAsset ? 'Mixin' : 'Script' }}</p>
+      <label v-if="scriptAsset" class="check">
+        <input type="checkbox" :checked="scriptIsGlobal" @change="setScriptGlobal" />
+        <span>Global</span>
+      </label>
+      <p v-if="scriptAsset" class="tree-hint">Runs when play starts, before the entry menu. Every script can call its functions. Reorder global scripts in Properties.</p>
       <label v-if="mixinAsset" class="field">
         <span class="field-label">Shape</span>
         <select :value="mixinAsset.shape" @change="setMixinShape">

@@ -5,7 +5,7 @@ import { findAssetByLocation } from './refs'
 import { assetLocation } from './paths'
 import type { PageDisplay } from './books'
 import type { Asset } from './types'
-import { SaveLibrary, type SaveKind, type SavePort } from './saves'
+import { localSlotTime, SaveLibrary, type SaveKind, type SavePort } from './saves'
 import type { AddedMap } from './spawned'
 
 export type ScriptLog = { tone: 'message' | 'error'; text: string }
@@ -17,6 +17,7 @@ export class PlaySession {
   pages: Record<string, PageDisplay> = {}
   modals: PlayFrame[] = []
   assetsOf: () => Asset[] = () => []
+  globalScriptIdsOf: () => string[] = () => []
   onChange: () => void = () => {}
   private host: LuaHost | null = null
   private saves = new SaveLibrary()
@@ -53,12 +54,13 @@ export class PlaySession {
       loadAuto: (index) => this.loadAuto(index),
       autoInfo: (index) => {
         const slot = this.saves.auto(index)
-        return slot ? { image: slot.image, time: slot.time } : null
+        return slot ? { image: slot.image, time: localSlotTime(slot.time) } : null
       },
       saveCustom: (index, data, meta) => this.saves.putCustom(index, { data, meta }),
       loadCustom: (index) => this.saves.custom(index)?.data ?? null,
       customInfo: (index) => this.saves.custom(index)?.meta ?? null,
-      transferSaves: (kind, direction) => this.transferSaves(kind, direction)
+      transferSaves: (kind, direction) => this.transferSaves(kind, direction),
+      globalScripts: () => this.globalScriptIdsOf()
     })
     this.hovered = []
     if (entryId) this.navigate(entryId)

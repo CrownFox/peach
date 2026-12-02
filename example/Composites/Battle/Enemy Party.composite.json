@@ -1,0 +1,112 @@
+{
+  "formatVersion": 3,
+  "id": "9caaa8db-ca92-4b2c-b039-98437ab80cb4",
+  "name": "Enemy Party",
+  "width": 256,
+  "height": 800,
+  "gridSize": 16,
+  "snapToGrid": true,
+  "scriptId": null,
+  "script": "function onLoad()\nend\n\nfunction onShow()\nend\n\nfunction onUpdate(dt)\nend\n",
+  "components": [
+    {
+      "id": "757adeda-3e4a-4c98-9a4f-da65aac27247",
+      "name": "Panel",
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 800,
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#9e9e9e",
+      "visible": true,
+      "type": "panel",
+      "panelId": "3730d64f-ecfb-4321-b0c4-672aee1ed525"
+    },
+    {
+      "id": "f4aa0006-b2a0-4634-af45-8061859525ed",
+      "name": "Composite",
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 144,
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {
+        "side": "Enemy",
+        "slot": 1
+      },
+      "tint": "#ffffff",
+      "visible": true,
+      "type": "composite",
+      "compositeId": "a2f652fd-424c-4079-8dbf-bae0c5c57351",
+      "enabled": true
+    },
+    {
+      "id": "85f72aa6-ba9b-45bc-b67e-36da3b6f0274",
+      "name": "Composite copy",
+      "x": 0,
+      "y": 128,
+      "width": 256,
+      "height": 144,
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {
+        "side": "Enemy",
+        "slot": 2
+      },
+      "tint": "#ffffff",
+      "visible": true,
+      "type": "composite",
+      "compositeId": "a2f652fd-424c-4079-8dbf-bae0c5c57351",
+      "enabled": true
+    },
+    {
+      "id": "8de185ba-7104-4dba-ae6d-1959a66b6644",
+      "name": "Composite copy copy",
+      "x": 0,
+      "y": 256,
+      "width": 256,
+      "height": 144,
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {
+        "side": "Enemy",
+        "slot": 3
+      },
+      "tint": "#ffffff",
+      "visible": true,
+      "type": "composite",
+      "compositeId": "a2f652fd-424c-4079-8dbf-bae0c5c57351",
+      "enabled": true
+    },
+    {
+      "id": "dbacdd2f-9bfd-422f-9500-754829414f6f",
+      "name": "Composite copy copy copy",
+      "x": 0,
+      "y": 384,
+      "width": 256,
+      "height": 144,
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {
+        "side": "Enemy",
+        "slot": 4
+      },
+      "tint": "#ffffff",
+      "visible": true,
+      "type": "composite",
+      "compositeId": "a2f652fd-424c-4079-8dbf-bae0c5c57351",
+      "enabled": true
+    }
+  ],
+  "type": "composite",
+  "originX": 0,
+  "originY": 0
+}

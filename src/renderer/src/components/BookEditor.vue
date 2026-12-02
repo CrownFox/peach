@@ -6,6 +6,7 @@ import { uniqueName } from '@shared/paths'
 import { assetLocationOf, findAssetByLocation } from '@shared/refs'
 import type { BookAsset, BookChapter, BookPage, PageField, PageFieldType } from '@shared/types'
 import { useProjectStore } from '@/stores/project'
+import { registerDismiss } from '@/shortcuts'
 import AssetSelect from './AssetSelect.vue'
 import BookPageSelect from './BookPageSelect.vue'
 import Modal from './Modal.vue'
@@ -283,8 +284,15 @@ function cancelRename(): void {
   renaming.value = null
 }
 
+const stopDismiss = registerDismiss(() => {
+  menu.value = null
+})
+
 onMounted(() => window.addEventListener('pointerdown', closeMenu))
-onBeforeUnmount(() => window.removeEventListener('pointerdown', closeMenu))
+onBeforeUnmount(() => {
+  window.removeEventListener('pointerdown', closeMenu)
+  stopDismiss()
+})
 
 function addField(): void {
   const id = createId()
@@ -408,6 +416,7 @@ function removeField(field: PageField): void {
             <input
               v-if="renaming?.kind === 'chapter' && renaming.id === item.id"
               ref="renameInput"
+              data-field-commit="local"
               :value="item.name"
               @click.stop
               @keydown.enter="commitRename"
@@ -432,6 +441,7 @@ function removeField(field: PageField): void {
               <input
                 v-if="renaming?.kind === 'page' && renaming.id === page.id"
                 ref="renameInput"
+                data-field-commit="local"
                 :value="page.name"
                 @click.stop
                 @keydown.enter="commitRename"

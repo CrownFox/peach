@@ -1,0 +1,37 @@
+{
+  "formatVersion": 3,
+  "id": "e7f69afe-8158-4c1d-ba0b-1e5497aa0cb0",
+  "name": "Selection Button",
+  "width": 320,
+  "height": 48,
+  "gridSize": 16,
+  "snapToGrid": true,
+  "scriptId": null,
+  "script": "---@property slot integer \"Slot Number\"\n\nfunction onLoad()\nend\n\nfunction onShow()\nend\n\nfunction onUpdate(dt)\nend\n",
+  "components": [
+    {
+      "id": "7e157ba9-f8c1-40c3-bcaa-7f6b1df2bb10",
+      "name": "Button",
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 48,
+      "handle": "",
+      "scriptId": null,
+      "script": "-- function greet() can be called on this component from outside. local function stays private.\n-- self.x        horizontal position, in the same pixels as the editor\n-- self.y        vertical position, in the same pixels as the editor\n-- self.width    width. A negative width flips left to right\n-- self.height   height. A negative height flips top to bottom\n-- self.z        draw order inside a Z field. Higher draws in front\n-- self.visible  true or false. False hides this component\n-- self.enabled  true or false. False means the player cannot use this\n-- self.color    a color such as \"#ff8800\". White \"#ffffff\" leaves this unchanged\n-- self.type     the component type. It cannot be changed\n-- self.name     the name from the editor. It cannot be changed\n-- parent       the menu, scene, composite, or frame this component sits on\n-- onMouseDown, onMouseUp, onMouseEnter, and onMouseLeave follow the pointer.\n-- game.getMousePosition() returns x and y on the open menu.\n-- Called when this button is clicked.\n-- self.text           the label\n-- self.enabled        true or false. False shows the disabled image and ignores clicks.\n-- self.button         a button path, such as \"ui/Continue\"\n-- self.defaultImage   an image path\n-- self.pressedImage   an image path\n-- self.disabledImage  an image path\n-- self:click()        runs onInteract\nfunction onLoad()\n  local battleData = game.state.battleData\n  local slot = parent.slot\n  local enemies = battleData.enemies\n  local slots = {enemies.slot1, enemies.slot2, enemies.slot3, enemies.slot4}\n  local battler = slots[slot]\n  if (battler) then\n    if (battler.name == \"player\") then\n      self.text = game.state.characters:get(\"player\"):get(\"Name\")\n    else\n      self.text = battler.name\n    end\n  else\n    self.visible = false\n  end\nend\nfunction onInteract()\n  game.currentMenu.enemySelected = slot\n  game.currentMenu.runTurn()\nend\n",
+      "properties": {},
+      "tint": "#767676",
+      "visible": true,
+      "type": "button",
+      "buttonId": "ca9289ad-a71c-4665-8197-b41c371fa976",
+      "enabled": true,
+      "text": "Slot Name",
+      "fontFamily": "Arial, sans-serif",
+      "fontSize": 20,
+      "color": "#ffffff"
+    }
+  ],
+  "type": "composite",
+  "originX": 0,
+  "originY": 0
+}

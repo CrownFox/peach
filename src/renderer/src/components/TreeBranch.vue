@@ -125,6 +125,7 @@ function badge(): string {
       <input
         v-if="renaming()"
         ref="renameInput"
+        data-field-commit="local"
         :value="node.name"
         @click.stop
         @keydown.enter="commitRename"
