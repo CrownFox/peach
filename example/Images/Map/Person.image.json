@@ -1,0 +1,10 @@
+{
+  "formatVersion": 3,
+  "id": "7a93c371-a9b4-4a2a-b643-e45cfae39300",
+  "type": "image",
+  "name": "Person",
+  "file": "Images/Map/person.png",
+  "width": 16,
+  "height": 16,
+  "format": "png"
+}

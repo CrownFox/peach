@@ -4,6 +4,7 @@ import { sameProjectPath, type RecentProject } from '@shared/recent'
 import { usePlayStore } from '@/stores/play'
 import { useProjectStore } from '@/stores/project'
 import { useSessionStore } from '@/stores/session'
+import { closeEditorTab, editorTabIds } from '@shared/editorShortcuts'
 import { GAME_PROPERTIES_WINDOW, INPUT_STYLE_WINDOW } from '@shared/workspace'
 import { isCanvas } from '@shared/types'
 import AssetBrowser from './components/AssetBrowser.vue'
@@ -24,6 +25,8 @@ const session = useSessionStore()
 const play = usePlayStore()
 const creating = ref(false)
 const tabStrip = ref<HTMLElement | null>(null)
+const dragId = ref<string | null>(null)
+const dropId = ref<string | null>(null)
 const recentAnchor = ref<HTMLElement | null>(null)
 const recentOpen = ref(false)
 const projectName = ref('Untitled Game')
@@ -126,8 +129,69 @@ async function confirmCreate(): Promise<void> {
 
 const activeScript = computed(() => (project.workspace.activeTab.startsWith('script:') ? project.workspace.activeTab.slice(7) : ''))
 
-function tabTitle(id: string): string {
-  return project.asset(id)?.name ?? 'Menu'
+const stripTabs = computed(() =>
+  editorTabIds(project.workspace)
+    .filter((id) => id !== 'game' && id !== 'editor')
+    .flatMap((id) => {
+      const title = stripTitle(id)
+      return title ? [{ id, title }] : []
+    })
+)
+
+function stripTitle(tab: string): string | null {
+  const named = (id: string, type: string): string | null => {
+    const asset = project.asset(id)
+    return asset?.type === type ? asset.name : null
+  }
+  if (tab.startsWith('menu:')) return named(tab.slice(5), 'menu')
+  if (tab.startsWith('composite:')) return named(tab.slice('composite:'.length), 'composite')
+  if (tab.startsWith('scene:')) return named(tab.slice('scene:'.length), 'scene')
+  if (tab.startsWith('collection:')) return named(tab.slice('collection:'.length), 'collection')
+  if (tab.startsWith('book:')) return named(tab.slice('book:'.length), 'book')
+  if (tab.startsWith('script:')) return scriptTitle(tab.slice('script:'.length))
+  return null
+}
+
+function closeStrip(id: string): void {
+  const target = closeEditorTab(id)
+  if (!target) return
+  if (target.kind === 'menu') project.closeMenu(target.id)
+  else if (target.kind === 'composite') project.closeComposite(target.id)
+  else if (target.kind === 'scene') project.closeScene(target.id)
+  else if (target.kind === 'collection') project.closeCollection(target.id)
+  else if (target.kind === 'book') project.closeBook(target.id)
+  else if (target.kind === 'script') project.closeScriptTab(target.key)
+  else project.closePage(target.key)
+}
+
+function onTabDragStart(id: string, event: DragEvent): void {
+  const target = event.target
+  if (target instanceof Element && target.closest('.tab-close')) {
+    event.preventDefault()
+    return
+  }
+  dragId.value = id
+  event.dataTransfer?.setData('text/plain', id)
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'
+}
+
+function onTabDragOver(id: string, event: DragEvent): void {
+  if (!dragId.value || dragId.value === id) return
+  event.preventDefault()
+  dropId.value = id
+}
+
+function onTabDrop(id: string): void {
+  const from = dragId.value
+  dragId.value = null
+  dropId.value = null
+  if (!from || from === id) return
+  project.reorderTabs(from, id)
+}
+
+function onTabDragEnd(): void {
+  dragId.value = null
+  dropId.value = null
 }
 
 function onTabWheel(event: WheelEvent): void {
@@ -253,70 +317,24 @@ function scriptTitle(key: string): string {
             <span>Editor</span>
           </button>
           <button
-            v-for="menu in openMenus"
-            :key="menu.id"
+            v-for="tab in stripTabs"
+            :key="tab.id"
             class="tab"
-            :class="{ active: project.workspace.activeTab === `menu:${menu.id}` }"
+            draggable="true"
+            :class="{
+              active: project.workspace.activeTab === tab.id,
+              'is-dragging': dragId === tab.id,
+              'is-drop': dropId === tab.id && dragId !== tab.id
+            }"
             type="button"
-            @click="project.setTab(`menu:${menu.id}`)"
+            @click="project.setTab(tab.id)"
+            @dragstart="onTabDragStart(tab.id, $event)"
+            @dragover="onTabDragOver(tab.id, $event)"
+            @drop="onTabDrop(tab.id)"
+            @dragend="onTabDragEnd"
           >
-            <span>{{ tabTitle(menu.id) }}</span>
-            <span class="tab-close" @click.stop="project.closeMenu(menu.id)">×</span>
-          </button>
-          <button
-            v-for="item in openComposites"
-            :key="item.id"
-            class="tab"
-            :class="{ active: project.workspace.activeTab === `composite:${item.id}` }"
-            type="button"
-            @click="project.setTab(`composite:${item.id}`)"
-          >
-            <span>{{ tabTitle(item.id) }}</span>
-            <span class="tab-close" @click.stop="project.closeComposite(item.id)">×</span>
-          </button>
-          <button
-            v-for="item in openScenes"
-            :key="item.id"
-            class="tab"
-            :class="{ active: project.workspace.activeTab === `scene:${item.id}` }"
-            type="button"
-            @click="project.setTab(`scene:${item.id}`)"
-          >
-            <span>{{ tabTitle(item.id) }}</span>
-            <span class="tab-close" @click.stop="project.closeScene(item.id)">×</span>
-          </button>
-          <button
-            v-for="item in openCollections"
-            :key="item.id"
-            class="tab"
-            :class="{ active: project.workspace.activeTab === `collection:${item.id}` }"
-            type="button"
-            @click="project.setTab(`collection:${item.id}`)"
-          >
-            <span>{{ item.name }}</span>
-            <span class="tab-close" @click.stop="project.closeCollection(item.id)">×</span>
-          </button>
-          <button
-            v-for="item in openBooks"
-            :key="item.id"
-            class="tab"
-            :class="{ active: project.workspace.activeTab === `book:${item.id}` }"
-            type="button"
-            @click="project.setTab(`book:${item.id}`)"
-          >
-            <span>{{ item.name }}</span>
-            <span class="tab-close" @click.stop="project.closeBook(item.id)">×</span>
-          </button>
-          <button
-            v-for="key in project.workspace.openScriptTabs"
-            :key="key"
-            class="tab"
-            :class="{ active: project.workspace.activeTab === `script:${key}` }"
-            type="button"
-            @click="project.setTab(`script:${key}`)"
-          >
-            <span>{{ scriptTitle(key) }}</span>
-            <span class="tab-close" @click.stop="project.closeScriptTab(key)">×</span>
+            <span>{{ tab.title }}</span>
+            <span class="tab-close" @click.stop="closeStrip(tab.id)">×</span>
           </button>
         </div>
         <div class="tab-body">
@@ -368,7 +386,7 @@ function scriptTitle(key: string): string {
     <footer v-if="project.isOpen" class="status">
       <span>{{ project.projectDir }}</span>
       <span class="spacer"></span>
-      <span>{{ play.currentId ? 'Playing' : 'Game idle' }}</span>
+      <span>{{ play.running ? 'Playing' : play.paused ? 'Paused' : 'Game idle' }}</span>
     </footer>
 
     <Modal v-if="creating" title="New project" confirm-label="Choose folder" @cancel="creating = false" @confirm="confirmCreate">

@@ -6,6 +6,7 @@ import { encodeRelative } from '@shared/paths'
 const api: PeachApi = {
   chooseDirectory: () => ipcRenderer.invoke('dialog:directory'),
   chooseImage: () => ipcRenderer.invoke('dialog:image'),
+  chooseAudio: () => ipcRenderer.invoke('dialog:audio'),
   chooseExportDirectory: (defaultPath) => ipcRenderer.invoke('dialog:export', defaultPath),
   readTextFile: () => ipcRenderer.invoke('dialog:readText'),
   writeTextFile: (name, text) => ipcRenderer.invoke('dialog:writeText', name, text),
@@ -25,6 +26,8 @@ const api: PeachApi = {
   saveWorkspace: (projectDir, workspace) => ipcRenderer.invoke('project:saveWorkspace', projectDir, workspace),
   importImage: (projectDir, relativePath, sourcePath) =>
     ipcRenderer.invoke('project:importImage', projectDir, relativePath, sourcePath),
+  importAudio: (projectDir, relativePath, sourcePath) =>
+    ipcRenderer.invoke('project:importAudio', projectDir, relativePath, sourcePath),
   importGameIcon: (projectDir, sourcePath) => ipcRenderer.invoke('project:importIcon', projectDir, sourcePath),
   clearGameIcon: (projectDir) => ipcRenderer.invoke('project:clearIcon', projectDir),
   exportGame: (projectDir, destination) => ipcRenderer.invoke('project:export', projectDir, destination),

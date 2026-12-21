@@ -6,6 +6,7 @@ import type { Asset } from './types'
 export type PeachApi = {
   chooseDirectory: () => Promise<string | null>
   chooseImage: () => Promise<string | null>
+  chooseAudio: () => Promise<string | null>
   chooseExportDirectory: (defaultPath: string) => Promise<string | null>
   readTextFile: () => Promise<string | null>
   writeTextFile: (name: string, text: string) => Promise<boolean>
@@ -21,6 +22,7 @@ export type PeachApi = {
   saveMeta: (projectDir: string, meta: ProjectSnapshot['meta']) => Promise<void>
   saveWorkspace: (projectDir: string, workspace: Workspace) => Promise<void>
   importImage: (projectDir: string, relativePath: string, sourcePath: string) => Promise<ProjectSnapshot>
+  importAudio: (projectDir: string, relativePath: string, sourcePath: string) => Promise<ProjectSnapshot>
   importGameIcon: (projectDir: string, sourcePath: string) => Promise<ProjectSnapshot>
   clearGameIcon: (projectDir: string) => Promise<ProjectSnapshot>
   exportGame: (projectDir: string, destination: string) => Promise<ExportResult>

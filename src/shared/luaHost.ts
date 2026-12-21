@@ -36,6 +36,7 @@ import { type SavedOverride, type SavedPiece, type SavedScene, type SavedScriptE
 import { snapshotBook, clipDisplay, decodeBookPage, displayLength, doodadScripts, findPage, inputValue, mixinFaces, mixinScripts, pageFieldValue, playDisplay, type LoadedBook, type PageDisplay } from './books'
 import { componentProperties, scriptPropertyNumber, type ScriptPropertyType } from './scriptProperties'
 import { binPlace, buildSpawned, canvasList, fieldBin, isSpawnKind, type AddedMap, type SpawnKind, type SpawnRequest } from './spawned'
+import type { AudioEngine } from './audioEngine'
 import type { Asset, BookPage, CompositeAsset, ImageAsset, MenuAsset, MenuComponent, PageField, SceneAsset } from './types'
 
 export type PlayFrame = {
@@ -61,6 +62,7 @@ type HostHooks = {
   customInfo: (index: number) => SavedValue | null
   transferSaves: (kind: SaveKind, direction: 'import' | 'export') => void
   globalScripts: () => string[]
+  audio: () => AudioEngine
 }
 
 type CompiledScene = {
@@ -127,7 +129,7 @@ function sceneOwnsProxy(sceneId: string, key: string): boolean {
   return id.startsWith(`scene:${sceneId}/`)
 }
 
-const pageViewerOwn = new Set(['loadPage', 'get', 'getInput', 'book', 'page', 'panel', 'progressive', 'rate', 'finished', 'start', 'stop', 'resume', 'finish', 'scrollable', 'scrollTo'])
+const pageViewerOwn = new Set(['load', 'get', 'getInput', 'book', 'page', 'panel', 'progressive', 'rate', 'finished', 'start', 'stop', 'resume', 'finish', 'scrollable', 'scrollTo'])
 
 function pageText(value: ScriptValue | undefined): string {
   if (typeof value === 'string') return value
@@ -538,16 +540,22 @@ export class LuaHost {
     lua.lua_setfield(this.state, -2, S('currentModal'))
     lua.lua_pushcfunction(this.state, (L: unknown) => this.loadCollection(L))
     lua.lua_setfield(this.state, -2, S('loadCollection'))
-    lua.lua_pushcfunction(this.state, (L: unknown) => this.loadBook(L))
-    lua.lua_setfield(this.state, -2, S('loadBook'))
-    lua.lua_pushcfunction(this.state, (L: unknown) => this.gameLoadPage(L))
-    lua.lua_setfield(this.state, -2, S('loadPage'))
     lua.lua_pushcfunction(this.state, (L: unknown) => this.registerKey(L))
     lua.lua_setfield(this.state, -2, S('registerKey'))
     lua.lua_pushcfunction(this.state, (L: unknown) => this.keyDown(L))
     lua.lua_setfield(this.state, -2, S('keyDown'))
     lua.lua_pushcfunction(this.state, (L: unknown) => this.gameMouse(L))
     lua.lua_setfield(this.state, -2, S('getMousePosition'))
+    lua.lua_pushcfunction(this.state, (L: unknown) => this.gameAudio(L))
+    lua.lua_setfield(this.state, -2, S('audio'))
+    lua.lua_pushcfunction(this.state, (L: unknown) => this.gamePlaySound(L))
+    lua.lua_setfield(this.state, -2, S('playSound'))
+    lua.lua_pushcfunction(this.state, (L: unknown) => this.gameStopAudio(L))
+    lua.lua_setfield(this.state, -2, S('stopAudio'))
+    lua.lua_pushcfunction(this.state, (L: unknown) => this.gamePauseAudio(L))
+    lua.lua_setfield(this.state, -2, S('pauseAudio'))
+    lua.lua_pushcfunction(this.state, (L: unknown) => this.gameResumeAudio(L))
+    lua.lua_setfield(this.state, -2, S('resumeAudio'))
     for (const [name, method] of [
       ['saveSlot', this.saveSlot],
       ['loadSlot', this.loadSlot],
@@ -563,6 +571,12 @@ export class LuaHost {
       lua.lua_pushcfunction(this.state, (L: unknown) => method.call(this, L))
       lua.lua_setfield(this.state, -2, S(name))
     }
+    lua.lua_newtable(this.state)
+    lua.lua_pushcfunction(this.state, (L: unknown) => this.gameIndex(L))
+    lua.lua_setfield(this.state, -2, S('__index'))
+    lua.lua_pushcfunction(this.state, (L: unknown) => this.gameNewIndex(L))
+    lua.lua_setfield(this.state, -2, S('__newindex'))
+    lua.lua_setmetatable(this.state, -2)
     lua.lua_setglobal(this.state, S('game'))
     this.installKeys()
   }
@@ -1543,6 +1557,236 @@ export class LuaHost {
     return typeof text === 'string' ? text : ''
   }
 
+  private gameIndex(L: unknown): number {
+    const key = lua.lua_type(L, 2) === lua.LUA_TSTRING ? lua.lua_tojsstring(L, 2) : ''
+    if (key === 'volume') {
+      lua.lua_pushnumber(L, this.hooks.audio().volume)
+      return 1
+    }
+    lua.lua_pushvalue(L, 2)
+    lua.lua_rawget(L, 1)
+    return 1
+  }
+
+  private gameNewIndex(L: unknown): number {
+    const key = lua.lua_type(L, 2) === lua.LUA_TSTRING ? lua.lua_tojsstring(L, 2) : ''
+    if (key === 'volume') {
+      if (lua.lua_type(L, 3) !== lua.LUA_TNUMBER) return this.fail(L, 'game.volume expects a number from 0 to 1.')
+      try {
+        this.hooks.audio().setMaster(lua.lua_tonumber(L, 3))
+      } catch (error) {
+        return this.fail(L, error instanceof Error ? error.message : 'game.volume expects a number from 0 to 1.')
+      }
+      return 0
+    }
+    lua.lua_pushvalue(L, 2)
+    lua.lua_pushvalue(L, 3)
+    lua.lua_rawset(L, 1)
+    return 0
+  }
+
+  private gameAudio(L: unknown): number {
+    const name = lua.lua_type(L, 1) === lua.LUA_TSTRING ? lua.lua_tojsstring(L, 1) : ''
+    if (typeof name !== 'string' || !name.trim()) return this.fail(L, 'game.audio expects a name.')
+    try {
+      this.hooks.audio().player(name)
+    } catch (error) {
+      return this.fail(L, error instanceof Error ? error.message : 'game.audio expects a name.')
+    }
+    lua.lua_newtable(L)
+    lua.lua_newtable(L)
+    lua.lua_pushstring(L, S('audio'))
+    lua.lua_setfield(L, -2, S('__kind'))
+    lua.lua_pushstring(L, S(name.trim()))
+    lua.lua_setfield(L, -2, S('__name'))
+    lua.lua_pushcfunction(L, (state: unknown) => this.audioIndex(state))
+    lua.lua_setfield(L, -2, S('__index'))
+    lua.lua_pushcfunction(L, (state: unknown) => this.audioNewIndex(state))
+    lua.lua_setfield(L, -2, S('__newindex'))
+    lua.lua_setmetatable(L, -2)
+    return 1
+  }
+
+  private gamePlaySound(L: unknown): number {
+    const path = lua.lua_type(L, 1) === lua.LUA_TSTRING ? lua.lua_tojsstring(L, 1) : ''
+    if (typeof path !== 'string' || !path) return this.fail(L, 'game.playSound expects an audio path.')
+    const volume = lua.lua_gettop(L) >= 2 && lua.lua_type(L, 2) !== lua.LUA_TNIL ? lua.lua_tonumber(L, 2) : 1
+    if (lua.lua_gettop(L) >= 2 && lua.lua_type(L, 2) !== lua.LUA_TNIL && lua.lua_type(L, 2) !== lua.LUA_TNUMBER) {
+      return this.fail(L, 'game.playSound expects a volume from 0 to 1.')
+    }
+    try {
+      this.hooks.audio().playSound(path, volume)
+    } catch (error) {
+      return this.fail(L, error instanceof Error ? error.message : 'Could not play that sound.')
+    }
+    return 0
+  }
+
+  private gameStopAudio(L: unknown): number {
+    this.hooks.audio().stopAll()
+    return 0
+  }
+
+  private gamePauseAudio(L: unknown): number {
+    this.hooks.audio().pauseAudio()
+    return 0
+  }
+
+  private gameResumeAudio(L: unknown): number {
+    this.hooks.audio().resumeAudio()
+    return 0
+  }
+
+  private audioName(L: unknown): string {
+    const name = this.markerString(1, '__name')
+    if (!name) throw new Error('That audio player is missing.')
+    return name
+  }
+
+  private audioIndex(L: unknown): number {
+    const key = lua.lua_type(L, 2) === lua.LUA_TSTRING ? lua.lua_tojsstring(L, 2) : ''
+    try {
+      const player = this.hooks.audio().player(this.audioName(L))
+      if (key === 'sound') {
+        if (player.sound) lua.lua_pushstring(L, S(player.sound))
+        else lua.lua_pushnil(L)
+        return 1
+      }
+      if (key === 'loop') {
+        lua.lua_pushboolean(L, player.loop)
+        return 1
+      }
+      if (key === 'volume') {
+        lua.lua_pushnumber(L, player.volume)
+        return 1
+      }
+      if (key === 'time') {
+        lua.lua_pushnumber(L, player.voice?.time() ?? player.time)
+        return 1
+      }
+      if (key === 'duration') {
+        lua.lua_pushnumber(L, this.hooks.audio().playerDuration(player))
+        return 1
+      }
+      if (key === 'playing') {
+        lua.lua_pushboolean(L, player.playing)
+        return 1
+      }
+      if (key === 'paused') {
+        lua.lua_pushboolean(L, player.paused)
+        return 1
+      }
+      if (key === 'play') {
+        lua.lua_pushcfunction(L, (state: unknown) => this.audioPlay(state))
+        return 1
+      }
+      if (key === 'pause') {
+        lua.lua_pushcfunction(L, (state: unknown) => this.audioPause(state))
+        return 1
+      }
+      if (key === 'resume') {
+        lua.lua_pushcfunction(L, (state: unknown) => this.audioResume(state))
+        return 1
+      }
+      if (key === 'stop') {
+        lua.lua_pushcfunction(L, (state: unknown) => this.audioStop(state))
+        return 1
+      }
+      if (key === 'fade') {
+        lua.lua_pushcfunction(L, (state: unknown) => this.audioFade(state))
+        return 1
+      }
+    } catch (error) {
+      return this.fail(L, error instanceof Error ? error.message : 'Could not read that audio player.')
+    }
+    lua.lua_pushnil(L)
+    return 1
+  }
+
+  private audioNewIndex(L: unknown): number {
+    const key = lua.lua_type(L, 2) === lua.LUA_TSTRING ? lua.lua_tojsstring(L, 2) : ''
+    try {
+      const engine = this.hooks.audio()
+      const player = engine.player(this.audioName(L))
+      if (key === 'sound') {
+        if (lua.lua_type(L, 3) === lua.LUA_TNIL) engine.setSound(player, null)
+        else if (lua.lua_type(L, 3) === lua.LUA_TSTRING) engine.setSound(player, String(lua.lua_tojsstring(L, 3)))
+        else return this.fail(L, 'sound expects an audio path.')
+        return 0
+      }
+      if (key === 'loop') {
+        if (lua.lua_type(L, 3) !== lua.LUA_TBOOLEAN) return this.fail(L, 'loop expects true or false.')
+        engine.setPlayerLoop(player, lua.lua_toboolean(L, 3) === true)
+        return 0
+      }
+      if (key === 'volume') {
+        if (lua.lua_type(L, 3) !== lua.LUA_TNUMBER) return this.fail(L, 'volume expects a number from 0 to 1.')
+        engine.setPlayerVolume(player, lua.lua_tonumber(L, 3))
+        return 0
+      }
+      if (key === 'time') {
+        if (lua.lua_type(L, 3) !== lua.LUA_TNUMBER) return this.fail(L, 'time expects a number of seconds.')
+        engine.seekPlayer(player, lua.lua_tonumber(L, 3))
+        return 0
+      }
+    } catch (error) {
+      return this.fail(L, error instanceof Error ? error.message : 'Could not change that audio player.')
+    }
+    return this.fail(L, 'That audio value cannot be changed from a script.')
+  }
+
+  private audioPlay(L: unknown): number {
+    try {
+      const engine = this.hooks.audio()
+      engine.playPlayer(engine.player(this.audioName(L)))
+    } catch (error) {
+      return this.fail(L, error instanceof Error ? error.message : 'Could not play that audio.')
+    }
+    return 0
+  }
+
+  private audioPause(L: unknown): number {
+    try {
+      const engine = this.hooks.audio()
+      engine.pausePlayer(engine.player(this.audioName(L)))
+    } catch (error) {
+      return this.fail(L, error instanceof Error ? error.message : 'Could not pause that audio.')
+    }
+    return 0
+  }
+
+  private audioResume(L: unknown): number {
+    try {
+      const engine = this.hooks.audio()
+      engine.resumePlayer(engine.player(this.audioName(L)))
+    } catch (error) {
+      return this.fail(L, error instanceof Error ? error.message : 'Could not resume that audio.')
+    }
+    return 0
+  }
+
+  private audioStop(L: unknown): number {
+    try {
+      const engine = this.hooks.audio()
+      engine.stopPlayer(engine.player(this.audioName(L)))
+    } catch (error) {
+      return this.fail(L, error instanceof Error ? error.message : 'Could not stop that audio.')
+    }
+    return 0
+  }
+
+  private audioFade(L: unknown): number {
+    if (lua.lua_type(L, 2) !== lua.LUA_TNUMBER) return this.fail(L, 'fade expects a volume from 0 to 1.')
+    if (lua.lua_type(L, 3) !== lua.LUA_TNUMBER) return this.fail(L, 'fade expects a time in seconds.')
+    try {
+      const engine = this.hooks.audio()
+      engine.fadePlayer(engine.player(this.audioName(L)), lua.lua_tonumber(L, 2), lua.lua_tonumber(L, 3))
+    } catch (error) {
+      return this.fail(L, error instanceof Error ? error.message : 'Could not fade that audio.')
+    }
+    return 0
+  }
+
   private openMenu(L: unknown): number {
     const location = lua.lua_tojsstring(L, 1)
     if (typeof location !== 'string' || !location) return this.fail(L, 'game.openMenu expects an asset path.')
@@ -1592,22 +1836,6 @@ export class LuaHost {
       return 1
     } catch (error) {
       return this.fail(L, error instanceof Error ? error.message : 'Could not load that collection.')
-    }
-  }
-
-  private loadBook(L: unknown): number {
-    const location = lua.lua_tojsstring(L, 1)
-    if (typeof location !== 'string' || !location) return this.fail(L, 'game.loadBook expects a book path.')
-    try {
-      const asset = findAssetByLocation(this.hooks.assets(), location, 'book')
-      if (!asset || asset.type !== 'book') throw new Error(`No book at "${location}".`)
-      const id = this.nextId
-      this.nextId += 1
-      this.books.set(id, snapshotBook(asset))
-      this.pushBook(L, id)
-      return 1
-    } catch (error) {
-      return this.fail(L, error instanceof Error ? error.message : 'Could not load that book.')
     }
   }
 
@@ -1822,29 +2050,8 @@ export class LuaHost {
     lua.lua_setfield(L, -2, S('page'))
   }
 
-  private gameLoadPage(L: unknown): number {
-    try {
-      const object = this.readProxy(L, 1)
-      if (!object || object.kind !== 'component') throw new Error('game.loadPage expects a page viewer.')
-      const component = this.component(object)
-      if (component?.type !== 'pageViewer') throw new Error('game.loadPage expects a page viewer.')
-      const ref = this.readBookPageValue(L, 2)
-      const asset = findAssetByLocation(this.hooks.assets(), ref.book, 'book')
-      if (!asset || asset.type !== 'book') throw new Error(`No book at "${ref.book}".`)
-      const loaded = snapshotBook(asset)
-      if (!findPage(loaded, ref.page)) throw new Error(`No page at "${ref.page}".`)
-      const id = this.nextId
-      this.nextId += 1
-      this.books.set(id, loaded)
-      this.showLoadedPage(object, id, ref.page)
-      return 0
-    } catch (error) {
-      return this.fail(L, error instanceof Error ? error.message : 'Could not load that page.')
-    }
-  }
-
   private readBookPageValue(L: unknown, index: number): { book: string; page: string } {
-    if (lua.lua_type(L, index) !== lua.LUA_TTABLE) throw new Error('game.loadPage expects a book and a page.')
+    if (lua.lua_type(L, index) !== lua.LUA_TTABLE) throw new Error('load expects a book and a page.')
     const abs = lua.lua_absindex(L, index)
     lua.lua_getfield(L, abs, S('book'))
     const book = lua.lua_type(L, -1) === lua.LUA_TSTRING ? lua.lua_tojsstring(L, -1) : ''
@@ -1852,8 +2059,16 @@ export class LuaHost {
     lua.lua_getfield(L, abs, S('page'))
     const page = lua.lua_type(L, -1) === lua.LUA_TSTRING ? lua.lua_tojsstring(L, -1) : ''
     lua.lua_pop(L, 1)
-    if (typeof book !== 'string' || !book || typeof page !== 'string' || !page) throw new Error('game.loadPage expects a book and a page.')
+    if (typeof book !== 'string' || !book || typeof page !== 'string' || !page) throw new Error('load expects a book and a page.')
     return { book, page }
+  }
+
+  private isBookValue(L: unknown, index: number): boolean {
+    if (lua.lua_type(L, index) !== lua.LUA_TTABLE || !lua.lua_getmetatable(L, index)) return false
+    lua.lua_getfield(L, -1, S('__kind'))
+    const kind = lua.lua_type(L, -1) === lua.LUA_TSTRING ? lua.lua_tojsstring(L, -1) : ''
+    lua.lua_pop(L, 2)
+    return kind === 'book'
   }
 
   private showLoadedPage(object: { frame: PlayFrame; componentId: string }, bookId: number, path: string): void {
@@ -2084,16 +2299,34 @@ export class LuaHost {
     }
   }
 
-  private viewerLoadPage(L: unknown): number {
+  private viewerLoad(L: unknown): number {
     try {
       const object = this.objects.get(lua.lua_tointeger(L, lua.lua_upvalueindex(1)))
-      if (!object || object.kind !== 'component') throw new Error('loadPage expects a page viewer.')
-      const bookId = this.readBookId(L, 2)
+      if (!object || object.kind !== 'component') throw new Error('load expects a page viewer.')
+      const component = this.component(object)
+      if (component?.type !== 'pageViewer') throw new Error('load expects a page viewer.')
+      let bookId: number
+      let path: string
+      if (this.isBookValue(L, 2)) {
+        bookId = this.readBookId(L, 2)
+        if (lua.lua_type(L, 3) !== lua.LUA_TSTRING) throw new Error('load expects a chapter/page path.')
+        const page = lua.lua_tojsstring(L, 3)
+        path = typeof page === 'string' ? page : ''
+      } else if (lua.lua_type(L, 2) === lua.LUA_TSTRING) {
+        const location = lua.lua_tojsstring(L, 2)
+        if (typeof location !== 'string' || !location) throw new Error('load expects a book path.')
+        if (lua.lua_type(L, 3) !== lua.LUA_TSTRING) throw new Error('load expects a chapter/page path.')
+        const page = lua.lua_tojsstring(L, 3)
+        path = typeof page === 'string' ? page : ''
+        bookId = this.restoreBookId(location)
+      } else {
+        const ref = this.readBookPageValue(L, 2)
+        bookId = this.restoreBookId(ref.book)
+        path = ref.page
+      }
       const book = this.books.get(bookId)
       if (!book) throw new Error('That book is no longer loaded.')
-      if (lua.lua_type(L, 3) !== lua.LUA_TSTRING) throw new Error('loadPage expects a chapter/page path.')
-      const path = lua.lua_tojsstring(L, 3)
-      if (typeof path !== 'string' || !findPage(book, path)) throw new Error(`No page at "${typeof path === 'string' ? path : ''}".`)
+      if (!path || !findPage(book, path)) throw new Error(`No page at "${path}".`)
       this.showLoadedPage(object, bookId, path)
       return 0
     } catch (error) {
@@ -2847,10 +3080,10 @@ export class LuaHost {
       lua.lua_pushboolean(L, this.viewerFinished(object.frame, object.componentId))
       return 1
     }
-    if (component.type === 'pageViewer' && (key === 'loadPage' || key === 'get' || key === 'getInput' || key === 'start' || key === 'stop' || key === 'resume' || key === 'finish')) {
+    if (component.type === 'pageViewer' && (key === 'load' || key === 'get' || key === 'getInput' || key === 'start' || key === 'stop' || key === 'resume' || key === 'finish')) {
       const method =
-        key === 'loadPage'
-          ? this.viewerLoadPage
+        key === 'load'
+          ? this.viewerLoad
           : key === 'get'
             ? this.viewerGet
             : key === 'getInput'

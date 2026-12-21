@@ -50,12 +50,28 @@ export type SavedVisit = {
   overrides: Record<string, SavedOverride>
 }
 
+export type SavedAudioPlayer = {
+  name: string
+  sound: string | null
+  loop: boolean
+  volume: number
+  time: number
+  playing: boolean
+  paused: boolean
+}
+
+export type SavedAudio = {
+  volume: number
+  players: SavedAudioPlayer[]
+}
+
 export type AutoSlot = {
   image: string | null
   time: string
   visits: SavedVisit[]
   state: SavedValue
   scenes?: SavedScene[]
+  audio?: SavedAudio
 }
 
 export type CustomSlot = {

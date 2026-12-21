@@ -7,7 +7,7 @@
   "gridSize": 16,
   "snapToGrid": true,
   "scriptId": null,
-  "script": "function onLoad()\r\n  game.state.next = nil\r\n  game.state.characters = game.loadCollection(\"Collections/Characters\")\r\nend",
+  "script": "function onLoad()\r\n  game.state.next = nil\r\n  game.state.exploring = false\r\n  game.state.map = \"map0\"\r\n  game.state.node = \"node0\"\r\n  game.state.characters = game.loadCollection(\"Collections/Characters\")\r\n\r\n  musicLib:play(\"mainmenu\", 2)\r\nend",
   "components": [
     {
       "id": "ed8abc7f-9cc0-4ee4-8b40-d449b55f002f",

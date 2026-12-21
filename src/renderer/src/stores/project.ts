@@ -7,6 +7,7 @@ import { componentScriptTemplate } from '@shared/componentScript'
 import { joinPath } from '@shared/paths'
 import { buildTree, expandFolderPath } from '@shared/tree'
 import { setGlobalInputStyle } from '@shared/inputStyle'
+import { editorTabIds, moveTab, reconcileTabs, rememberActive, tabAfterClose, withTabOpened, withoutTabs } from '@shared/editorShortcuts'
 import { defaultWorkspace, GAME_PROPERTIES_WINDOW, INPUT_STYLE_WINDOW } from '@shared/workspace'
 import type { Asset, AssetType, MenuComponent, PageInputStyle, ProjectSnapshot, WorkspaceWindow } from '@shared/types'
 import { isCanvas, isMenu } from '@shared/types'
@@ -58,14 +59,14 @@ export const useProjectStore = defineStore('project', {
           : { ...snapshot.workspace, expanded: expandFolderPath(snapshot.workspace.expanded, openFolder) }
       this.warnings = snapshot.warnings
       this.workspace.openScriptTabs = this.workspace.openScriptTabs.filter((tab) => this.scriptTabAlive(tab))
-      if (this.workspace.activeTab.startsWith('script:') && !this.workspace.openScriptTabs.includes(this.workspace.activeTab.slice(7))) {
-        this.workspace.activeTab = 'game'
-      }
+      this.workspace.tabOrder ??= []
+      this.workspace.tabHistory ??= []
+      reconcileTabs(this.workspace)
       const play = usePlayStore()
       play.bindProject(snapshot.projectDir)
       play.bindAssets(() => this.assets)
       play.bindGlobalScripts(() => this.meta?.globalScriptIds ?? [])
-      if (resetPlay) play.reset(snapshot.meta.entryMenuId)
+      if (resetPlay) play.stop()
       else play.prune(new Set(snapshot.assets.filter(isMenu).map((menu) => menu.id)))
       const session = useSessionStore()
       if (session.selectedComponentId && !this.componentExists(session.selectedComponentId)) {
@@ -126,7 +127,7 @@ export const useProjectStore = defineStore('project', {
         if (result.createdId) this.openAsset(result.createdId)
         const session = useSessionStore()
         session.selectedTreePath = result.createdPath ?? parentRelative
-        const editsNameInEditor = type === 'image' || type === 'button' || type === 'panel'
+        const editsNameInEditor = type === 'image' || type === 'audio' || type === 'button' || type === 'panel'
         session.renamingPath = editsNameInEditor ? null : (result.createdPath ?? null)
         session.focusNameAssetId = editsNameInEditor ? (result.createdId ?? null) : null
       })
@@ -235,6 +236,12 @@ export const useProjectStore = defineStore('project', {
         this.applySnapshot(snapshot)
       })
     },
+    async importAudio(relativePath: string, sourcePath: string) {
+      await this.structural(async () => {
+        const snapshot = await window.peach.importAudio(this.requireDir(), relativePath, sourcePath)
+        this.applySnapshot(snapshot)
+      })
+    },
     async exportGame() {
       const parent = (this.projectDir ?? '').replace(/[\\/][^\\/]+$/, '')
       const destination = await window.peach.chooseExportDirectory(parent)
@@ -250,41 +257,57 @@ export const useProjectStore = defineStore('project', {
     openAsset(id: string) {
       const asset = this.asset(id)
       if (!asset) return
-      if (asset.type === 'menu') {
-        if (!this.workspace.openMenuIds.includes(id)) this.workspace.openMenuIds.push(id)
-        this.workspace.activeTab = `menu:${id}`
-      } else if (asset.type === 'collection') {
-        if (!this.workspace.openCollectionIds.includes(id)) this.workspace.openCollectionIds.push(id)
-        this.workspace.activeTab = `collection:${id}`
-      } else if (asset.type === 'book') {
-        if (!this.workspace.openBookIds.includes(id)) this.workspace.openBookIds.push(id)
-        this.workspace.activeTab = `book:${id}`
-      } else if (asset.type === 'composite') {
-        if (!this.workspace.openCompositeIds.includes(id)) this.workspace.openCompositeIds.push(id)
-        this.workspace.activeTab = `composite:${id}`
-      } else if (asset.type === 'scene') {
-        if (!this.workspace.openSceneIds.includes(id)) this.workspace.openSceneIds.push(id)
-        this.workspace.activeTab = `scene:${id}`
-      } else if (asset.type === 'script' || asset.type === 'mixin') {
-        this.openScriptTab(`asset:${id}`)
-        return
-      } else {
+      if (asset.type === 'menu') this.openListedTab(this.workspace.openMenuIds, id, `menu:${id}`)
+      else if (asset.type === 'collection') this.openListedTab(this.workspace.openCollectionIds, id, `collection:${id}`)
+      else if (asset.type === 'book') this.openListedTab(this.workspace.openBookIds, id, `book:${id}`)
+      else if (asset.type === 'composite') this.openListedTab(this.workspace.openCompositeIds, id, `composite:${id}`)
+      else if (asset.type === 'scene') this.openListedTab(this.workspace.openSceneIds, id, `scene:${id}`)
+      else if (asset.type === 'script' || asset.type === 'mixin') this.openScriptTab(`asset:${id}`)
+      else {
         const wide = asset.type === 'button' || asset.type === 'panel' || asset.type === 'tileset'
         const height = asset.type === 'button' ? 700 : asset.type === 'panel' || asset.type === 'tileset' ? 720 : 520
         this.ensureWindow(id, wide ? 560 : 440, height)
-        this.workspace.activeTab = 'editor'
+        this.focusTab('editor')
+      }
+    },
+    openListedTab(list: string[], id: string, tab: string) {
+      if (!list.includes(id)) list.push(id)
+      this.workspace.tabOrder = withTabOpened(this.workspace.tabOrder, tab)
+      this.focusTab(tab)
+    },
+    focusTab(tab: string) {
+      const current = this.workspace.activeTab
+      if (current !== tab) {
+        this.workspace.tabHistory = rememberActive(this.workspace.tabHistory, current, tab)
+        this.workspace.activeTab = tab
       }
       this.scheduleWorkspace()
     },
-    openScriptTab(key: string) {
-      if (!this.workspace.openScriptTabs.includes(key)) this.workspace.openScriptTabs.push(key)
-      this.workspace.activeTab = `script:${key}`
+    finishClose(before: string[], closed: string[]) {
+      this.workspace.tabOrder = withoutTabs(this.workspace.tabOrder, closed)
+      const next = tabAfterClose(before, this.workspace.tabHistory, closed)
+      if (closed.includes(this.workspace.activeTab)) {
+        this.workspace.activeTab = next.active
+        this.workspace.tabHistory = next.history
+      } else {
+        this.workspace.tabHistory = this.workspace.tabHistory.filter((tab) => !closed.includes(tab))
+      }
       this.scheduleWorkspace()
     },
-    closeScriptTab(key: string) {
-      this.workspace.openScriptTabs = this.workspace.openScriptTabs.filter((tab) => tab !== key)
-      if (this.workspace.activeTab === `script:${key}`) this.workspace.activeTab = 'editor'
+    reorderTabs(fromId: string, toId: string) {
+      const order = editorTabIds(this.workspace).filter((id) => id !== 'game' && id !== 'editor')
+      const next = moveTab(order, fromId, toId)
+      if (next.every((id, index) => id === order[index])) return
+      this.workspace.tabOrder = next
       this.scheduleWorkspace()
+    },
+    openScriptTab(key: string) {
+      this.openListedTab(this.workspace.openScriptTabs, key, `script:${key}`)
+    },
+    closeScriptTab(key: string) {
+      const before = editorTabIds(this.workspace)
+      this.workspace.openScriptTabs = this.workspace.openScriptTabs.filter((tab) => tab !== key)
+      this.finishClose(before, [`script:${key}`])
     },
     createComponentScript(menuId: string, componentId: string) {
       const menu = this.asset(menuId)
@@ -492,86 +515,69 @@ export const useProjectStore = defineStore('project', {
       this.scheduleWorkspace()
     },
     closeMenu(id: string) {
+      const before = editorTabIds(this.workspace)
       this.workspace.openMenuIds = this.workspace.openMenuIds.filter((menuId) => menuId !== id)
-      if (this.workspace.activeTab === `menu:${id}`) this.workspace.activeTab = 'editor'
+      this.finishClose(before, [`menu:${id}`])
       if (useSessionStore().selectedComponentId) {
         const menu = this.asset(id)
         if (menu && isCanvas(menu) && canvasComponents(menu.components).some((component) => component.id === useSessionStore().selectedComponentId)) {
           useSessionStore().selectedComponentId = null
         }
       }
-      this.scheduleWorkspace()
     },
     closeComposite(id: string) {
+      const before = editorTabIds(this.workspace)
       this.workspace.openCompositeIds = this.workspace.openCompositeIds.filter((compositeId) => compositeId !== id)
-      if (this.workspace.activeTab === `composite:${id}`) this.workspace.activeTab = 'editor'
+      this.finishClose(before, [`composite:${id}`])
       if (useSessionStore().selectedComponentId) {
         const canvas = this.asset(id)
         if (canvas && isCanvas(canvas) && canvasComponents(canvas.components).some((component) => component.id === useSessionStore().selectedComponentId)) {
           useSessionStore().selectedComponentId = null
         }
       }
-      this.scheduleWorkspace()
     },
     closeScene(id: string) {
+      const before = editorTabIds(this.workspace)
       this.workspace.openSceneIds = this.workspace.openSceneIds.filter((sceneId) => sceneId !== id)
-      if (this.workspace.activeTab === `scene:${id}`) this.workspace.activeTab = 'editor'
+      this.finishClose(before, [`scene:${id}`])
       if (useSessionStore().selectedComponentId) {
         const canvas = this.asset(id)
         if (canvas && isCanvas(canvas) && canvasComponents(canvas.components).some((component) => component.id === useSessionStore().selectedComponentId)) {
           useSessionStore().selectedComponentId = null
         }
       }
-      this.scheduleWorkspace()
     },
     closeCollection(id: string) {
+      const before = editorTabIds(this.workspace)
       this.workspace.openCollectionIds = this.workspace.openCollectionIds.filter((collectionId) => collectionId !== id)
-      if (this.workspace.activeTab === `collection:${id}`) this.workspace.activeTab = 'editor'
-      this.scheduleWorkspace()
+      this.finishClose(before, [`collection:${id}`])
     },
     openPage(bookId: string, pageId: string) {
       const key = `${bookId}/${pageId}`
       if (!this.workspace.openPageTabs.includes(key)) this.workspace.openPageTabs.push(key)
-      this.workspace.activeTab = `page:${key}`
-      this.scheduleWorkspace()
+      this.focusTab(`page:${key}`)
     },
     closePage(key: string) {
-      this.workspace.openPageTabs = this.workspace.openPageTabs.filter((tab) => tab !== key)
+      const before = editorTabIds(this.workspace)
       const [bookId, pageId] = key.split('/')
-      this.workspace.openScriptTabs = this.workspace.openScriptTabs.filter(
-        (tab) => !tab.startsWith(`doodad:${bookId}:${pageId}:`) && tab !== `pagescript:${bookId}:${pageId}`
+      const scripts = this.workspace.openScriptTabs.filter(
+        (tab) => tab.startsWith(`doodad:${bookId}:${pageId}:`) || tab === `pagescript:${bookId}:${pageId}`
       )
-      const active = this.workspace.activeTab
-      if (
-        active === `page:${key}` ||
-        active.startsWith(`script:doodad:${bookId}:${pageId}:`) ||
-        active === `script:pagescript:${bookId}:${pageId}`
-      ) {
-        this.workspace.activeTab = 'editor'
-      }
-      this.scheduleWorkspace()
+      this.workspace.openPageTabs = this.workspace.openPageTabs.filter((tab) => tab !== key)
+      this.workspace.openScriptTabs = this.workspace.openScriptTabs.filter((tab) => !scripts.includes(tab))
+      this.finishClose(before, [`page:${key}`, ...scripts.map((tab) => `script:${tab}`)])
     },
     closeBook(id: string) {
-      this.workspace.openBookIds = this.workspace.openBookIds.filter((bookId) => bookId !== id)
+      const before = editorTabIds(this.workspace)
       const pages = this.workspace.openPageTabs.filter((tab) => tab.startsWith(`${id}/`))
+      const scripts = this.workspace.openScriptTabs.filter((tab) => tab.startsWith(`doodad:${id}:`) || tab.startsWith(`pagescript:${id}:`))
+      this.workspace.openBookIds = this.workspace.openBookIds.filter((bookId) => bookId !== id)
       this.workspace.openPageTabs = this.workspace.openPageTabs.filter((tab) => !tab.startsWith(`${id}/`))
-      this.workspace.openScriptTabs = this.workspace.openScriptTabs.filter(
-        (tab) => !tab.startsWith(`doodad:${id}:`) && !tab.startsWith(`pagescript:${id}:`)
-      )
-      const active = this.workspace.activeTab
-      if (
-        active === `book:${id}` ||
-        pages.some((tab) => active === `page:${tab}`) ||
-        active.startsWith(`script:doodad:${id}:`) ||
-        active.startsWith(`script:pagescript:${id}:`)
-      ) {
-        this.workspace.activeTab = 'editor'
-      }
-      this.scheduleWorkspace()
+      this.workspace.openScriptTabs = this.workspace.openScriptTabs.filter((tab) => !scripts.includes(tab))
+      this.finishClose(before, [`book:${id}`, ...pages.map((tab) => `page:${tab}`), ...scripts.map((tab) => `script:${tab}`)])
     },
     setTab(tab: string) {
-      this.workspace.activeTab = tab
-      this.scheduleWorkspace()
+      this.focusTab(tab)
     },
     toggleExpanded(relativePath: string) {
       const expanded = new Set(this.workspace.expanded)

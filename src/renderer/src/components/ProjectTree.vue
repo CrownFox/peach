@@ -262,7 +262,7 @@ onBeforeUnmount(() => {
       :drag-path="dragPath"
       :mark-path="markPath"
     />
-    <p v-if="project.tree.children.length === 0" class="tree-hint">Right-click to create a folder. Right-click a folder to add a menu, scene, composite, tileset, button, panel, image, script, mixin, collection, or book.</p>
+    <p v-if="project.tree.children.length === 0" class="tree-hint">Right-click to create a folder. Right-click a folder to add a menu, scene, composite, tileset, button, panel, image, audio, script, mixin, collection, or book.</p>
     <div v-if="menu" class="context-menu" :style="{ left: `${menu.x}px`, top: `${menu.y}px` }">
       <button v-if="menu.blank" type="button" @click="create('folder')">New folder</button>
       <template v-else-if="menu.node.kind === 'folder'">
@@ -274,6 +274,7 @@ onBeforeUnmount(() => {
         <button type="button" @click="create('button')">New button</button>
         <button type="button" @click="create('panel')">New panel</button>
         <button type="button" @click="create('image')">New image</button>
+        <button type="button" @click="create('audio')">New audio</button>
         <button type="button" @click="create('script')">New script</button>
         <button type="button" @click="create('mixin')">New mixin</button>
         <button type="button" @click="create('collection')">New collection</button>

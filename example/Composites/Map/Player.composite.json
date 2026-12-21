@@ -1,0 +1,33 @@
+{
+  "formatVersion": 3,
+  "id": "8aabd5e5-9828-4a88-ab7e-1f3bb8139225",
+  "name": "Player",
+  "width": 32,
+  "height": 32,
+  "gridSize": 16,
+  "snapToGrid": false,
+  "scriptId": null,
+  "script": "function onLoad()\nend\n\nfunction onShow()\nend\n\nfunction onUpdate(dt)\nend\n",
+  "components": [
+    {
+      "id": "254f5374-d5e1-4375-93fa-941da4eb59d6",
+      "type": "image",
+      "name": "Image",
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "x": 5,
+      "y": 4,
+      "width": 22,
+      "height": 24,
+      "imageId": "7a93c371-a9b4-4a2a-b643-e45cfae39300",
+      "fit": "stretch",
+      "tint": "#ffffff",
+      "visible": true
+    }
+  ],
+  "type": "composite",
+  "originX": 0,
+  "originY": 0
+}

@@ -1,0 +1,7 @@
+{
+  "formatVersion": 3,
+  "id": "e6c20378-3333-48ce-80f7-076d87536ec9",
+  "type": "script",
+  "name": "Music Library",
+  "source": "-- Shared script. Functions here are available to the menu or component that uses this script.\n\nmusicLib = {\n  current = \"\"\n}\n\nfunction musicLib:addTrack(name, track)\n  self[name] = game.audio(name)\n  self[name].sound = track\n  self[name].volume = 0\n  self[name].loop = true\nend\n\nfunction musicLib:play(name, fade)\n  if (self.current ~= \"\") then\n    self[self.current]:fade(0, fade)\n  end\n\n  self.current = name\n  self[name]:play()\n  self[name]:fade(1, fade)\nend\n\n-- Audio Tracks\n  \nmusicLib:addTrack(\"mainmenu\", \"Audio/Music/Hypnotize Me Chords\")\nmusicLib:addTrack(\"intro\", \"Audio/Music/Reverence Endless\")"
+}

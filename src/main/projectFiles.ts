@@ -15,6 +15,7 @@ import { assetFileName, joinPath, parentPath, sanitizeFileStem, stemOfAssetFile,
 import { planTreeMove, remapMovedPaths } from '@shared/tree'
 import type { Asset, MutationResult, ProjectSnapshot } from '@shared/types'
 import { FORMAT_VERSION } from '@shared/types'
+import { reconcileTabs } from '@shared/editorShortcuts'
 import { defaultWorkspace, GAME_PROPERTIES_WINDOW, INPUT_STYLE_WINDOW, parseWorkspace } from '@shared/workspace'
 
 const SKIP_DIRS = new Set(['node_modules', 'out', 'dist', '.git'])
@@ -71,7 +72,9 @@ export async function readProject(projectDir: string): Promise<ProjectSnapshot> 
   workspace = {
     ...workspace,
     windows: workspace.windows.filter((window) => window.assetId === GAME_PROPERTIES_WINDOW || window.assetId === INPUT_STYLE_WINDOW || known.has(window.assetId)),
-    openMenuIds: workspace.openMenuIds.filter((id) => known.has(id)),
+    openMenuIds: workspace.openMenuIds.filter((id) => assets.some((asset) => asset.id === id && asset.type === 'menu')),
+    openCompositeIds: workspace.openCompositeIds.filter((id) => assets.some((asset) => asset.id === id && asset.type === 'composite')),
+    openSceneIds: workspace.openSceneIds.filter((id) => assets.some((asset) => asset.id === id && asset.type === 'scene')),
     openCollectionIds: workspace.openCollectionIds.filter((id) => known.has(id)),
     openBookIds: [...new Set([...workspace.openBookIds, ...workspace.openPageTabs.filter((tab) => pageTabAlive(tab, assets)).map((tab) => tab.slice(0, tab.indexOf('/')))])].filter(
       (id) => assets.some((asset) => asset.id === id && asset.type === 'book')
@@ -79,19 +82,11 @@ export async function readProject(projectDir: string): Promise<ProjectSnapshot> 
     openPageTabs: [],
     expanded: workspace.expanded.length > 0 ? workspace.expanded : ['']
   }
-  if (workspace.activeTab.startsWith('menu:') && !known.has(workspace.activeTab.slice(5))) {
-    workspace.activeTab = 'editor'
-  }
-  if (workspace.activeTab.startsWith('collection:') && !known.has(workspace.activeTab.slice('collection:'.length))) {
-    workspace.activeTab = 'editor'
-  }
-  if (workspace.activeTab.startsWith('book:') && !workspace.openBookIds.includes(workspace.activeTab.slice('book:'.length))) {
-    workspace.activeTab = 'editor'
-  }
   if (workspace.activeTab.startsWith('page:')) {
     const bookId = workspace.activeTab.slice('page:'.length).split('/')[0] ?? ''
     workspace.activeTab = bookId && workspace.openBookIds.includes(bookId) ? `book:${bookId}` : 'editor'
   }
+  reconcileTabs(workspace)
   if (meta.entryMenuId && !known.has(meta.entryMenuId)) meta.entryMenuId = null
   return { projectDir, meta, folders, assets, workspace, warnings }
 }
@@ -137,7 +132,15 @@ export async function createAssetFile(
                 ? 'Book'
                 : type === 'mixin'
                   ? 'Mixin'
-                  : 'Image'
+                  : type === 'audio'
+                    ? 'Audio'
+                    : type === 'scene'
+                      ? 'Scene'
+                      : type === 'composite'
+                        ? 'Composite'
+                        : type === 'tileset'
+                          ? 'Tileset'
+                          : 'Image'
   const stem = uniqueName(await siblingStems(parentAbs), label)
   const relative = joinPath(parentRelative, assetFileName(stem, type))
   const asset = createAsset(type, stem, relative)
@@ -202,9 +205,9 @@ export async function moveNode(projectDir: string, relativePath: string, destFol
     if (!asset) throw new Error('That file is not a project asset.')
     let next: Asset = { ...asset, relativePath: plan.destination }
     let movedFile: { from: string; to: string } | null = null
-    if (next.type === 'image' && next.file && parentPath(next.file) === parentPath(relativePath)) {
+    if ((next.type === 'image' || next.type === 'audio') && next.file && parentPath(next.file) === parentPath(relativePath)) {
       const currentFile = next.file
-      const shared = snapshot.assets.some((item) => item.type === 'image' && item.id !== next.id && item.file === currentFile)
+      const shared = snapshot.assets.some((item) => (item.type === 'image' || item.type === 'audio') && item.id !== next.id && item.file === currentFile)
       if (!shared) {
         const extension = path.extname(next.file)
         const stem = path.basename(next.file, extension)
@@ -260,6 +263,7 @@ export async function deleteNode(projectDir: string, relativePath: string): Prom
   const abs = resolveInside(projectDir, relativePath)
   const asset = snapshot.assets.find((item) => item.relativePath === relativePath)
   if (asset?.type === 'image' && asset.file) await deleteImageFileIfUnused(projectDir, snapshot.assets, asset.file, asset.id)
+  if (asset?.type === 'audio' && asset.file) await deleteAudioFileIfUnused(projectDir, snapshot.assets, asset.file, asset.id)
   await fs.rm(abs, { recursive: true, force: true })
   const globalScriptIds = globalScriptsAfterDelete(snapshot.meta.globalScriptIds, snapshot.assets, relativePath)
   const clearEntry = entryClearedByDelete(snapshot.meta.entryMenuId, snapshot.assets, relativePath)
@@ -275,6 +279,7 @@ export async function deleteNode(projectDir: string, relativePath: string): Prom
 
 const ICON_STEM = 'game-icon'
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif'])
+const AUDIO_EXTENSIONS = new Set(['.wav', '.ogg', '.mp3'])
 
 export async function importGameIcon(projectDir: string, sourcePath: string): Promise<ProjectSnapshot> {
   const snapshot = await readProject(projectDir)
@@ -316,6 +321,29 @@ export async function importImage(projectDir: string, relativePath: string, sour
     file,
     width: size.width,
     height: size.height,
+    format: extension.slice(1)
+  }
+  await saveAsset(projectDir, next)
+  return readProject(projectDir)
+}
+
+export async function importAudio(projectDir: string, relativePath: string, sourcePath: string): Promise<ProjectSnapshot> {
+  const snapshot = await readProject(projectDir)
+  const asset = snapshot.assets.find((item) => item.relativePath === relativePath)
+  if (!asset || asset.type !== 'audio') throw new Error('Choose an audio asset before importing.')
+  const extension = path.extname(sourcePath).toLowerCase()
+  if (!AUDIO_EXTENSIONS.has(extension)) throw new Error('Import a WAV, OGG, or MP3 file.')
+  const parent = parentPath(relativePath)
+  const stem = sanitizeFileStem(path.basename(sourcePath, extension))
+  const filename = await uniqueFilename(resolveInside(projectDir, parent), stem, extension)
+  const file = joinPath(parent, filename)
+  const destination = resolveInside(projectDir, file)
+  await fs.copyFile(sourcePath, destination)
+  if (asset.file && asset.file !== file) await deleteAudioFileIfUnused(projectDir, snapshot.assets, asset.file, asset.id)
+  const next: Asset = {
+    ...asset,
+    file,
+    duration: extension === '.wav' ? wavDuration(await fs.readFile(destination)) : 0,
     format: extension.slice(1)
   }
   await saveAsset(projectDir, next)
@@ -379,6 +407,43 @@ async function deleteImageFileIfUnused(
   exceptId: string
 ): Promise<void> {
   const used = assets.some((asset) => asset.type === 'image' && asset.id !== exceptId && asset.file === file)
+  if (used) return
+  await fs.rm(resolveInside(projectDir, file), { force: true })
+}
+
+function wavDuration(buffer: Buffer): number {
+  if (buffer.length < 44) return 0
+  if (buffer.toString('ascii', 0, 4) !== 'RIFF' || buffer.toString('ascii', 8, 12) !== 'WAVE') return 0
+  let offset = 12
+  let sampleRate = 0
+  let channels = 0
+  let bits = 0
+  let dataSize = 0
+  while (offset + 8 <= buffer.length) {
+    const id = buffer.toString('ascii', offset, offset + 4)
+    const size = buffer.readUInt32LE(offset + 4)
+    if (id === 'fmt ' && size >= 16 && offset + 24 <= buffer.length) {
+      channels = buffer.readUInt16LE(offset + 10)
+      sampleRate = buffer.readUInt32LE(offset + 12)
+      bits = buffer.readUInt16LE(offset + 22)
+    } else if (id === 'data') {
+      dataSize = size
+      break
+    }
+    offset += 8 + size + (size % 2)
+  }
+  const bytes = sampleRate * channels * (bits / 8)
+  if (!bytes || !dataSize) return 0
+  return dataSize / bytes
+}
+
+async function deleteAudioFileIfUnused(
+  projectDir: string,
+  assets: Asset[],
+  file: string,
+  exceptId: string
+): Promise<void> {
+  const used = assets.some((asset) => asset.type === 'audio' && asset.id !== exceptId && asset.file === file)
   if (used) return
   await fs.rm(resolveInside(projectDir, file), { force: true })
 }

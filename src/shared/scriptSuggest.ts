@@ -28,7 +28,7 @@ export type ScriptHints = {
   globals?: string[]
 }
 
-export type PathKind = 'menu' | 'button' | 'image' | 'panel' | 'collection' | 'book' | 'composite' | 'scene' | 'tileset' | 'page'
+export type PathKind = 'menu' | 'button' | 'image' | 'audio' | 'panel' | 'collection' | 'book' | 'composite' | 'scene' | 'tileset' | 'page'
 
 export type PathCatalog = Record<PathKind, readonly string[]>
 
@@ -141,6 +141,31 @@ function parentSuggestion(parent: NonNullable<ScriptHints['parent']>): Suggestio
 
 function members(member: { chain: string[]; colon: boolean }, hints: ScriptHints, properties: ScriptProperty[]): Suggestion[] {
   const { chain, colon } = member
+  if (chain[0] === 'game' && chain[1] === 'audio' && chain.length === 2) {
+    if (colon) {
+      return [
+        { label: 'play', insertText: 'play()', kind: 'function', detail: 'Start this player from the beginning' },
+        { label: 'pause', insertText: 'pause()', kind: 'function', detail: 'Pause this player' },
+        { label: 'resume', insertText: 'resume()', kind: 'function', detail: 'Continue this player' },
+        { label: 'stop', insertText: 'stop()', kind: 'function', detail: 'Stop this player' },
+        { label: 'fade', insertText: 'fade(${1:0}, ${2:1})', kind: 'function', detail: 'Fade volume over seconds' }
+      ]
+    }
+    return [
+      { label: 'sound', insertText: 'sound', kind: 'field', detail: 'Audio path, or nil' },
+      { label: 'loop', insertText: 'loop', kind: 'field', detail: 'True to repeat' },
+      { label: 'volume', insertText: 'volume', kind: 'field', detail: 'Volume from 0 to 1' },
+      { label: 'time', insertText: 'time', kind: 'field', detail: 'Playback position in seconds' },
+      { label: 'duration', insertText: 'duration', kind: 'field', detail: 'Length in seconds' },
+      { label: 'playing', insertText: 'playing', kind: 'field', detail: 'True while this player is playing' },
+      { label: 'paused', insertText: 'paused', kind: 'field', detail: 'True while this player is paused' },
+      { label: 'play', insertText: 'play', kind: 'function', detail: 'Start this player from the beginning' },
+      { label: 'pause', insertText: 'pause', kind: 'function', detail: 'Pause this player' },
+      { label: 'resume', insertText: 'resume', kind: 'function', detail: 'Continue this player' },
+      { label: 'stop', insertText: 'stop', kind: 'function', detail: 'Stop this player' },
+      { label: 'fade', insertText: 'fade', kind: 'function', detail: 'Fade volume over seconds' }
+    ]
+  }
   if (chain.length === 1 && chain[0] === 'game' && !colon) {
     return [
       { label: 'currentMenu', insertText: 'currentMenu', kind: 'field', detail: 'The open menu' },
@@ -150,11 +175,15 @@ function members(member: { chain: string[]; colon: boolean }, hints: ScriptHints
       { label: 'currentModal', insertText: 'currentModal', kind: 'field', detail: 'The modal on top, or nil' },
       { label: 'closeModal', insertText: 'closeModal(game.currentModal)', kind: 'function', detail: 'Close this modal and any modal above it' },
       { label: 'loadCollection', insertText: 'loadCollection("${1}")', kind: 'snippet', detail: 'Load a collection by path' },
-      { label: 'loadBook', insertText: 'loadBook("${1}")', kind: 'snippet', detail: 'Load a book by path' },
-      { label: 'loadPage', insertText: 'loadPage(${1:viewer}, ${2:bookPage})', kind: 'function', detail: 'Show a book and page on a page viewer' },
       { label: 'registerKey', insertText: 'registerKey(${1:BTN_A}, "${2:down}", ${3:onKey})', kind: 'function', detail: 'Listen for a key while this menu is on screen' },
       { label: 'keyDown', insertText: 'keyDown(${1:BTN_A})', kind: 'function', detail: 'True while a key is held' },
       { label: 'getMousePosition', insertText: 'getMousePosition()', kind: 'function', detail: 'Pointer position in the open menu, with x and y' },
+      { label: 'audio', insertText: 'audio("${1:name}")', kind: 'snippet', detail: 'A reusable audio player' },
+      { label: 'playSound', insertText: 'playSound("${1}")', kind: 'snippet', detail: 'Play an audio path once' },
+      { label: 'volume', insertText: 'volume', kind: 'field', detail: 'Game volume from 0 to 1' },
+      { label: 'stopAudio', insertText: 'stopAudio()', kind: 'function', detail: 'Stop every audio player and one-shot' },
+      { label: 'pauseAudio', insertText: 'pauseAudio()', kind: 'function', detail: 'Pause audio that is playing now' },
+      { label: 'resumeAudio', insertText: 'resumeAudio()', kind: 'function', detail: 'Resume audio paused by pauseAudio' },
       { label: 'saveSlot', insertText: 'saveSlot(${1:1})', kind: 'function', detail: 'Save the game into a slot' },
       { label: 'loadSlot', insertText: 'loadSlot(${1:1})', kind: 'function', detail: 'Load a slot and open that menu' },
       { label: 'slotInfo', insertText: 'slotInfo(${1:1})', kind: 'function', detail: 'Icon and local time for a slot, or nil' },

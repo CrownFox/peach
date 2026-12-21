@@ -11,6 +11,7 @@ function catalog(): ReturnType<typeof pathCatalog> {
   const player = createAsset('composite', 'Player', 'Composites/Player.composite.json', 'player')
   const scene = createAsset('scene', 'Town', 'Scenes/Town.scene.json', 'scene')
   const tiles = createAsset('tileset', 'Ground', 'Tiles/Ground.tileset.json', 'tiles')
+  const theme = createAsset('audio', 'Theme', 'music/Theme.audio.json', 'theme')
   const book = createAsset('book', 'Journal', 'Books/Journal.book.json', 'journal') as BookAsset
   book.chapters = [
     {
@@ -22,7 +23,7 @@ function catalog(): ReturnType<typeof pathCatalog> {
       ]
     }
   ]
-  return pathCatalog([town, confirm, title, hero, player, scene, tiles, book] as Asset[])
+  return pathCatalog([town, confirm, title, hero, player, scene, tiles, theme, book] as Asset[])
 }
 
 describe('path strings', () => {
@@ -53,11 +54,13 @@ describe('path strings', () => {
     expect(pathSuggestions('new.composite("Composites/', paths)?.items.map((item) => item.insertText)).toEqual(['Player'])
     expect(pathSuggestions('viewer.scene = "Scenes/t', paths)?.items[0]).toMatchObject({ insertText: 'Town', detail: 'Scene' })
     expect(pathSuggestions('tile.tileset = "Tiles/', paths)?.items[0]?.insertText).toBe('Ground')
-    expect(pathSuggestions('game.loadBook("Books/', paths)?.items[0]).toMatchObject({ insertText: 'Journal', detail: 'Book' })
+    expect(pathSuggestions('reader:load("Books/', paths)?.items[0]).toMatchObject({ insertText: 'Journal', detail: 'Book' })
     expect(pathSuggestions('game.saveSlot(1, "characters/H', paths)?.items[0]?.insertText).toBe('Hero')
+    expect(pathSuggestions('game.playSound("music/T', paths)?.items[0]).toMatchObject({ insertText: 'Theme', detail: 'Audio' })
+    expect(pathSuggestions('theme.sound = "music/', paths)?.items[0]?.insertText).toBe('Theme')
     expect(pathSuggestions('map:setTile(1, 2, "Ti', paths)?.items[0]?.insertText).toBe('Tiles/')
     expect(pathSuggestions('book:openPage("Ch', paths)?.items[0]?.insertText).toBe('Chapter/')
-    expect(pathSuggestions('reader:loadPage(book, "Chapter/N', paths)?.items.map((item) => item.insertText)).toEqual(['Next'])
+    expect(pathSuggestions('reader:load(book, "Chapter/N', paths)?.items.map((item) => item.insertText)).toEqual(['Next'])
   })
 
   it('leaves ordinary strings alone', () => {

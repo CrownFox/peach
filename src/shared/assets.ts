@@ -14,7 +14,7 @@ import {
   sanitizeFileStem,
   uniqueName
 } from './paths'
-import { FORMAT_VERSION, DEFAULT_MENU_HEIGHT, DEFAULT_MENU_WIDTH, MIN_COMPOSITE_SIZE, MIN_MENU_HEIGHT, MIN_MENU_WIDTH, type Asset, type AssetType, type ButtonAsset, type ButtonComponent, type ButtonSlices, type SliceFill, type ChoiceOption, type ColliderComponent, type ZFieldComponent, type CollectionAsset, type CollectionEntry, type CollectionField, type ComponentBase, type CompositeAsset, type CompositeComponent, type DropdownComponent, type ImageAsset, type ImageComponent, type LabelAlignX, type LabelAlignY, type LabelComponent, type MenuAsset, type MenuComponent, type MeterComponent, type PanelAsset, type PanelComponent, type ProjectMeta, type SceneAsset, type SceneViewerComponent, type MixinAsset, type ScriptAsset, type TileCell, type TileComponent, type TilemapComponent, type TileSpan, type TilesetAsset, type SliderComponent, type TextAreaComponent, type TextComponent, type ToggleComponent, type ToggleGroupComponent } from './types'
+import { FORMAT_VERSION, DEFAULT_MENU_HEIGHT, DEFAULT_MENU_WIDTH, MIN_COMPOSITE_SIZE, MIN_MENU_HEIGHT, MIN_MENU_WIDTH, type Asset, type AssetType, type AudioAsset, type ButtonAsset, type ButtonComponent, type ButtonSlices, type SliceFill, type ChoiceOption, type ColliderComponent, type ZFieldComponent, type CollectionAsset, type CollectionEntry, type CollectionField, type ComponentBase, type CompositeAsset, type CompositeComponent, type DropdownComponent, type ImageAsset, type ImageComponent, type LabelAlignX, type LabelAlignY, type LabelComponent, type MenuAsset, type MenuComponent, type MeterComponent, type PanelAsset, type PanelComponent, type ProjectMeta, type SceneAsset, type SceneViewerComponent, type MixinAsset, type ScriptAsset, type TileCell, type TileComponent, type TilemapComponent, type TileSpan, type TilesetAsset, type SliderComponent, type TextAreaComponent, type TextComponent, type ToggleComponent, type ToggleGroupComponent } from './types'
 import { DEFAULT_TEXT_RATE, type BookAsset, type BookChapter, type BookPage, type FrameAlignCross, type FrameAlignMain, type GridFlow, type GridFrameComponent, type GridSizing, type HorizontalFrameComponent, type PageBlock, type PageField, type PageMarks, type PageParagraph, type PageRun, type PageViewerComponent, type ScrollEdge, type TextBlockComponent, type VerticalFrameComponent } from './types'
 import { isFrame } from './frameLayout'
 import { canvasComponents } from './zField'
@@ -32,6 +32,18 @@ export function createImageAsset(id: string, name: string, relativePath: string)
     file: null,
     width: 0,
     height: 0,
+    format: null
+  }
+}
+
+export function createAudioAsset(id: string, name: string, relativePath: string): AudioAsset {
+  return {
+    id,
+    type: 'audio',
+    name,
+    relativePath,
+    file: null,
+    duration: 0,
     format: null
   }
 }
@@ -154,6 +166,7 @@ export function createBookAsset(id: string, name: string, relativePath: string):
 
 export function createAsset(type: AssetType, name: string, relativePath: string, id = createId()): Asset {
   if (type === 'image') return createImageAsset(id, name, relativePath)
+  if (type === 'audio') return createAudioAsset(id, name, relativePath)
   if (type === 'button') return createButtonAsset(id, name, relativePath)
   if (type === 'script') return createScriptAsset(id, name, relativePath)
   if (type === 'mixin') return createMixinAsset(id, name, relativePath)
@@ -708,6 +721,18 @@ export function parseAsset(value: unknown, relativePath: string): Asset {
       file: file ? file.replace(/\\/g, '/') : null,
       width: num(value.width, 0),
       height: num(value.height, 0),
+      format: idOrNull(value.format)
+    }
+  }
+  if (type === 'audio') {
+    const file = idOrNull(value.file)
+    return {
+      id,
+      type: 'audio',
+      name,
+      relativePath,
+      file: file ? file.replace(/\\/g, '/') : null,
+      duration: Math.max(0, num(value.duration, 0)),
       format: idOrNull(value.format)
     }
   }
@@ -1337,7 +1362,7 @@ export function planDuplicate(input: {
   const stem = uniqueName(input.siblingStems, `${sanitizeFileStem(asset.name)} copy`)
   const next = duplicateAsset(asset, stem, parent, new Map([[asset.id, ids()]]), ids, true)
   const copies: FileCopy[] = []
-  if (asset.type === 'image' && asset.file && next.type === 'image' && next.file) {
+  if ((asset.type === 'image' || asset.type === 'audio') && asset.file && (next.type === 'image' || next.type === 'audio') && next.file) {
     copies.push({ fromRelative: asset.file, toRelative: next.file })
   }
   return { folders: [], assets: [next], copies }
@@ -1360,13 +1385,13 @@ function planFolderDuplicate(
   const cloned = contained.map((asset) => {
     const relative = replacePrefix(asset.relativePath, targetPath, destPrefix)
     const nextParent = parentPath(relative)
-    const nextStem = asset.relativePath.split('/').pop()?.replace(/\.(menu|button|image|script|panel|collection|book|composite|scene|tileset)\.json$/i, '') ?? asset.name
+    const nextStem = asset.relativePath.split('/').pop()?.replace(/\.(menu|button|image|audio|script|panel|collection|book|composite|scene|tileset|mixin)\.json$/i, '') ?? asset.name
     const next = duplicateAsset(asset, nextStem, nextParent, idMap, ids, false)
     next.relativePath = relative
     next.name = asset.name
-    if (asset.type === 'image' && asset.file && next.type === 'image') {
+    if ((asset.type === 'image' || asset.type === 'audio') && asset.file && (next.type === 'image' || next.type === 'audio')) {
       const inside = isInside(targetPath, asset.file)
-      const filename = asset.file.split('/').pop() ?? 'image'
+      const filename = asset.file.split('/').pop() ?? asset.type
       const file = inside ? replacePrefix(asset.file, targetPath, destPrefix) : joinPath(nextParent, filename)
       next.file = file
       if (file !== asset.file) copies.push({ fromRelative: asset.file, toRelative: file })
@@ -1398,7 +1423,7 @@ function duplicateAsset(
   const id = idMap.get(asset.id) ?? ids()
   const name = rename ? stem : asset.name
   const relativePath = joinPath(parent, assetFileName(stem, asset.type))
-  if (asset.type === 'image') {
+  if (asset.type === 'image' || asset.type === 'audio') {
     const extension = asset.file?.includes('.') ? asset.file.slice(asset.file.lastIndexOf('.')) : ''
     return {
       ...asset,
@@ -1478,16 +1503,16 @@ function remapComponent(component: MenuComponent, idMap: Map<string, string>): M
   return { ...component, scriptId, panelId: remapId(component.panelId, idMap) }
 }
 
-export function retargetImageFiles(assets: Asset[], fromFolder: string, toFolder: string): ImageAsset[] {
+export function retargetImageFiles(assets: Asset[], fromFolder: string, toFolder: string): Asset[] {
   return assets.flatMap((asset) => {
-    if (asset.type !== 'image' || !asset.file || !isInside(fromFolder, asset.file)) return []
+    if ((asset.type !== 'image' && asset.type !== 'audio') || !asset.file || !isInside(fromFolder, asset.file)) return []
     return [{ ...asset, file: replacePrefix(asset.file, fromFolder, toFolder) }]
   })
 }
 
 export function exportableAssets(assets: Asset[], mediaPath: (file: string) => string): Asset[] {
   return assets.map((asset) => {
-    if (asset.type !== 'image' || !asset.file) return { ...asset, relativePath: '' }
+    if ((asset.type !== 'image' && asset.type !== 'audio') || !asset.file) return { ...asset, relativePath: '' }
     return { ...asset, relativePath: '', file: mediaPath(asset.file) }
   })
 }

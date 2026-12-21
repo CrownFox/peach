@@ -9,6 +9,7 @@ import { GAME_PROPERTIES_WINDOW, INPUT_STYLE_WINDOW } from '@shared/workspace'
 import ButtonEditor from './ButtonEditor.vue'
 import GameProperties from './GameProperties.vue'
 import InputStyleWindow from './InputStyleWindow.vue'
+import AudioEditor from './AudioEditor.vue'
 import ImageEditor from './ImageEditor.vue'
 import PanelEditor from './PanelEditor.vue'
 import TilesetEditor from './TilesetEditor.vue'
@@ -72,9 +73,9 @@ function setSnap(event: Event): void {
   project.setEditorSnap((event.target as HTMLInputElement).checked)
 }
 
-function assetType(assetId: string): 'image' | 'button' | 'panel' | 'tileset' | null {
+function assetType(assetId: string): 'image' | 'audio' | 'button' | 'panel' | 'tileset' | null {
   const asset = project.asset(assetId)
-  return asset?.type === 'image' || asset?.type === 'button' || asset?.type === 'panel' || asset?.type === 'tileset' ? asset.type : null
+  return asset?.type === 'image' || asset?.type === 'audio' || asset?.type === 'button' || asset?.type === 'panel' || asset?.type === 'tileset' ? asset.type : null
 }
 
 function onTitleDown(event: PointerEvent, assetId: string): void {
@@ -187,7 +188,7 @@ watch(
 <template>
   <div class="editor-workspace">
   <div ref="canvasEl" class="canvas" :class="{ 'is-panning': panning }" :style="dottedStyle" @pointerdown="onPointerDown($event, panBackground)">
-    <div v-if="windows.length === 0" class="canvas-empty">Double-click an image, button, panel, or tileset in the tree, or choose Properties or Style under Project.</div>
+    <div v-if="windows.length === 0" class="canvas-empty">Double-click an image, audio, button, panel, or tileset in the tree, or choose Properties or Style under Project.</div>
     <div class="canvas-surface" :style="worldStyle">
       <div v-if="project.workspace.editorSnap" class="editor-grid" :style="editorGridStyle"></div>
       <article
@@ -214,6 +215,7 @@ watch(
           <GameProperties v-if="win.assetId === GAME_PROPERTIES_WINDOW" />
           <InputStyleWindow v-else-if="win.assetId === INPUT_STYLE_WINDOW" />
           <ImageEditor v-else-if="assetType(win.assetId) === 'image'" :asset-id="win.assetId" />
+          <AudioEditor v-else-if="assetType(win.assetId) === 'audio'" :asset-id="win.assetId" />
           <ButtonEditor v-else-if="assetType(win.assetId) === 'button'" :asset-id="win.assetId" />
           <PanelEditor v-else-if="assetType(win.assetId) === 'panel'" :asset-id="win.assetId" />
           <TilesetEditor v-else-if="assetType(win.assetId) === 'tileset'" :asset-id="win.assetId" />

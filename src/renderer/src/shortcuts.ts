@@ -223,7 +223,7 @@ function run(input: ShortcutInput, event: KeyboardEvent | null): void {
     take()
     if (tab !== 'game') tabBeforePlay = tab
     project.setTab('game')
-    usePlayStore().reset(project.meta?.entryMenuId ?? null)
+    usePlayStore().start(project.meta?.entryMenuId ?? null)
     return
   }
   if (command === 'stop') {
@@ -233,7 +233,7 @@ function run(input: ShortcutInput, event: KeyboardEvent | null): void {
     const next = tabBeforePlay && tabs.includes(tabBeforePlay) ? tabBeforePlay : 'editor'
     tabBeforePlay = null
     project.setTab(next)
-    usePlayStore().reset(project.meta?.entryMenuId ?? null)
+    usePlayStore().stop()
     return
   }
   if (command === 'close-tab') {

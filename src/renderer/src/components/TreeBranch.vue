@@ -86,6 +86,7 @@ function badge(): string {
   if (props.node.assetType === 'composite') return 'Cp'
   if (props.node.assetType === 'scene') return 'Sc'
   if (props.node.assetType === 'tileset') return 'Ts'
+  if (props.node.assetType === 'audio') return 'A'
   return 'I'
 }
 </script>

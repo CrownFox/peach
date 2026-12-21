@@ -1,0 +1,42 @@
+{
+  "formatVersion": 3,
+  "id": "5dbd2647-c0d8-4af6-8ffb-c0a45ca72504",
+  "type": "book",
+  "name": "map0",
+  "fields": [],
+  "chapters": [
+    {
+      "id": "0544dbb6-fbad-4046-88ef-b9e47a673bdc",
+      "name": "Chapter",
+      "pages": [
+        {
+          "id": "390ad541-1999-47d7-a09e-f65903573370",
+          "name": "node0",
+          "values": {},
+          "script": "function onLoad()\nend\n",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "This is some test text",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

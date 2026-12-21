@@ -1,0 +1,10 @@
+{
+  "formatVersion": 3,
+  "id": "8f8905cf-eb27-4a9d-92e3-18b8fed0771f",
+  "type": "image",
+  "name": "Square",
+  "file": "Images/Map/square.png",
+  "width": 16,
+  "height": 16,
+  "format": "png"
+}

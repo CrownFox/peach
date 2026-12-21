@@ -41,6 +41,7 @@ export type TabLists = {
   openCollectionIds: readonly string[]
   openBookIds: readonly string[]
   openScriptTabs: readonly string[]
+  tabOrder?: readonly string[]
 }
 
 export type TabClose =
@@ -67,10 +68,8 @@ export function matchShortcut(input: ShortcutInput): ShortcutName | null {
   return command
 }
 
-export function editorTabIds(lists: TabLists): string[] {
+export function openTabIds(lists: TabLists): string[] {
   return [
-    'game',
-    'editor',
     ...lists.openMenuIds.map((id) => `menu:${id}`),
     ...lists.openCompositeIds.map((id) => `composite:${id}`),
     ...lists.openSceneIds.map((id) => `scene:${id}`),
@@ -78,6 +77,72 @@ export function editorTabIds(lists: TabLists): string[] {
     ...lists.openBookIds.map((id) => `book:${id}`),
     ...lists.openScriptTabs.map((key) => `script:${key}`)
   ]
+}
+
+export function editorTabIds(lists: TabLists): string[] {
+  const open = openTabIds(lists)
+  const available = new Set(open)
+  const ordered = (lists.tabOrder ?? []).filter((id) => available.has(id))
+  const rest = open.filter((id) => !ordered.includes(id))
+  return ['game', 'editor', ...ordered, ...rest]
+}
+
+export function withTabOpened(order: readonly string[], tab: string): string[] {
+  return order.includes(tab) ? [...order] : [...order, tab]
+}
+
+export function withoutTabs(order: readonly string[], closed: readonly string[]): string[] {
+  const drop = new Set(closed)
+  return order.filter((id) => !drop.has(id))
+}
+
+export function moveTab(order: readonly string[], fromId: string, toId: string): string[] {
+  const from = order.indexOf(fromId)
+  const to = order.indexOf(toId)
+  if (from < 0 || to < 0 || from === to) return [...order]
+  const next = [...order]
+  const [moved] = next.splice(from, 1)
+  if (!moved) return [...order]
+  next.splice(to, 0, moved)
+  return next
+}
+
+export function rememberActive(history: readonly string[], previous: string, next: string): string[] {
+  if (!previous || previous === next) return [...history]
+  const stack = history.filter((tab) => tab !== previous && tab !== next)
+  stack.push(previous)
+  return stack.slice(-40)
+}
+
+export function tabAfterClose(before: readonly string[], history: readonly string[], closed: readonly string[]): { active: string; history: string[] } {
+  const drop = new Set(closed)
+  const after = before.filter((tab) => !drop.has(tab))
+  const open = new Set(after)
+  const remaining = history.filter((tab) => open.has(tab))
+  const active = remaining.at(-1)
+  if (active) return { active, history: remaining.filter((tab) => tab !== active) }
+  const index = before.findIndex((tab) => drop.has(tab))
+  const neighbor = after[Math.max(0, index - 1)] ?? 'editor'
+  return { active: neighbor, history: [] }
+}
+
+export function reconcileTabs(workspace: TabLists & { tabOrder: string[]; tabHistory: string[]; activeTab: string; openPageTabs: readonly string[] }): void {
+  const open = openTabIds(workspace)
+  const available = new Set(open)
+  const kept = workspace.tabOrder.filter((id) => available.has(id))
+  workspace.tabOrder = [...kept, ...open.filter((id) => !kept.includes(id))]
+  const page = workspace.activeTab.startsWith('page:') ? workspace.activeTab.slice('page:'.length) : ''
+  const alive =
+    workspace.activeTab === 'game' ||
+    workspace.activeTab === 'editor' ||
+    available.has(workspace.activeTab) ||
+    (page !== '' && workspace.openPageTabs.includes(page))
+  const pageOpen = (tab: string): boolean => tab.startsWith('page:') && workspace.openPageTabs.includes(tab.slice('page:'.length))
+  workspace.tabHistory = workspace.tabHistory.filter((tab) => tab === 'game' || tab === 'editor' || available.has(tab) || pageOpen(tab))
+  if (alive) return
+  const next = tabAfterClose(['game', 'editor', ...workspace.tabOrder, workspace.activeTab], workspace.tabHistory, [workspace.activeTab])
+  workspace.activeTab = next.active
+  workspace.tabHistory = next.history
 }
 
 export function cycleEditorTab(tabs: readonly string[], active: string, direction: 1 | -1): string {

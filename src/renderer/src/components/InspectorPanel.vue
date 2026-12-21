@@ -553,21 +553,26 @@ function patchButton(recipe: (component: ButtonComponent) => void): void {
       <p>Entry point: {{ project.entryMenu?.name ?? 'None' }}</p>
       <label class="field">
         <span class="field-label">Open menu</span>
-        <select :value="play.currentId ?? ''" @change="openMenu">
+        <select :value="play.currentId ?? ''" :disabled="!play.running" @change="openMenu">
           <option value="" disabled>Choose a menu</option>
           <option v-for="item in project.menus" :key="item.id" :value="item.id">{{ item.name }}</option>
         </select>
       </label>
       <div class="inline-actions">
+        <button class="btn primary" type="button" :disabled="!project.meta?.entryMenuId || play.started" @click="play.start(project.meta?.entryMenuId ?? null)">Start</button>
+        <button class="btn" type="button" :disabled="!play.started" @click="play.stop()">Stop</button>
+        <button class="btn" type="button" :disabled="!play.started" @click="play.togglePause()">{{ play.paused ? 'Resume' : 'Pause' }}</button>
+      </div>
+      <div class="inline-actions">
         <button class="btn" type="button" :disabled="!play.canBack" @click="play.back()">Back</button>
         <button class="btn" type="button" :disabled="!play.canForward" @click="play.forward()">Forward</button>
-        <button class="btn" type="button" :disabled="!project.meta?.entryMenuId" @click="play.reset(project.meta?.entryMenuId ?? null)">Restart</button>
+        <button class="btn" type="button" :disabled="!play.started || !project.meta?.entryMenuId" @click="play.reset(project.meta?.entryMenuId ?? null)">Restart</button>
       </div>
       <div>
         <div class="field-label">Navigation</div>
         <ol v-if="play.history.length > 0" class="history">
           <li v-for="(id, index) in play.history" :key="`${id}-${index}`">
-            <button type="button" :class="{ current: index === play.index }" @click="play.jump(index)">{{ menuName(id) }}</button>
+            <button type="button" :class="{ current: index === play.index }" :disabled="!play.running" @click="play.jump(index)">{{ menuName(id) }}</button>
           </li>
         </ol>
         <p v-else class="tree-hint">Navigation history will appear here.</p>
@@ -829,7 +834,7 @@ function patchButton(recipe: (component: ButtonComponent) => void): void {
 
     <template v-else-if="project.workspace.activeTab.startsWith('book:')">
       <p>Book</p>
-      <p class="tree-hint">Chapters and pages are listed on the left. Click a page to edit it. Right-click a chapter or page to add, rename, duplicate, or delete. A new page stays in the tree until you click it. Page data is a field list shared by every page. A script loads the book with <code>game.loadBook</code> and opens a page with <code>openPage</code>.</p>
+      <p class="tree-hint">Chapters and pages are listed on the left. Click a page to edit it. Right-click a chapter or page to add, rename, duplicate, or delete. A new page stays in the tree until you click it. Page data is a field list shared by every page. A script shows a page with <code>viewer:load</code> and reads it with <code>viewer:get</code>.</p>
     </template>
 
     <template v-else-if="focused">

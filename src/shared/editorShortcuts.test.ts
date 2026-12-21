@@ -5,6 +5,9 @@ import {
   cycleEditorTab,
   editorTabIds,
   matchShortcut,
+  moveTab,
+  rememberActive,
+  tabAfterClose,
   type ShortcutInput
 } from './editorShortcuts'
 
@@ -58,6 +61,30 @@ describe('editor shortcuts', () => {
     expect(cycleEditorTab(tabs, 'script:asset:script', 1)).toBe('game')
     expect(cycleEditorTab(tabs, 'game', -1)).toBe('script:asset:script')
     expect(cycleEditorTab(tabs, 'page:missing', 1)).toBe('game')
+  })
+
+  it('keeps a saved tab order and falls back to open order', () => {
+    const tabs = editorTabIds({
+      openMenuIds: ['menu'],
+      openCompositeIds: [],
+      openSceneIds: ['scene'],
+      openCollectionIds: [],
+      openBookIds: [],
+      openScriptTabs: ['asset:script'],
+      tabOrder: ['script:asset:script', 'menu:menu']
+    })
+    expect(tabs).toEqual(['game', 'editor', 'script:asset:script', 'menu:menu', 'scene:scene'])
+  })
+
+  it('returns to the tab that was open before the one being closed', () => {
+    const before = ['game', 'editor', 'menu:room', 'script:asset:hello']
+    const history = rememberActive(rememberActive([], 'game', 'menu:room'), 'menu:room', 'script:asset:hello')
+    expect(tabAfterClose(before, history, ['script:asset:hello'])).toEqual({ active: 'menu:room', history: ['game'] })
+    expect(moveTab(['menu:room', 'script:asset:hello', 'scene:town'], 'menu:room', 'scene:town')).toEqual([
+      'script:asset:hello',
+      'scene:town',
+      'menu:room'
+    ])
   })
 
   it('closes a tab that has a close button', () => {

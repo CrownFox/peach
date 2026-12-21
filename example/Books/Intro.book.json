@@ -1,5 +1,5 @@
 {
-  "formatVersion": 2,
+  "formatVersion": 3,
   "id": "56200192-4b93-44cd-bcf9-60494f88bd57",
   "type": "book",
   "name": "Intro",
@@ -123,6 +123,24 @@
       "name": "Nav10Page",
       "type": "bookPage",
       "default": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}"
+    },
+    {
+      "id": "cf9d2f8c-8f0b-41a2-a28d-d816cddbfc2b",
+      "name": "Music",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "id": "a335507d-02cc-4793-bce0-cf7947ef42da",
+      "name": "MusicTrack",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "id": "cec281ba-fbd2-4689-a4c9-3e7c3150467d",
+      "name": "Explore",
+      "type": "boolean",
+      "default": false
     }
   ],
   "chapters": [
@@ -143,7 +161,19 @@
             "69da2719-1c0e-414d-8a08-cdb7ad485d3d": "",
             "6995890d-d690-40b0-9dd8-66393554b869": "",
             "ca1c0372-a54d-4ee0-ab2a-585113d30728": "",
-            "e528a724-2964-43a0-946d-bb31543657ea": ""
+            "e528a724-2964-43a0-946d-bb31543657ea": "",
+            "ca8294fe-c7d7-4be6-9af2-51783309487f": "",
+            "5a05297e-9cb9-4065-aef0-db87edb633ea": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "bfecca66-b110-4553-ad24-4722c2e682ff": "",
+            "cf21e95d-c80e-4b60-b452-0cc165dbc161": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "a2ced8aa-4cb7-4659-8d8f-2d435c84fa3c": "",
+            "f0779b59-acba-43d4-b79e-dfde35f0169d": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "66a5894f-9402-483b-8b77-ee6f1b3848e3": "",
+            "726e6edb-c8b3-4bea-b561-ea020381728a": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "4c5ab790-51e1-4fb9-9747-1996d2ea8855": "",
+            "27b502ba-3f10-4be9-ba54-07f3a1e703c5": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "cf9d2f8c-8f0b-41a2-a28d-d816cddbfc2b": "start",
+            "a335507d-02cc-4793-bce0-cf7947ef42da": "intro"
           },
           "script": "function onLoad(parent)\r\nend\r\n",
           "blocks": [
@@ -219,7 +249,19 @@
             "69da2719-1c0e-414d-8a08-cdb7ad485d3d": "",
             "6995890d-d690-40b0-9dd8-66393554b869": "",
             "ca1c0372-a54d-4ee0-ab2a-585113d30728": "",
-            "e528a724-2964-43a0-946d-bb31543657ea": ""
+            "e528a724-2964-43a0-946d-bb31543657ea": "",
+            "ca8294fe-c7d7-4be6-9af2-51783309487f": "",
+            "5a05297e-9cb9-4065-aef0-db87edb633ea": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "bfecca66-b110-4553-ad24-4722c2e682ff": "",
+            "cf21e95d-c80e-4b60-b452-0cc165dbc161": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "a2ced8aa-4cb7-4659-8d8f-2d435c84fa3c": "",
+            "f0779b59-acba-43d4-b79e-dfde35f0169d": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "66a5894f-9402-483b-8b77-ee6f1b3848e3": "",
+            "726e6edb-c8b3-4bea-b561-ea020381728a": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "4c5ab790-51e1-4fb9-9747-1996d2ea8855": "",
+            "27b502ba-3f10-4be9-ba54-07f3a1e703c5": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "cf9d2f8c-8f0b-41a2-a28d-d816cddbfc2b": "",
+            "a335507d-02cc-4793-bce0-cf7947ef42da": ""
           },
           "script": "function onLoad(parent)\r\n  function parent:submit()\r\n    local name = parent:getInput(\"name\")\r\n    local surname = parent:getInput(\"surname\")\r\n    local gender = parent:getInput(\"gender\")\r\n\r\n    local characters = game.state.characters\r\n\r\n    local player = characters:get(\"player\")\r\n    player:set(\"Name\", name)\r\n    player:set(\"Surname\", surname)\r\n    player:set(\"Gender\", gender)\r\n  end\r\nend",
           "blocks": [
@@ -358,7 +400,19 @@
             "69da2719-1c0e-414d-8a08-cdb7ad485d3d": "",
             "6995890d-d690-40b0-9dd8-66393554b869": "",
             "ca1c0372-a54d-4ee0-ab2a-585113d30728": "",
-            "e528a724-2964-43a0-946d-bb31543657ea": ""
+            "e528a724-2964-43a0-946d-bb31543657ea": "",
+            "ca8294fe-c7d7-4be6-9af2-51783309487f": "",
+            "5a05297e-9cb9-4065-aef0-db87edb633ea": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "bfecca66-b110-4553-ad24-4722c2e682ff": "",
+            "cf21e95d-c80e-4b60-b452-0cc165dbc161": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "a2ced8aa-4cb7-4659-8d8f-2d435c84fa3c": "",
+            "f0779b59-acba-43d4-b79e-dfde35f0169d": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "66a5894f-9402-483b-8b77-ee6f1b3848e3": "",
+            "726e6edb-c8b3-4bea-b561-ea020381728a": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "4c5ab790-51e1-4fb9-9747-1996d2ea8855": "",
+            "27b502ba-3f10-4be9-ba54-07f3a1e703c5": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "cf9d2f8c-8f0b-41a2-a28d-d816cddbfc2b": "",
+            "a335507d-02cc-4793-bce0-cf7947ef42da": ""
           },
           "script": "function onLoad(parent)\nend\n",
           "blocks": [
@@ -417,7 +471,19 @@
             "69da2719-1c0e-414d-8a08-cdb7ad485d3d": "",
             "6995890d-d690-40b0-9dd8-66393554b869": "",
             "ca1c0372-a54d-4ee0-ab2a-585113d30728": "",
-            "e528a724-2964-43a0-946d-bb31543657ea": ""
+            "e528a724-2964-43a0-946d-bb31543657ea": "",
+            "ca8294fe-c7d7-4be6-9af2-51783309487f": "",
+            "5a05297e-9cb9-4065-aef0-db87edb633ea": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "bfecca66-b110-4553-ad24-4722c2e682ff": "",
+            "cf21e95d-c80e-4b60-b452-0cc165dbc161": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "a2ced8aa-4cb7-4659-8d8f-2d435c84fa3c": "",
+            "f0779b59-acba-43d4-b79e-dfde35f0169d": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "66a5894f-9402-483b-8b77-ee6f1b3848e3": "",
+            "726e6edb-c8b3-4bea-b561-ea020381728a": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "4c5ab790-51e1-4fb9-9747-1996d2ea8855": "",
+            "27b502ba-3f10-4be9-ba54-07f3a1e703c5": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "cf9d2f8c-8f0b-41a2-a28d-d816cddbfc2b": "",
+            "a335507d-02cc-4793-bce0-cf7947ef42da": ""
           },
           "script": "function onLoad(parent)\nend\n",
           "blocks": [
@@ -557,7 +623,7 @@
           "name": "GaveName",
           "values": {
             "58dadb02-69ae-442c-96a0-8a24f2e1d6f3": "Next",
-            "714daf0e-e679-4d4b-87a6-fc32bad71eaf": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "714daf0e-e679-4d4b-87a6-fc32bad71eaf": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page5\"}",
             "a65c6df7-4efb-4674-b3c1-8116ac285884": "",
             "40a2bfb7-2ed8-411f-9d3a-0004e09cb586": "",
             "e3a26f13-7b58-4305-a26c-9cda5d5c90c6": "",
@@ -565,7 +631,19 @@
             "69da2719-1c0e-414d-8a08-cdb7ad485d3d": "",
             "6995890d-d690-40b0-9dd8-66393554b869": "",
             "ca1c0372-a54d-4ee0-ab2a-585113d30728": "",
-            "e528a724-2964-43a0-946d-bb31543657ea": ""
+            "e528a724-2964-43a0-946d-bb31543657ea": "",
+            "ca8294fe-c7d7-4be6-9af2-51783309487f": "",
+            "5a05297e-9cb9-4065-aef0-db87edb633ea": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "bfecca66-b110-4553-ad24-4722c2e682ff": "",
+            "cf21e95d-c80e-4b60-b452-0cc165dbc161": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "a2ced8aa-4cb7-4659-8d8f-2d435c84fa3c": "",
+            "f0779b59-acba-43d4-b79e-dfde35f0169d": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "66a5894f-9402-483b-8b77-ee6f1b3848e3": "",
+            "726e6edb-c8b3-4bea-b561-ea020381728a": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "4c5ab790-51e1-4fb9-9747-1996d2ea8855": "",
+            "27b502ba-3f10-4be9-ba54-07f3a1e703c5": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "cf9d2f8c-8f0b-41a2-a28d-d816cddbfc2b": "",
+            "a335507d-02cc-4793-bce0-cf7947ef42da": ""
           },
           "script": "function onLoad()\nend\n",
           "blocks": [
@@ -662,7 +740,19 @@
             "69da2719-1c0e-414d-8a08-cdb7ad485d3d": "",
             "6995890d-d690-40b0-9dd8-66393554b869": "",
             "ca1c0372-a54d-4ee0-ab2a-585113d30728": "",
-            "e528a724-2964-43a0-946d-bb31543657ea": ""
+            "e528a724-2964-43a0-946d-bb31543657ea": "",
+            "ca8294fe-c7d7-4be6-9af2-51783309487f": "",
+            "5a05297e-9cb9-4065-aef0-db87edb633ea": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "bfecca66-b110-4553-ad24-4722c2e682ff": "",
+            "cf21e95d-c80e-4b60-b452-0cc165dbc161": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "a2ced8aa-4cb7-4659-8d8f-2d435c84fa3c": "",
+            "f0779b59-acba-43d4-b79e-dfde35f0169d": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "66a5894f-9402-483b-8b77-ee6f1b3848e3": "",
+            "726e6edb-c8b3-4bea-b561-ea020381728a": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "4c5ab790-51e1-4fb9-9747-1996d2ea8855": "",
+            "27b502ba-3f10-4be9-ba54-07f3a1e703c5": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "cf9d2f8c-8f0b-41a2-a28d-d816cddbfc2b": "",
+            "a335507d-02cc-4793-bce0-cf7947ef42da": ""
           },
           "script": "function onLoad()\nend\n",
           "blocks": [
@@ -772,6 +862,152 @@
                 {
                   "type": "text",
                   "text": "After a moment to compose herself she approaches again, to ask you a similar question to before. \"Can you speak? What's your name?\"",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dbcae8f2-2f51-4ee8-9b01-21c281290063",
+          "name": "Page5",
+          "values": {
+            "58dadb02-69ae-442c-96a0-8a24f2e1d6f3": "Next",
+            "714daf0e-e679-4d4b-87a6-fc32bad71eaf": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "a65c6df7-4efb-4674-b3c1-8116ac285884": "",
+            "40a2bfb7-2ed8-411f-9d3a-0004e09cb586": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "e3a26f13-7b58-4305-a26c-9cda5d5c90c6": "",
+            "bd226fb7-f123-49bd-a75e-99ed2c751333": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "69da2719-1c0e-414d-8a08-cdb7ad485d3d": "",
+            "6995890d-d690-40b0-9dd8-66393554b869": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "ca1c0372-a54d-4ee0-ab2a-585113d30728": "",
+            "e528a724-2964-43a0-946d-bb31543657ea": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "ca8294fe-c7d7-4be6-9af2-51783309487f": "",
+            "5a05297e-9cb9-4065-aef0-db87edb633ea": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "bfecca66-b110-4553-ad24-4722c2e682ff": "",
+            "cf21e95d-c80e-4b60-b452-0cc165dbc161": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "a2ced8aa-4cb7-4659-8d8f-2d435c84fa3c": "",
+            "f0779b59-acba-43d4-b79e-dfde35f0169d": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "66a5894f-9402-483b-8b77-ee6f1b3848e3": "",
+            "726e6edb-c8b3-4bea-b561-ea020381728a": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "4c5ab790-51e1-4fb9-9747-1996d2ea8855": "",
+            "27b502ba-3f10-4be9-ba54-07f3a1e703c5": "{\"book\":\"Books/Intro\",\"page\":\"Preamble/Page1\"}",
+            "cf9d2f8c-8f0b-41a2-a28d-d816cddbfc2b": "",
+            "a335507d-02cc-4793-bce0-cf7947ef42da": "",
+            "cec281ba-fbd2-4689-a4c9-3e7c3150467d": true
+          },
+          "script": "function onLoad()\nend\n",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "The woman frowns, her eyes darting between you and somewhere distant as she thinks of what to do next. After what feels like minutes she sighs.",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "\"I'm Melanie, this is Eric,\" she says as she gestures towards Eric with an open hand.",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "He nods, but remains silent as Melanie continues.",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "\"I don't know how you got here, but this place is dangerous. Lets get you out of here first, then I'll explain everything. The exit is to the south.\" Melanie turns and points down what looks to be a well tread path. What strikes you is that this path led to where you are, but there's nothing around you of any interest. You're not sure why anyone traveling that path would come here.",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "Eric finally speaks as he turns his head to look down the path, \"You go ahead lead the way. We'll follow you.\"",
+                  "marks": {
+                    "bold": false,
+                    "italic": false,
+                    "underline": false,
+                    "strike": false,
+                    "color": null,
+                    "fontSize": null,
+                    "fontFamily": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "align": "start",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "It seems odd to you that they would ask a stranger they found laying on the ground to lead, but your intuition tells you it would be a bad idea to disagree.",
                   "marks": {
                     "bold": false,
                     "italic": false,

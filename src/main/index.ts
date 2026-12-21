@@ -12,6 +12,7 @@ import {
   deleteNode,
   duplicateNode,
   importGameIcon,
+  importAudio,
   importImage,
   moveNode,
   readProject,
@@ -128,6 +129,14 @@ ipcMain.handle('dialog:image', async () => {
   return result.canceled ? null : result.filePaths[0]
 })
 
+ipcMain.handle('dialog:audio', async () => {
+  const result = await dialog.showOpenDialog({
+    properties: ['openFile'],
+    filters: [{ name: 'Audio', extensions: ['wav', 'ogg', 'mp3'] }]
+  })
+  return result.canceled ? null : result.filePaths[0]
+})
+
 ipcMain.handle('dialog:export', async (_event, defaultPath: string) => {
   const result = await dialog.showOpenDialog({
     defaultPath,
@@ -210,6 +219,10 @@ ipcMain.handle('project:saveWorkspace', (_event, projectDir: string, workspace: 
 
 ipcMain.handle('project:importImage', (_event, projectDir: string, relativePath: string, sourcePath: string) =>
   importImage(projectDir, relativePath, sourcePath)
+)
+
+ipcMain.handle('project:importAudio', (_event, projectDir: string, relativePath: string, sourcePath: string) =>
+  importAudio(projectDir, relativePath, sourcePath)
 )
 
 ipcMain.handle('project:importIcon', (_event, projectDir: string, sourcePath: string) => importGameIcon(projectDir, sourcePath))

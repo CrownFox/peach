@@ -7,7 +7,7 @@
   "gridSize": 8,
   "snapToGrid": true,
   "scriptId": null,
-  "script": "function onLoad()\r\n  local viewer = game.currentMenu.viewer\r\n  local next = game.state.next\r\n\r\n  if (next) then\r\n    game.loadPage(viewer, next)\r\n  end\r\n\r\n  self.nav1.refresh()\r\n  self.nav2.refresh()\r\n  self.nav3.refresh()\r\n  self.nav4.refresh()\r\n  self.nav5.refresh()\r\n  self.nav6.refresh()\r\n  self.nav7.refresh()\r\n  self.nav8.refresh()\r\n  self.nav9.refresh()\r\n  self.nav10.refresh()\r\nend",
+  "script": "function onLoad()\r\n  local viewer = game.currentMenu.viewer\r\n  local next = game.state.next\r\n\r\n  if (next) then\r\n    viewer:load(next)\r\n  end\r\n\r\n  if (game.state.exploring) then\r\n    self.map.visible = true\r\n    local descBookPage = self.map[game.state.node].descBookPage\r\n    if (descBookPage ~= nil) then\r\n      viewer:load(descBookPage)\r\n    end\r\n  else\r\n    self.map.visible = false\r\n  \r\n    local music = viewer:get(\"Music\")\r\n    musicTrack = viewer:get(\"MusicTrack\")\r\n    \r\n    if (music == \"start\") then\r\n      musicLib:play(musicTrack, 2)\r\n    end\r\n  end\r\n\r\n  self.nav1.refresh()\r\n  self.nav2.refresh()\r\n  self.nav3.refresh()\r\n  self.nav4.refresh()\r\n  self.nav5.refresh()\r\n  self.nav6.refresh()\r\n  self.nav7.refresh()\r\n  self.nav8.refresh()\r\n  self.nav9.refresh()\r\n  self.nav10.refresh()\r\nend",
   "components": [
     {
       "id": "f21e467c-1792-4803-bc8c-0fcbcf143700",
@@ -35,7 +35,7 @@
       "height": 688,
       "handle": "viewer",
       "scriptId": null,
-      "script": "",
+      "script": "-- function greet() can be called on this component from outside. local function stays private.\n-- self.x        horizontal position, in the same pixels as the editor\n-- self.y        vertical position, in the same pixels as the editor\n-- self.width    width. A negative width flips left to right\n-- self.height   height. A negative height flips top to bottom\n-- self.z        draw order inside a Z field. Higher draws in front\n-- self.visible  true or false. False hides this component\n-- self.enabled  true or false. False means the player cannot use this\n-- self.color    a color such as \"#ff8800\". White \"#ffffff\" leaves this unchanged\n-- self.type     the component type. It cannot be changed\n-- self.name     the name from the editor. It cannot be changed\n-- parent       the menu, scene, composite, or frame this component sits on\n-- onMouseDown, onMouseUp, onMouseEnter, and onMouseLeave follow the pointer.\n-- game.getMousePosition() returns x and y on the open menu.\n-- onChange runs when the player edits a text field or dropdown on the page.\n-- self:load(book, \"Chapter/Page\")\n-- self:load(bookPage)\n-- self:get(\"field\")\n-- self:getInput(\"key\")\n-- self.book    a book path\n-- self.page    a chapter/page path\n-- self.panel   a panel path\n-- self.progressive   true streams the page in\n-- self.scrollable   true scrolls. false hides the rest of the page\n-- self.scrollTo   \"start\" or \"end\". A page opens on that edge and stays there while the reader is still on it\n-- self.rate   characters per second\n-- self.finished   true when the stream has finished\n-- self:start()  self:stop()  self:resume()  self:finish()\nfunction onLoad()\n\nend\nfunction onChange()\n\nend\n",
       "properties": {},
       "tint": "#ffffff",
       "visible": true,
@@ -411,6 +411,26 @@
       "type": "composite",
       "compositeId": "5089f2ad-4b3f-4954-8a4e-0cbc4d8266f4",
       "enabled": true
+    },
+    {
+      "id": "0ae261ac-3939-4c44-98bc-78ba2979d09a",
+      "name": "Map",
+      "x": 24,
+      "y": 552,
+      "width": 240,
+      "height": 112,
+      "handle": "map",
+      "scriptId": null,
+      "script": "-- function greet() can be called on this component from outside. local function stays private.\n-- self.x        horizontal position, in the same pixels as the editor\n-- self.y        vertical position, in the same pixels as the editor\n-- self.width    width. A negative width flips left to right\n-- self.height   height. A negative height flips top to bottom\n-- self.z        draw order inside a Z field. Higher draws in front\n-- self.visible  true or false. False hides this component\n-- self.enabled  true or false. False means the player cannot use this\n-- self.color    a color such as \"#ff8800\". White \"#ffffff\" leaves this unchanged\n-- self.type     the component type. It cannot be changed\n-- self.name     the name from the editor. It cannot be changed\n-- parent       the menu, scene, composite, or frame this component sits on\n-- onMouseDown, onMouseUp, onMouseEnter, and onMouseLeave follow the pointer.\n-- game.getMousePosition() returns x and y on the open menu.\n-- self.viewX       left edge of the view, in scene pixels\n-- self.viewY       top edge of the view, in scene pixels\n-- self.viewWidth   scene pixels visible across the view\n-- self.viewHeight  scene pixels visible down the view\n-- self.scale       a whole number. 2 draws each scene pixel as 2 by 2\n-- self.scene       a scene path\nfunction onLoad()\n  self.scene = \"Scenes/Maps/\" .. game.state.map\n  local node = self[game.state.node]\n  self.viewX = node.x - (self.viewWidth / 2)\n  self.viewY = node.y - (self.viewHeight / 2)\n  self.player.x = node.x\n  self.player.y = node.y\nend\n",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "type": "sceneViewer",
+      "sceneId": "65db534b-ba13-4b61-a7a5-93a1b02225b2",
+      "viewX": 0,
+      "viewY": 0,
+      "scale": 1,
+      "scaleWithViewer": true
     }
   ],
   "type": "menu"

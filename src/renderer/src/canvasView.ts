@@ -86,7 +86,8 @@ export function useCanvasView(initial?: Partial<CanvasView>) {
 
   const worldStyle = computed(() => ({
     transform: `translate(${panX.value}px, ${panY.value}px) scale(${zoom.value})`,
-    transformOrigin: '0 0'
+    transformOrigin: '0 0',
+    '--zoom': String(zoom.value || 1)
   }))
 
   const gridStyle = computed(() => ({

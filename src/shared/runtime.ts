@@ -196,7 +196,7 @@ class PageViewer extends Component {
     { name: 'book', kind: 'property', detail: 'A book path.' },
     { name: 'page', kind: 'property', detail: 'A chapter and page, written "Chapter/Page".' },
     panelEntry,
-    { name: 'loadPage', label: 'loadPage(book, path)', kind: 'call', insertText: 'loadPage(${1:book}, "${2:Chapter/Page}")', detail: 'Shows that page.' },
+    { name: 'load', label: 'load(book, path)', kind: 'call', insertText: 'load(${1:book}, "${2:Chapter/Page}")', detail: 'Shows that page. A book and page can be passed on its own.' },
     { name: 'get', label: 'get(field)', kind: 'call', insertText: 'get("${1:field}")', detail: 'Page data for the loaded page.' },
     { name: 'getInput', label: 'getInput(key)', kind: 'call', insertText: 'getInput("${1:key}")', detail: 'Text in a field or dropdown on the page.' },
     { name: 'progressive', kind: 'property', detail: 'True streams the page in. False shows it all at once.' },

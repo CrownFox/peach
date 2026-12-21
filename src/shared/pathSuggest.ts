@@ -6,6 +6,7 @@ const PATH_LABEL: Record<PathKind, string> = {
   menu: 'Menu',
   button: 'Button',
   image: 'Image',
+  audio: 'Audio',
   panel: 'Panel',
   collection: 'Collection',
   book: 'Book',
@@ -23,6 +24,7 @@ const ASSIGN_KIND: Record<string, PathKind> = {
   scene: 'scene',
   button: 'button',
   image: 'image',
+  sound: 'audio',
   panel: 'panel',
   book: 'book',
   page: 'page'
@@ -35,6 +37,7 @@ export function pathCatalog(assets: readonly Asset[]): PathCatalog {
     menu: [],
     button: [],
     image: [],
+    audio: [],
     panel: [],
     collection: [],
     book: [],
@@ -111,15 +114,16 @@ function choices(paths: readonly string[], parent: string[], partial: string, de
 function pathKind(beforeQuote: string): PathKind | null {
   const text = beforeQuote.replace(/\s+$/, '')
   if (callNamed(text, 'openMenu') || callNamed(text, 'openModal')) return 'menu'
+  if (callNamed(text, 'playSound')) return 'audio'
   if (callNamed(text, 'loadCollection')) return 'collection'
-  if (callNamed(text, 'loadBook')) return 'book'
   if (callNamed(text, 'openPage')) return 'page'
-  if (/(?:^|[^\w])loadPage\s*\(\s*[^,()]*,\s*$/.test(text)) return 'page'
+  if (/(?:^|[^\w])load\s*\(\s*[^,()]*,\s*$/.test(text)) return 'page'
+  if (/(?:^|[^\w])load\s*\(\s*$/.test(text)) return 'book'
   if (/(?:^|[^\w])saveSlot\s*\(\s*[^,()]*,\s*$/.test(text)) return 'image'
   if (/(?:^|[^\w])setTile\s*\(\s*$/.test(text) || /(?:^|[^\w])setTile\s*\(\s*[^,()]*,\s*[^,()]*,\s*$/.test(text)) return 'tileset'
   const spawned = /\.(composite|image|button|panel|scene)\s*(?:\(\s*)?$/.exec(text)
   if (spawned?.[1] && isPathKind(spawned[1])) return spawned[1]
-  const assigned = /(?:^|[^\w])(defaultImage|pressedImage|disabledImage|tileset|scene|button|image|panel|book|page)\s*=\s*$/.exec(text)
+  const assigned = /(?:^|[^\w])(defaultImage|pressedImage|disabledImage|tileset|scene|button|image|panel|book|page|sound)\s*=\s*$/.exec(text)
   return assigned?.[1] ? ASSIGN_KIND[assigned[1]] ?? null : null
 }
 
@@ -152,5 +156,5 @@ function openString(before: string): { quoteAt: number } | null {
 }
 
 function isPathKind(type: Asset['type'] | string): type is PathKind {
-  return type === 'menu' || type === 'button' || type === 'image' || type === 'panel' || type === 'collection' || type === 'book' || type === 'composite' || type === 'scene' || type === 'tileset'
+  return type === 'menu' || type === 'button' || type === 'image' || type === 'audio' || type === 'panel' || type === 'collection' || type === 'book' || type === 'composite' || type === 'scene' || type === 'tileset'
 }

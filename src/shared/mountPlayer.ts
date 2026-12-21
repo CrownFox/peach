@@ -140,6 +140,7 @@ async function load(container: HTMLElement): Promise<void> {
   }
   session.assetsOf = () => assets
   session.globalScriptIdsOf = () => readGlobalScriptIds(game.globalScriptIds)
+  session.audioUrl = (file) => encodeRelative(file)
   session.attachSaves(storageSavePort(`peach-saves:${game.name || 'game'}`))
   session.onChange = () => {
     session.refreshPages()
@@ -158,6 +159,7 @@ async function load(container: HTMLElement): Promise<void> {
   })
   container.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return
+    session.unlockAudio()
     session.setPointer(pointerAt(event), viewportSize())
     session.pointerDown()
   })
@@ -174,6 +176,7 @@ async function load(container: HTMLElement): Promise<void> {
     draw()
   })
   const onKey = (event: KeyboardEvent): void => {
+    session.unlockAudio()
     const typing = isTypingTarget(event.target)
     session.setTyping(typing)
     const action = keyAction(event.type, event.repeat, event.code, false)

@@ -14,7 +14,7 @@ export async function exportGame(projectDir: string, destination: string): Promi
   const warnings = [...snapshot.warnings]
   const copied = new Map<string, string>()
   for (const asset of snapshot.assets) {
-    if (asset.type !== 'image' || !asset.file) continue
+    if ((asset.type !== 'image' && asset.type !== 'audio') || !asset.file) continue
     const target = `media/${asset.file}`
     if (copied.has(asset.file)) continue
     try {
@@ -24,7 +24,7 @@ export async function exportGame(projectDir: string, destination: string): Promi
       await fs.copyFile(from, to)
       copied.set(asset.file, target)
     } catch {
-      warnings.push(`Could not export image file ${asset.file}.`)
+      warnings.push(`Could not export ${asset.type} file ${asset.file}.`)
     }
   }
   let icon: string | null = null

@@ -1,6 +1,6 @@
 export const FORMAT_VERSION = 3
 
-export type AssetType = 'menu' | 'button' | 'image' | 'script' | 'panel' | 'collection' | 'book' | 'composite' | 'scene' | 'tileset' | 'mixin'
+export type AssetType = 'menu' | 'button' | 'image' | 'audio' | 'script' | 'panel' | 'collection' | 'book' | 'composite' | 'scene' | 'tileset' | 'mixin'
 
 export type PageInputStyle = { text: string; dropdown: string }
 
@@ -33,6 +33,16 @@ export type ImageAsset = {
   file: string | null
   width: number
   height: number
+  format: string | null
+}
+
+export type AudioAsset = {
+  id: string
+  type: 'audio'
+  name: string
+  relativePath: string
+  file: string | null
+  duration: number
   format: string | null
 }
 
@@ -485,7 +495,7 @@ export type PageField = {
   default: string | boolean
 }
 
-export type Asset = MenuAsset | ButtonAsset | ImageAsset | ScriptAsset | PanelAsset | CollectionAsset | BookAsset | CompositeAsset | SceneAsset | TilesetAsset | MixinAsset
+export type Asset = MenuAsset | ButtonAsset | ImageAsset | AudioAsset | ScriptAsset | PanelAsset | CollectionAsset | BookAsset | CompositeAsset | SceneAsset | TilesetAsset | MixinAsset
 
 export type WorkspaceWindow = {
   assetId: string
@@ -508,6 +518,8 @@ export type Workspace = {
   openBookIds: string[]
   openPageTabs: string[]
   openScriptTabs: string[]
+  tabOrder: string[]
+  tabHistory: string[]
   activeTab: string
 }
 
@@ -562,6 +574,10 @@ export function isButton(asset: Asset): asset is ButtonAsset {
 
 export function isImage(asset: Asset): asset is ImageAsset {
   return asset.type === 'image'
+}
+
+export function isAudio(asset: Asset): asset is AudioAsset {
+  return asset.type === 'audio'
 }
 
 export function isScript(asset: Asset): asset is ScriptAsset {

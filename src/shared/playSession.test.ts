@@ -521,17 +521,15 @@ end`,
       'main',
       'rooms/Main Menu.menu.json',
       `function onLoad()
-        local book = game.loadBook("Books/Journal")
-        local page = book:openPage("Chapter/Page")
-        if page:get("Rare") == false and page:get("Portrait") == "characters/Hero" then
+        game.currentMenu.reader:load("Books/Journal", "Chapter/Page")
+        if game.currentMenu.reader:get("Rare") == false and game.currentMenu.reader:get("Portrait") == "characters/Hero" then
           game.currentMenu.play.text = "rare false"
         end
-        game.currentMenu.reader:loadPage(book, "Chapter/Page")
         if game.currentMenu.reader:get("Portrait") ~= "characters/Hero" then
           game.currentMenu.play.text = "missing portrait"
         end
         game.currentMenu.play.text = game.currentMenu.play.text .. " " .. game.currentMenu.reader:getInput("choice")
-        game.currentMenu.reader:loadPage(book, "Missing/Nope")
+        game.currentMenu.reader:load("Books/Journal", "Missing/Nope")
       end`,
       [reader, button('play', 'play')]
     )
@@ -565,8 +563,7 @@ end`,
       'main',
       'rooms/Main Menu.menu.json',
       `function onLoad()
-        local book = game.loadBook("Books/Journal")
-        game.currentMenu.reader:loadPage(book, "Chapter/Page")
+        game.currentMenu.reader:load("Books/Journal", "Chapter/Page")
       end`,
       [reader]
     )
@@ -599,19 +596,18 @@ end`,
       'main',
       'rooms/Main Menu.menu.json',
       `function onLoad()
-        local book = game.loadBook("Books/Journal")
-        local page = book:openPage("Chapter/Page")
-        if page:get("Blank") ~= "" then
+        game.currentMenu.reader:load("Books/Journal", "Chapter/Page")
+        if game.currentMenu.reader:get("Blank") ~= "" then
           game.currentMenu.play.text = "blank"
           return
         end
-        local story = page:get("Story")
+        local story = game.currentMenu.reader:get("Story")
         if story.book ~= "Books/Journal" or story.page ~= "Chapter/Page" then
           game.currentMenu.play.text = "shape"
           return
         end
-        game.loadPage(game.currentMenu.reader, story)
-        game.loadPage(game.currentMenu.reader, { book = "Books/Journal", page = "Missing/Nope" })
+        game.currentMenu.reader:load(story)
+        game.currentMenu.reader:load({ book = "Books/Journal", page = "Missing/Nope" })
       end`,
       [reader, button('play', 'play')]
     )
@@ -654,10 +650,9 @@ end`,
       'main',
       'rooms/Main Menu.menu.json',
       `function onLoad()
-        local book = game.loadBook("Books/Journal")
-        game.currentMenu.reader:loadPage(book, "Chapter/Page")
+        game.currentMenu.reader:load("Books/Journal", "Chapter/Page")
         game.currentMenu.reader:submit()
-        game.currentMenu.reader:loadPage(book, "Chapter/Next")
+        game.currentMenu.reader:load("Books/Journal", "Chapter/Next")
         local ok = pcall(function()
           game.currentMenu.reader:submit()
         end)
@@ -765,11 +760,6 @@ end`,
       `function onLoad()
         if self == game.currentMenu then print("root") end
         if game.currentModal == nil then print("clear") end
-        local book = game.loadBook("Books/Journal")
-        local again = game.loadBook("Books/Journal")
-        if book ~= again then print("books") end
-        local page = book:openPage("Chapter/Page")
-        if page == book:openPage("Chapter/Page") then print("page") end
         local items = game.loadCollection("Collections/Items")
         local other = game.loadCollection("Collections/Items")
         if items ~= other then print("copies") end
@@ -794,8 +784,6 @@ end`,
       'play',
       'root',
       'clear',
-      'books',
-      'page',
       'copies',
       'entry',
       'piece',
@@ -1962,8 +1950,7 @@ end`,
       'Main Menu.menu.json',
       `function onLoad()
         game.currentMenu.reader.rate = 10
-        local book = game.loadBook("Books/Journal")
-        game.currentMenu.reader:loadPage(book, "Chapter/Page")
+        game.currentMenu.reader:load("Books/Journal", "Chapter/Page")
       end`,
       [
         reader,
@@ -2056,12 +2043,8 @@ end`,
         game.state.ready = true
         game.state.gold = 1
         game.state.items = game.loadCollection("Collections/Items")
-        game.state.book = game.loadBook("Books/Journal")
-        game.state.page = game.state.book:openPage("Chapter/Page")
         game.state.fn = function() end
         print(game.state.items.type .. " " .. game.state.items.path)
-        print(game.state.book.type .. " " .. game.state.book.path)
-        print(game.state.page.type .. " " .. game.state.page.path)
       end`,
       [
         button(
@@ -2088,8 +2071,6 @@ end`,
               print(sword:get("Rare") and "rare" or "common")
               print(game.state.note)
               print(game.state.fn == nil and "nofn" or "fn")
-              print(game.state.book.type)
-              print(game.state.page.path)
               print(game.currentModal == nil and "nomodal" or "modal")
               local data = game.customLoadSlot(1)
               print(tostring(data.gold))
@@ -2112,8 +2093,6 @@ end`,
     expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
     expect(session.logs.map((entry) => entry.text)).toEqual([
       'collection Collections/Items',
-      'book Books/Journal',
-      'page Chapter/Page',
       'characters/Hero',
       'timed',
       'localtime',
@@ -2122,8 +2101,6 @@ end`,
       'rare',
       'kept',
       'nofn',
-      'book',
-      'Chapter/Page',
       'nomodal',
       '3.0',
       'Morning',
@@ -2949,5 +2926,216 @@ end`
     expect(drawn?.kind).toBe('frame')
     expect(drawn?.children?.[0]?.width).toBe(100)
     expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+  })
+
+  it('plays reusable audio across menus and holds pauseAudio for the tracks that were playing', () => {
+    const theme = { id: 'theme', type: 'audio' as const, name: 'Theme', relativePath: 'Theme.audio.json', file: 'Theme.wav', duration: 4, format: 'wav' }
+    const click = { id: 'click', type: 'audio' as const, name: 'Click', relativePath: 'Click.audio.json', file: 'Click.wav', duration: 1, format: 'wav' }
+    const title = menu(
+      'title',
+      'Title.menu.json',
+      `function onLoad()
+        local music = game.audio("theme")
+        music.sound = "Theme"
+        music.loop = true
+        music:play()
+        game.playSound("Click")
+      end`,
+      [
+        button('pause', 'pause', `function onInteract()
+          local sting = game.audio("sting")
+          sting.sound = "Click"
+          sting:play()
+          sting:pause()
+          game.pauseAudio()
+        end`),
+        button('resume', 'resume', `function onInteract()
+          game.resumeAudio()
+          print(tostring(game.audio("theme").playing) .. "," .. tostring(game.audio("sting").paused))
+        end`),
+        button('next', 'next', `function onInteract() game.openMenu("Away") end`)
+      ]
+    )
+    const away = menu(
+      'away',
+      'Away.menu.json',
+      `function onLoad()
+        print(tostring(game.audio("theme").playing))
+        game.audio("theme"):fade(0, 1)
+      end`,
+      []
+    )
+    const session = start([title, away, theme, click], 'title')
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+    session.activate('next')
+    expect(session.logs.map((entry) => entry.text)).toContain('true')
+    session.tick(500)
+    session.tick(500)
+    session.navigate('title')
+    session.activate('pause')
+    session.activate('resume')
+    expect(session.logs.map((entry) => entry.text)).toContain('true,true')
+    session.dispose()
+  })
+
+  it('saves and loads reusable audio with the slot', () => {
+    const theme = { id: 'theme', type: 'audio' as const, name: 'Theme', relativePath: 'Theme.audio.json', file: 'Theme.wav', duration: 4, format: 'wav' }
+    const main = menu(
+      'main',
+      'Main Menu.menu.json',
+      `function onLoad()
+        if game.audio("theme").sound == nil then
+          game.audio("theme").sound = "Theme"
+          game.audio("theme").loop = true
+          game.audio("theme"):play()
+        end
+      end`,
+      [
+        button('save', 'save', `function onInteract() game.saveSlot(1) end`),
+        button('stop', 'stop', `function onInteract() game.audio("theme"):stop() end`),
+        button('load', 'load', `function onInteract()
+          game.loadSlot(1)
+        end`),
+        button('check', 'check', `function onInteract()
+          print(tostring(game.audio("theme").playing))
+        end`)
+      ]
+    )
+    const session = start([main, theme], 'main')
+    const port = memorySavePort()
+    session.attachSaves(port)
+    session.activate('save')
+    session.activate('stop')
+    session.activate('load')
+    session.activate('check')
+    expect(session.logs.map((entry) => entry.text)).toContain('true')
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+    session.dispose()
+  })
+
+  it('lets a global script create audio players before the entry menu', () => {
+    const theme = { id: 'theme', type: 'audio' as const, name: 'Theme', relativePath: 'Audio/Music/Theme.audio.json', file: 'Theme.wav', duration: 4, format: 'wav' }
+    const library = {
+      id: 'library',
+      type: 'script' as const,
+      name: 'Music Library',
+      relativePath: 'Scripts/Music Library.script.json',
+      source: `musicLib = { current = "" }
+function musicLib:addTrack(name, track)
+  self[name] = game.audio(name)
+  self[name].sound = track
+  self[name].volume = 0
+  self[name].loop = true
+end
+function musicLib:play(name)
+  self.current = name
+  self[name]:play()
+end
+musicLib:addTrack("mainmenu", "Audio/Music/Theme")`
+    }
+    const main = menu(
+      'main',
+      'Main Menu.menu.json',
+      `function onLoad()
+        musicLib:play("mainmenu")
+        print(tostring(musicLib.mainmenu.sound) .. "," .. tostring(musicLib.mainmenu.playing))
+      end`,
+      []
+    )
+    const session = start([main, theme, library], 'main', ['library'])
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+    expect(session.logs.map((entry) => entry.text)).toContain('Audio/Music/Theme,true')
+    session.dispose()
+  })
+
+  it('pauses updates and audio until play resumes', () => {
+    const theme = { id: 'theme', type: 'audio' as const, name: 'Theme', relativePath: 'Theme.audio.json', file: 'Theme.wav', duration: 4, format: 'wav' }
+    const play = button('play', 'play')
+    play.x = 10
+    const main = menu(
+      'main',
+      'Main Menu.menu.json',
+      `function onLoad()
+        local music = game.audio("theme")
+        music.sound = "Theme"
+        music.loop = true
+        music:play()
+      end
+      function onUpdate(dt)
+        self.play.x = self.play.x + 100 * dt
+      end`,
+      [play]
+    )
+    const session = start([main, theme, plate, plateButton], 'main')
+    session.tick(50)
+    expect(session.currentOverrides().play?.x).toBe(15)
+    session.pausePlay()
+    expect(session.paused).toBe(true)
+    session.tick(50)
+    expect(session.currentOverrides().play?.x).toBe(15)
+    session.resumePlay()
+    expect(session.paused).toBe(false)
+    session.tick(50)
+    expect(session.currentOverrides().play?.x).toBe(20)
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+    session.dispose()
+  })
+
+  it('holds playing audio while play is paused', () => {
+    const theme = { id: 'theme', type: 'audio' as const, name: 'Theme', relativePath: 'Theme.audio.json', file: 'Theme.wav', duration: 4, format: 'wav' }
+    const main = menu(
+      'main',
+      'Main Menu.menu.json',
+      `function onLoad()
+        local music = game.audio("theme")
+        music.sound = "Theme"
+        music.loop = true
+        music:play()
+      end`,
+      [
+        button('check', 'check', `function onInteract()
+          print(tostring(game.audio("theme").playing) .. "," .. tostring(game.audio("theme").paused))
+        end`)
+      ]
+    )
+    const session = start([main, theme], 'main')
+    session.pausePlay()
+    session.resumePlay()
+    session.activate('check')
+    expect(session.logs.map((entry) => entry.text)).toContain('true,false')
+    session.pausePlay()
+    session.resumePlay()
+    session.activate('check')
+    expect(session.logs.filter((entry) => entry.text === 'true,false')).toHaveLength(2)
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+    session.dispose()
+  })
+
+  it('leaves a script audio hold in place after play resumes', () => {
+    const theme = { id: 'theme', type: 'audio' as const, name: 'Theme', relativePath: 'Theme.audio.json', file: 'Theme.wav', duration: 4, format: 'wav' }
+    const main = menu(
+      'main',
+      'Main Menu.menu.json',
+      `function onLoad()
+        local music = game.audio("theme")
+        music.sound = "Theme"
+        music:play()
+        game.pauseAudio()
+        print(tostring(game.audio("theme").paused))
+      end`,
+      [
+        button('check', 'check', `function onInteract()
+          print(tostring(game.audio("theme").paused) .. "," .. tostring(game.audio("theme").playing))
+        end`)
+      ]
+    )
+    const session = start([main, theme], 'main')
+    expect(session.logs.map((entry) => entry.text)).toContain('true')
+    session.pausePlay()
+    session.resumePlay()
+    session.activate('check')
+    expect(session.logs.map((entry) => entry.text)).toContain('true,false')
+    expect(session.logs.filter((entry) => entry.tone === 'error')).toEqual([])
+    session.dispose()
   })
 })

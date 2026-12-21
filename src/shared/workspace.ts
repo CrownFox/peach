@@ -16,6 +16,8 @@ export function defaultWorkspace(): Workspace {
     openBookIds: [],
     openPageTabs: [],
     openScriptTabs: [],
+    tabOrder: [],
+    tabHistory: [],
     activeTab: 'game'
   }
 }
@@ -27,6 +29,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function stringList(value: unknown): string[] {
   if (!Array.isArray(value)) return []
   return value.filter((item): item is string => typeof item === 'string')
+}
+
+function uniqueStrings(value: unknown): string[] {
+  const seen = new Set<string>()
+  const list: string[] = []
+  for (const item of stringList(value)) {
+    if (seen.has(item)) continue
+    seen.add(item)
+    list.push(item)
+  }
+  return list
 }
 
 export function parseWorkspace(value: unknown): Workspace {
@@ -60,6 +73,8 @@ export function parseWorkspace(value: unknown): Workspace {
     openBookIds: stringList(value.openBookIds),
     openPageTabs: stringList(value.openPageTabs),
     openScriptTabs: stringList(value.openScriptTabs),
+    tabOrder: uniqueStrings(value.tabOrder),
+    tabHistory: uniqueStrings(value.tabHistory),
     activeTab
   }
 }

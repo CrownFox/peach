@@ -8,6 +8,8 @@ describe('editor window grid', () => {
     const older = parseWorkspace({ windows: [], activeTab: 'editor' })
     expect(older.editorGrid).toBe(16)
     expect(older.editorSnap).toBe(false)
+    expect(older.tabOrder).toEqual([])
+    expect(older.tabHistory).toEqual([])
   })
 
   it('reads a custom grid and snap', () => {

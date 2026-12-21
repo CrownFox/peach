@@ -574,6 +574,24 @@ describe('documents', () => {
     expect(assetDocument(asset)).not.toHaveProperty('relativePath')
   })
 
+  it('round-trips audio and copies its file when duplicated', () => {
+    const asset = createAsset('audio', 'Theme', 'music/Theme.audio.json', 'theme')
+    if (asset.type === 'audio') {
+      asset.file = 'music/Theme.ogg'
+      asset.duration = 12
+      asset.format = 'ogg'
+    }
+    const parsed = parseAsset(assetDocument(asset), 'elsewhere.audio.json')
+    expect(parsed).toMatchObject({ id: 'theme', name: 'Theme', file: 'music/Theme.ogg', duration: 12, format: 'ogg', relativePath: 'elsewhere.audio.json' })
+    const plan = planDuplicate({
+      assets: [parsed],
+      targetPath: parsed.relativePath,
+      siblingStems: ['Theme']
+    })
+    expect(plan.assets[0]).toMatchObject({ type: 'audio', file: 'Theme copy.ogg' })
+    expect(plan.copies).toEqual([{ fromRelative: 'music/Theme.ogg', toRelative: 'Theme copy.ogg' }])
+  })
+
   it('reads a game title, author, and icon from project data', () => {
     expect(parseMeta({ name: 'Peach', author: 'Ada', icon: 'game-icon.png', entryMenuId: 'menu' }, 'Folder')).toEqual({
       formatVersion: 3,

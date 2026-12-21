@@ -1,3 +1,4 @@
+import { AudioEngine, createDefaultAudioBackend, type AudioBackend } from './audioEngine'
 import { LuaHost, type PlayFrame } from './luaHost'
 import { menuPoint, surveyPointer, type MouseTarget, type Point } from './pointer'
 import { writeComponentProperty, type ComponentOverride, type SceneOverrides, type ScriptValue } from './overrides'
@@ -19,12 +20,17 @@ export class PlaySession {
   assetsOf: () => Asset[] = () => []
   globalScriptIdsOf: () => string[] = () => []
   onChange: () => void = () => {}
+  audioUrl: (file: string) => string = (file) => file
+  audioBackend: AudioBackend | null = null
   private host: LuaHost | null = null
+  private audio: AudioEngine | null = null
   private saves = new SaveLibrary()
   private pointer: Point | null = null
   private viewport = { width: 0, height: 0 }
   private hovered: MouseTarget[] = []
   private displayScale = 1
+  private held = false
+  private heldAudio = false
 
   attachSaves(port: SavePort | null): void {
     this.savePort = port
@@ -34,15 +40,21 @@ export class PlaySession {
   dispose(): void {
     this.host?.dispose()
     this.host = null
+    this.audio?.dispose()
+    this.audio = null
   }
 
   reset(entryId: string | null): void {
     this.host?.dispose()
+    this.audio?.dispose()
     this.frames = []
     this.index = 0
     this.logs = []
     this.pages = {}
     this.modals = []
+    this.held = false
+    this.heldAudio = false
+    this.audio = new AudioEngine(() => this.assetsOf(), (file) => this.audioUrl(file), this.audioBackend ?? createDefaultAudioBackend())
     this.host = new LuaHost({
       assets: () => this.assetsOf(),
       log: (tone, text) => this.log(tone, text),
@@ -60,7 +72,8 @@ export class PlaySession {
       loadCustom: (index) => this.saves.custom(index)?.data ?? null,
       customInfo: (index) => this.saves.custom(index)?.meta ?? null,
       transferSaves: (kind, direction) => this.transferSaves(kind, direction),
-      globalScripts: () => this.globalScriptIdsOf()
+      globalScripts: () => this.globalScriptIdsOf(),
+      audio: () => this.requireAudio()
     })
     this.hovered = []
     if (entryId) this.navigate(entryId)
@@ -204,14 +217,48 @@ export class PlaySession {
     this.host?.dispatchMouse(frame, this.hovered, 'onMouseUp')
   }
 
+  get paused(): boolean {
+    return this.held
+  }
+
+  pausePlay(): void {
+    if (this.held) return
+    this.held = true
+    if (this.audio && !this.audio.holding) {
+      this.audio.pauseAudio()
+      this.heldAudio = true
+    }
+  }
+
+  resumePlay(): void {
+    if (!this.held) return
+    this.held = false
+    if (this.heldAudio) {
+      this.audio?.resumeAudio()
+      this.heldAudio = false
+    }
+  }
+
   tick(elapsedMs: number): void {
+    if (this.held) return
+    this.tickAudio(elapsedMs)
     this.advanceText(elapsedMs)
     const top = this.modals.at(-1) ?? this.frames[this.index]
     if (top) this.host?.advanceUpdate(top, elapsedMs)
     this.syncHover()
   }
 
+  tickAudio(elapsedMs: number): void {
+    if (this.held) return
+    this.audio?.tick(elapsedMs / 1000)
+  }
+
+  unlockAudio(): void {
+    this.audio?.unlock()
+  }
+
   advanceText(elapsedMs: number): void {
+    if (this.held) return
     const frames = [this.frames[this.index], ...this.modals].filter((frame): frame is PlayFrame => frame !== undefined)
     if (this.host?.advanceText(frames, elapsedMs)) this.onChange()
   }
@@ -358,7 +405,7 @@ export class PlaySession {
       if (!menu) throw new Error('That menu is missing.')
       return { menu: assetLocation(menu.relativePath), overrides: host.captureOverrides(frame.overrides) }
     })
-    this.saves.putAuto(index, { image, time: new Date().toISOString(), visits, state: host.captureState(), scenes: host.capturePersistent(frames) })
+    this.saves.putAuto(index, { image, time: new Date().toISOString(), visits, state: host.captureState(), scenes: host.capturePersistent(frames), audio: this.audio?.capture() })
   }
 
   private loadAuto(index: number): void {
@@ -374,6 +421,7 @@ export class PlaySession {
     const current = frames[frames.length - 1]
     if (!current) throw new Error('That save slot is empty.')
     host.restoreState(slot.state)
+    this.audio?.restore(slot.audio)
     this.dismissModals()
     for (const frame of this.frames) host.release(frame)
     host.forgetPersistent()
@@ -398,6 +446,11 @@ export class PlaySession {
         this.log('error', error instanceof Error ? error.message : 'That save file could not be read.')
       }
     })
+  }
+
+  private requireAudio(): AudioEngine {
+    if (!this.audio) throw new Error('Audio is not ready.')
+    return this.audio
   }
 
   private savePort: SavePort | null = null

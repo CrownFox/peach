@@ -478,7 +478,7 @@ function removeField(field: PageField): void {
     <div v-if="editing" class="modal-backdrop" @click.self="editing = false">
       <div class="modal wide" role="dialog" aria-label="Page data">
         <h2>Page data</h2>
-        <p class="tree-hint">Every page keeps these fields. A new page starts from the default. A page that does not have the field yet uses it too. A script reads the page with <code>viewer:get("Field")</code>. An asset field reads as that asset's path, such as <code>"characters/Hero"</code>. A Book+Page field reads as that book and page, and <code>game.loadPage</code> can show it.</p>
+        <p class="tree-hint">Every page keeps these fields. A new page starts from the default. A page that does not have the field yet uses it too. A script reads the page with <code>viewer:get("Field")</code>. An asset field reads as that asset's path, such as <code>"characters/Hero"</code>. A Book+Page field reads as that book and page, and <code>viewer:load</code> can show it.</p>
         <div v-for="field in book.fields" :key="field.id" class="template-field">
           <div class="template-line">
             <input :value="field.name" @change="renameField(field, $event)" />

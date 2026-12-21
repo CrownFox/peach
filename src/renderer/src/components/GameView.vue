@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { buildScene, fitFrame } from '@shared/scene'
 import { isTypingTarget, keyAction } from '@shared/keys'
 import type { ControlValue } from '@shared/paint'
@@ -96,7 +96,8 @@ function press(id: string): void {
 }
 
 function onKey(event: KeyboardEvent): void {
-  if (project.workspace.activeTab !== 'game') return
+  if (project.workspace.activeTab !== 'game' || !play.running) return
+  play.unlockAudio()
   const typing = isTypingTarget(event.target)
   play.setTyping(typing)
   const action = keyAction(event.type, event.repeat, event.code, false)
@@ -110,7 +111,7 @@ let clockAt = 0
 
 function onFrame(now: number): void {
   clock = requestAnimationFrame(onFrame)
-  if (project.workspace.activeTab !== 'game') {
+  if (project.workspace.activeTab !== 'game' || !play.running) {
     clockAt = now
     return
   }
@@ -119,6 +120,12 @@ function onFrame(now: number): void {
   if (clockAt > 0) play.tick(now - clockAt)
   clockAt = now
 }
+
+watch(
+  () => project.workspace.activeTab,
+  (tab) => play.syncFocus(tab === 'game'),
+  { immediate: true }
+)
 
 onMounted(() => {
   measure()
@@ -133,13 +140,14 @@ onMounted(() => {
 })
 function onPointerDown(event: PointerEvent): void {
   if (event.button !== 0) return
+  if (play.running) play.unlockAudio()
   trackPointer(event)
-  if (viewportPoint(event)) play.pointerDown()
+  if (play.running && viewportPoint(event)) play.pointerDown()
 }
 function onPointerUp(event: PointerEvent): void {
   if (event.button !== 0) return
   trackPointer(event)
-  if (project.workspace.activeTab === 'game') play.pointerUp()
+  if (project.workspace.activeTab === 'game' && play.running) play.pointerUp()
 }
 onBeforeUnmount(() => {
   observer?.disconnect()
@@ -156,18 +164,19 @@ onBeforeUnmount(() => {
   <div ref="viewportEl" class="viewport">
     <template v-if="menu">
       <div class="play-stage" :style="stageStyle">
-        <SceneView :nodes="nodes" :interactive="play.modals.length === 0" @press="press" @activate="activate" @value="onControl" />
+        <SceneView :nodes="nodes" :interactive="play.running && play.modals.length === 0" @press="press" @activate="activate" @value="onControl" />
       </div>
       <div v-for="(modal, index) in modalViews" :key="index" class="modal-layer">
         <div class="modal-stage" :style="modal.style">
-          <SceneView :nodes="modal.nodes" :interactive="index === modalViews.length - 1" @press="press" @activate="activate" @value="onControl" />
+          <SceneView :nodes="modal.nodes" :interactive="play.running && index === modalViews.length - 1" @press="press" @activate="activate" @value="onControl" />
         </div>
       </div>
+      <div v-if="play.paused" class="play-paused">Paused</div>
     </template>
     <div v-else class="empty-play">
       <div>
-        <strong>No menu is open.</strong>
-        <p>Choose a menu in the inspector, or set an entry point from the project tree.</p>
+        <strong>{{ play.started ? 'No menu is open.' : 'Game is stopped.' }}</strong>
+        <p>{{ play.started ? 'Choose a menu in the inspector, or set an entry point from the project tree.' : 'Press Start in the inspector to play the entry menu.' }}</p>
       </div>
     </div>
   </div>

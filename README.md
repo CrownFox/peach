@@ -4,10 +4,10 @@ An editor for menu-driven games. Build menus, books, and collections, script the
 
 ## Features
 
-- Project tree of menus, buttons, images, panels, scripts, collections, books, and composites
+- Project tree of menus, buttons, images, audio, panels, scripts, collections, books, and composites
 - Menu canvas with zoom, pan, and an inspector for each component
 - Lua scripting
-- In-editor play, including Back, Forward, and Restart
+- In-editor play, including Start, Stop, Pause, Back, Forward, and Restart
 - Export to a static page: `index.html`, `player.js`, and the game's media
 
 ## Requirements
@@ -50,7 +50,7 @@ end
 
 `example/` is a small game you can open from the editor. It mostly serves as an example of how to achieve certain things using the editor. It is not a complete game, and does not serve as a tutorial for the editor. Once a new game is started, you can press the "Test" button at the bottom left to test a small 2D top-down example.
 
-The tiles, props, and character in that project are from [Pixel Art Top Down - Basic](https://cainos.itch.io/pixel-art-top-down-basic) by [Cainos](https://cainos.itch.io).
+The tiles, props, and character in that project are from [Pixel Art Top Down - Basic](https://cainos.itch.io/pixel-art-top-down-basic) by [Cainos](https://cainos.itch.io). UI Sounds are from [Universal UI/Menu Soundpack](https://cyrex-studios.itch.io/universal-ui-soundpack) by [Cyrex Studios](https://cyrex-studios.itch.io). Music is from [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle) by [Tallbeard Studios](https://tallbeard.itch.io).
 
 ## Project layout
 
