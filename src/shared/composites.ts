@@ -3,6 +3,7 @@ import { readEnabled } from './runtime'
 import { sceneById } from './sceneCamera'
 import type { Asset, CanvasAsset, CompositeAsset, MenuAsset, MenuComponent, ZFieldComponent } from './types'
 import { canvasList, type AddedMap } from './spawned'
+import { spriteBox, spriteSpan, spriteView } from './spritePlay'
 import { directPieces, findInList } from './zField'
 
 export type Box = { x: number; y: number; width: number; height: number }
@@ -79,6 +80,7 @@ export function shiftOrigin(slot: Box, originX: number, originY: number, frameWi
 
 export function visualRect(component: MenuComponent, assets: Iterable<Asset>): Box {
   const rect = { x: component.x, y: component.y, width: component.width, height: component.height }
+  if (component.type === 'sprite') return normalizeBox(spriteBox(component, undefined, rect, assets))
   if (component.type !== 'composite') return normalizeBox(rect)
   const composite = compositeById(assets, component.compositeId)
   if (!composite) return normalizeBox(rect)
@@ -88,6 +90,10 @@ export function visualRect(component: MenuComponent, assets: Iterable<Asset>): B
 export function storedFromVisual(component: MenuComponent, visual: Box, assets: Iterable<Asset>): Box {
   const box = normalizeBox(visual)
   const signed = visual.width < 0 || visual.height < 0 ? visual : box
+  if (component.type === 'sprite') {
+    const view = spriteView(component, undefined, assets)
+    return view ? spriteSpan(signed, view.reference, view.flipX, view.flipY) : signed
+  }
   if (component.type !== 'composite') return signed
   const composite = compositeById(assets, component.compositeId)
   if (!composite) return signed
@@ -258,7 +264,14 @@ export function scenePieceAllows(
   return parts.length > 0
 }
 
-export function visitPieces(canvas: CanvasAsset, assets: Iterable<Asset>, visit: (piece: Piece) => void, added?: AddedMap): void {
+export function visitPieces(
+  canvas: Pick<CanvasAsset, 'components'>,
+  assets: Iterable<Asset>,
+  visit: (piece: Piece) => void,
+  added?: AddedMap,
+  /** The instance id of the canvas itself, such as `scene:<id>`. */
+  root = ''
+): void {
   const walk = (components: readonly MenuComponent[], parent: string, stack: string[]): void => {
     for (const component of directPieces(canvasList(components, added, parent, true))) {
       const id = instanceId(parent, component.id)
@@ -273,7 +286,7 @@ export function visitPieces(canvas: CanvasAsset, assets: Iterable<Asset>, visit:
       walk(asset.components, id, [...stack, component.compositeId])
     }
   }
-  walk(canvas.components, '', [])
+  walk(canvas.components, root, [])
 }
 
 export function compositeBlocked(assets: Iterable<Asset>, hostId: string | null, choiceId: string): boolean {

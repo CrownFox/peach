@@ -1,7 +1,7 @@
 {
   "name": "peach-game-maker",
-  "version": "0.1.0",
-  "description": "Editor for building text-based RPG games",
+  "version": "0.3.0",
+  "description": "Editor for building menu-driven games",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",

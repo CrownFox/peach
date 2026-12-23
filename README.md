@@ -1,12 +1,13 @@
 # Peach Game Maker
 
-An editor for menu-driven games. Build menus, books, and collections, script them in Lua, play them in the editor, and export a game that runs in the browser.
+An editor for menu-driven games. Build menus, scenes, books, and collections, script them in Lua, play them in the editor, and export a game that runs in the browser.
 
 ## Features
 
-- Project tree of menus, buttons, images, audio, panels, scripts, collections, books, and composites
-- Menu canvas with zoom, pan, and an inspector for each component
-- Lua scripting
+- Project tree of menus, scenes, composites, sprites, buttons, images, audio, panels, tilesets, scripts, mixins, collections, and books
+- Menu, scene, and composite canvases with zoom, pan, snap to grid, and an inspector for each component
+- Sprite editor for named animations, with frames imported from a single image or a sprite sheet
+- Lua scripting, including audio, sprites, scenes, tiles, collections, books, and save slots
 - In-editor play, including Start, Stop, Pause, Back, Forward, and Restart
 - Export to a static page: `index.html`, `player.js`, and the game's media
 
@@ -44,11 +45,11 @@ function onLoad()
 end
 ```
 
-`game.state` keeps values across menu changes. `game.saveSlot` and `game.loadSlot` store a play session. `game.customSaveSlot` stores tables you choose, in a separate set of slots.
+`game.state` keeps values across menu changes. `game.saveSlot` and `game.loadSlot` store a play session. `game.customSaveSlot` stores tables you choose, in a separate set of slots. `game.audio` plays music that can continue across menus, and `game.playSound` plays a sound once. A sprite component can change animation from a script, and its playback can run `onFrame`, `onFrameEvent`, `onLoop`, and `onFinish`.
 
 ## Example
 
-`example/` is a small game you can open from the editor. It mostly serves as an example of how to achieve certain things using the editor. It is not a complete game, and does not serve as a tutorial for the editor. Once a new game is started, you can press the "Test" button at the bottom left to test a small 2D top-down example.
+`example/` is a small game you can open from the editor. It mostly serves as an example of how to achieve certain things using the editor. It is not a complete game, and does not serve as a tutorial for the editor. Start a new game, then press RPG at the bottom left to open a small 2D top-down scene. The player uses an animated sprite, with Walk and Idle animations and footstep sounds on grass and stone.
 
 The tiles, props, and character in that project are from [Pixel Art Top Down - Basic](https://cainos.itch.io/pixel-art-top-down-basic) by [Cainos](https://cainos.itch.io). UI Sounds are from [Universal UI/Menu Soundpack](https://cyrex-studios.itch.io/universal-ui-soundpack) by [Cyrex Studios](https://cyrex-studios.itch.io). Music is from [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle) by [Tallbeard Studios](https://tallbeard.itch.io).
 

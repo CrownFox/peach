@@ -40,6 +40,7 @@ export type TabLists = {
   openSceneIds: readonly string[]
   openCollectionIds: readonly string[]
   openBookIds: readonly string[]
+  openSpriteIds: readonly string[]
   openScriptTabs: readonly string[]
   tabOrder?: readonly string[]
 }
@@ -50,6 +51,7 @@ export type TabClose =
   | { kind: 'scene'; id: string }
   | { kind: 'collection'; id: string }
   | { kind: 'book'; id: string }
+  | { kind: 'sprite'; id: string }
   | { kind: 'script'; key: string }
   | { kind: 'page'; key: string }
 
@@ -75,6 +77,7 @@ export function openTabIds(lists: TabLists): string[] {
     ...lists.openSceneIds.map((id) => `scene:${id}`),
     ...lists.openCollectionIds.map((id) => `collection:${id}`),
     ...lists.openBookIds.map((id) => `book:${id}`),
+    ...lists.openSpriteIds.map((id) => `sprite:${id}`),
     ...lists.openScriptTabs.map((key) => `script:${key}`)
   ]
 }
@@ -165,6 +168,8 @@ export function closeEditorTab(tab: string): TabClose | null {
   if (collection) return { kind: 'collection', id: collection }
   const book = id('book:')
   if (book) return { kind: 'book', id: book }
+  const sprite = id('sprite:')
+  if (sprite) return { kind: 'sprite', id: sprite }
   if (tab.startsWith('script:')) return { kind: 'script', key: tab.slice('script:'.length) }
   if (tab.startsWith('page:')) return { kind: 'page', key: tab.slice('page:'.length) }
   return null

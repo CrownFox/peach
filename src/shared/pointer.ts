@@ -7,6 +7,7 @@ import { viewerCamera, viewerScene } from './sceneCamera'
 import type { Asset, MenuAsset, MenuComponent } from './types'
 import { orderZChildren } from './zField'
 import type { SceneOverrides } from './overrides'
+import { frameAnchor, spriteBox } from './spritePlay'
 
 export type Point = { x: number; y: number }
 
@@ -155,7 +156,9 @@ export function surveyPointer(
         }))
         const copies = kids.flatMap((child) => {
           const place = laid.places.find((item) => item.id === child.id)
-          return place ? [{ ...child, x: place.x, y: place.y, width: place.width, height: place.height }] : []
+          if (!place) return []
+          const anchor = frameAnchor(child, overrides[instanceId(id, child.id)], place, byId.values())
+          return [{ ...child, x: anchor.x, y: anchor.y, width: place.width, height: place.height }]
         })
         visit(copies, id, local, [...ancestors, target], stack, live, false)
         continue
@@ -196,7 +199,7 @@ export function surveyPointer(
         continue
       }
       if (component.type === 'collider' || !live) continue
-      if (containsPoint(span, cursor)) {
+      if (containsPoint(component.type === 'sprite' ? spriteBox(component, placed, span, byId.values()) : span, cursor)) {
         hit.component = { kind: 'component', id, name: component.name }
         hit.chain = ancestors
       }

@@ -7,14 +7,15 @@ const api: PeachApi = {
   chooseDirectory: () => ipcRenderer.invoke('dialog:directory'),
   chooseImage: () => ipcRenderer.invoke('dialog:image'),
   chooseAudio: () => ipcRenderer.invoke('dialog:audio'),
+  chooseSpriteImages: () => ipcRenderer.invoke('dialog:spriteImages'),
   chooseExportDirectory: (defaultPath) => ipcRenderer.invoke('dialog:export', defaultPath),
   readTextFile: () => ipcRenderer.invoke('dialog:readText'),
   writeTextFile: (name, text) => ipcRenderer.invoke('dialog:writeText', name, text),
   createProject: (parentDir, name) => ipcRenderer.invoke('project:create', parentDir, name),
   openProject: (dir) => ipcRenderer.invoke('project:open', dir),
   createFolder: (projectDir, parentRelative) => ipcRenderer.invoke('project:createFolder', projectDir, parentRelative),
-  createAsset: (projectDir, parentRelative, type) =>
-    ipcRenderer.invoke('project:createAsset', projectDir, parentRelative, type),
+  createAsset: (projectDir, parentRelative, type, name) =>
+    ipcRenderer.invoke('project:createAsset', projectDir, parentRelative, type, name),
   renameNode: (projectDir, relativePath, nextName) =>
     ipcRenderer.invoke('project:rename', projectDir, relativePath, nextName),
   moveNode: (projectDir, relativePath, destFolder) =>
@@ -28,6 +29,8 @@ const api: PeachApi = {
     ipcRenderer.invoke('project:importImage', projectDir, relativePath, sourcePath),
   importAudio: (projectDir, relativePath, sourcePath) =>
     ipcRenderer.invoke('project:importAudio', projectDir, relativePath, sourcePath),
+  importSpritePictures: (projectDir, relativePath, sourcePaths) =>
+    ipcRenderer.invoke('project:importSpritePictures', projectDir, relativePath, sourcePaths),
   importGameIcon: (projectDir, sourcePath) => ipcRenderer.invoke('project:importIcon', projectDir, sourcePath),
   clearGameIcon: (projectDir) => ipcRenderer.invoke('project:clearIcon', projectDir),
   exportGame: (projectDir, destination) => ipcRenderer.invoke('project:export', projectDir, destination),

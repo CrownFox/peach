@@ -3,7 +3,7 @@ import { fengariStubPlugin } from '../../fengariStub'
 import { build, type BuildOptions } from 'esbuild'
 import fs from 'fs/promises'
 import path from 'path'
-import { assetDocument, exportableAssets } from '@shared/assets'
+import { assetDocument, assetFiles, exportableAssets } from '@shared/assets'
 import { embedGamePage } from '@shared/playerPage'
 import { assetLocation } from '@shared/paths'
 import type { ExportResult } from '@shared/types'
@@ -14,17 +14,18 @@ export async function exportGame(projectDir: string, destination: string): Promi
   const warnings = [...snapshot.warnings]
   const copied = new Map<string, string>()
   for (const asset of snapshot.assets) {
-    if ((asset.type !== 'image' && asset.type !== 'audio') || !asset.file) continue
-    const target = `media/${asset.file}`
-    if (copied.has(asset.file)) continue
-    try {
-      const from = resolveInside(projectDir, asset.file)
-      const to = path.join(destination, ...target.split('/'))
-      await fs.mkdir(path.dirname(to), { recursive: true })
-      await fs.copyFile(from, to)
-      copied.set(asset.file, target)
-    } catch {
-      warnings.push(`Could not export ${asset.type} file ${asset.file}.`)
+    for (const file of assetFiles(asset)) {
+      const target = `media/${file}`
+      if (copied.has(file)) continue
+      try {
+        const from = resolveInside(projectDir, file)
+        const to = path.join(destination, ...target.split('/'))
+        await fs.mkdir(path.dirname(to), { recursive: true })
+        await fs.copyFile(from, to)
+        copied.set(file, target)
+      } catch {
+        warnings.push(`Could not export ${asset.type} file ${file}.`)
+      }
     }
   }
   let icon: string | null = null

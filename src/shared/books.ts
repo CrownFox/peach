@@ -111,7 +111,7 @@ export function findPage(book: Pick<BookAsset, 'chapters'>, path: string): { cha
   return { chapter, page }
 }
 
-const ASSET_PAGE_TYPES = new Set<AssetType>(['menu', 'button', 'image', 'audio', 'script', 'panel', 'collection', 'book', 'composite', 'scene', 'tileset'])
+const ASSET_PAGE_TYPES = new Set<AssetType>(['menu', 'button', 'image', 'audio', 'script', 'panel', 'collection', 'book', 'composite', 'scene', 'tileset', 'sprite'])
 
 export const PAGE_VALUE_TYPES: { type: PageFieldType; label: string }[] = [
   { type: 'text', label: 'Text' },
@@ -127,6 +127,7 @@ export const PAGE_VALUE_TYPES: { type: PageFieldType; label: string }[] = [
   { type: 'composite', label: 'Composite' },
   { type: 'scene', label: 'Scene' },
   { type: 'tileset', label: 'Tileset' },
+  { type: 'sprite', label: 'Sprite' },
   { type: 'bookPage', label: 'Book+Page' }
 ]
 

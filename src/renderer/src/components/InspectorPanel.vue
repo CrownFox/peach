@@ -6,6 +6,7 @@ import type { ComponentOverride } from '@shared/overrides'
 import { assetLocation } from '@shared/paths'
 import { compositeBlocked } from '@shared/composites'
 import { applyIntrinsicSize, intrinsicSize } from '@shared/intrinsicSize'
+import { startingAnimation } from '@shared/sprites'
 import { fitTileSpan, imageForTileset, mapSize, mergeAt, pruneCells, tileGrid, tilemapCellSize, tilesetById } from '@shared/tiles'
 import { scriptDocs } from '@shared/runtime'
 import { isCanvas, type ButtonComponent, type MenuComponent } from '@shared/types'
@@ -42,8 +43,15 @@ const sizedComponent = computed(
     selected.value?.type === 'button' ||
     selected.value?.type === 'panel' ||
     selected.value?.type === 'composite' ||
+    selected.value?.type === 'sprite' ||
     selected.value?.type === 'tile'
 )
+const selectedSprite = computed(() => {
+  const component = selected.value
+  if (component?.type !== 'sprite') return null
+  const asset = project.asset(component.spriteId)
+  return asset?.type === 'sprite' ? asset : null
+})
 const blockedComposites = computed(() => {
   if (!menu.value || selected.value?.type !== 'composite') return []
   const hostId = menu.value.type === 'composite' ? menu.value.id : null
@@ -353,6 +361,51 @@ function setCompositeEnabled(event: Event): void {
     if (component.type === 'composite') component.enabled = enabled
   })
   forget('enabled')
+}
+
+function setSprite(id: string | null): void {
+  if (!menu.value || selected.value?.type !== 'sprite') return
+  project.patchComponent(menu.value.id, selected.value.id, (component) => {
+    if (component.type !== 'sprite') return
+    component.spriteId = id
+    component.animationId = null
+    if (id) applyIntrinsicSize(component, project.assets)
+  })
+  forget('spriteRef')
+  forget('animation')
+  forget('frame')
+}
+
+/** A new starting animation keeps the same pixel scale. */
+function setStartingAnimation(event: Event): void {
+  const sprite = selectedSprite.value
+  if (!menu.value || selected.value?.type !== 'sprite' || !sprite) return
+  const animationId = (event.target as HTMLSelectElement).value || null
+  project.patchComponent(menu.value.id, selected.value.id, (component) => {
+    if (component.type !== 'sprite') return
+    const before = startingAnimation(sprite, component.animationId)
+    const after = startingAnimation(sprite, animationId)
+    component.animationId = animationId
+    if (!after || !(after.width > 0)) return
+    if (before && before.width > 0) {
+      component.width *= after.width / before.width
+      component.height *= after.height / before.height
+    } else {
+      component.width = after.width
+      component.height = after.height
+    }
+  })
+  forget('animation')
+  forget('frame')
+}
+
+function setSpriteFlag(key: 'playOnOpen' | 'flipX' | 'flipY' | 'enabled', event: Event): void {
+  if (!menu.value || selected.value?.type !== 'sprite') return
+  const value = (event.target as HTMLInputElement).checked
+  project.patchComponent(menu.value.id, selected.value.id, (component) => {
+    if (component.type === 'sprite') component[key] = value
+  })
+  forget(key === 'playOnOpen' ? 'playing' : key)
 }
 
 function openComposite(): void {
@@ -674,6 +727,22 @@ function patchButton(recipe: (component: ButtonComponent) => void): void {
           <button class="btn" type="button" @click="editTilemap">{{ editingTilemap ? 'Done painting' : 'Edit tiles' }}</button>
           <p class="tree-hint">Edit tiles paints this map in place. Pick a tileset in the palette, then a tile. Each cell keeps that tileset. Cell width and height are this map's grid, and the map's width and height stay on whole cells.</p>
         </template>
+        <template v-if="selected.type === 'sprite'">
+          <AssetSelect label="Sprite" type="sprite" clearable :model-value="selected.spriteId" @update:model-value="setSprite" />
+          <label v-if="selectedSprite" class="field">
+            <span class="field-label">Starting animation</span>
+            <select :value="selected.animationId ?? ''" @change="setStartingAnimation">
+              <option value="">Sprite default</option>
+              <option v-for="item in selectedSprite.animations" :key="item.id" :value="item.id">{{ item.name }}</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" :checked="selected.playOnOpen" @change="setSpriteFlag('playOnOpen', $event)" /><span>Play on open</span></label>
+          <label class="check"><input type="checkbox" :checked="selected.flipX" @change="setSpriteFlag('flipX', $event)" /><span>Flip horizontal</span></label>
+          <label class="check"><input type="checkbox" :checked="selected.flipY" @change="setSpriteFlag('flipY', $event)" /><span>Flip vertical</span></label>
+          <label class="check"><input type="checkbox" :checked="selected.enabled" @change="setSpriteFlag('enabled', $event)" /><span>Enabled</span></label>
+          <button class="btn" type="button" :disabled="!selected.spriteId" @click="selected.spriteId && project.openAsset(selected.spriteId)">Open sprite</button>
+          <p class="tree-hint">X and Y place the sprite's origin. Width and height set the scale, measured on the starting animation.</p>
+        </template>
         <template v-if="selected.type === 'composite'">
           <AssetSelect
             label="Composite"
@@ -794,7 +863,7 @@ function patchButton(recipe: (component: ButtonComponent) => void): void {
           </div>
         </template>
         <ComponentFields
-          v-if="selected.type !== 'image' && selected.type !== 'button' && selected.type !== 'composite' && selected.type !== 'sceneViewer' && selected.type !== 'zField'"
+          v-if="selected.type !== 'image' && selected.type !== 'button' && selected.type !== 'composite' && selected.type !== 'sprite' && selected.type !== 'sceneViewer' && selected.type !== 'zField'"
           :menu-id="menu.id"
           :component="selected"
         />
@@ -830,6 +899,11 @@ function patchButton(recipe: (component: ButtonComponent) => void): void {
     <template v-else-if="project.workspace.activeTab.startsWith('collection:')">
       <p>Collection</p>
       <p class="tree-hint">Edit the template and the entries in the collection tab. A script loads it with <code>game.loadCollection</code>, changes that copy with <code>set</code>, <code>add</code>, and <code>remove</code>, and keeps the changes with <code>save</code> and <code>load</code>.</p>
+    </template>
+
+    <template v-else-if="project.workspace.activeTab.startsWith('sprite:')">
+      <p>Sprite</p>
+      <p class="tree-hint">Animations are listed on the left, with their frames along the bottom. Drag the origin marker on the preview to choose the point that a Sprite component's X and Y place.</p>
     </template>
 
     <template v-else-if="project.workspace.activeTab.startsWith('book:')">

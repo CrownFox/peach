@@ -2,10 +2,12 @@ import { ownsZ, resolvePiece } from './composites'
 import { frameLocksAxis, isFrame } from './frameLayout'
 import type { AddedMap } from './spawned'
 import { componentColor } from './color'
+import { spriteView } from './spritePlay'
+import { animationByName } from './sprites'
 import { readShared, writeShared } from './runtime'
 import { assetLocation } from './paths'
 import { findAssetByLocation } from './refs'
-import type { Asset, ButtonAsset, FrameAlignCross, FrameAlignMain, GridFlow, GridSizing, MenuAsset, MenuComponent, ScrollEdge, TileCell, ToggleGroupComponent } from './types'
+import type { Asset, ButtonAsset, FrameAlignCross, FrameAlignMain, GridFlow, GridSizing, MenuAsset, MenuComponent, ScrollEdge, SpriteComponent, TileCell, ToggleGroupComponent } from './types'
 
 export type ScriptValue = string | number | boolean | string[] | null
 
@@ -57,6 +59,18 @@ export type ComponentOverride = {
   cellWidth?: number
   cellHeight?: number
   frameStyle?: string
+  spriteRef?: string | null
+  animation?: string
+  /** Counted from 0. Scripts see 1 for the first frame. */
+  frame?: number
+  /** Milliseconds spent on the current frame. */
+  frameTime?: number
+  playing?: boolean
+  finished?: boolean
+  /** A sprite's shown frame has been sent to its playback events. */
+  reported?: boolean
+  flipX?: boolean
+  flipY?: boolean
 }
 
 export type SceneOverrides = Record<string, ComponentOverride>
@@ -127,6 +141,20 @@ export function readComponentProperty(
     return typeof override?.[key] === 'number' ? override[key] : component[key]
   }
   if (isFrame(component) && key === 'frameStyle') return override?.frameStyle ?? component.frameStyle
+  if (component.type === 'sprite') {
+    if (key === 'sprite') {
+      if (override && 'spriteRef' in override) return override.spriteRef ?? null
+      return locationOf(assets, component.spriteId)
+    }
+    if (key === 'flipX' || key === 'flipY') return override?.[key] ?? component[key]
+    if (key === 'animation' || key === 'frame' || key === 'playing' || key === 'finished') {
+      const view = spriteView(component, override, assets)
+      if (key === 'animation') return view?.animation?.name ?? null
+      if (key === 'frame') return view?.animation?.frames.length ? view.frame + 1 : null
+      if (key === 'playing') return view ? view.playing && !view.finished : false
+      return view?.finished ?? false
+    }
+  }
   if (component.type === 'collider' && key === 'tags') return cleanTags(override?.tags ?? component.tags)
   if (component.type === 'collider' && key === 'shape') return component.shape
   if (component.type === 'image' && key === 'image') {
@@ -226,6 +254,10 @@ export function writeComponentProperty(
     overrides[componentId] = current
     return
   }
+  if (value === null && component.type === 'sprite' && clearSprite(current, key)) {
+    overrides[componentId] = current
+    return
+  }
   if (value === null) {
     delete current[fieldKey(component, key)]
     overrides[componentId] = current
@@ -267,7 +299,8 @@ function assignProperty(
     current.text = value
     return
   }
-  if ((component.type === 'button' || component.type === 'composite' || component.type === 'collider') && key === 'enabled') {
+  if (component.type === 'sprite' && assignSprite(component, current, key, value, assets)) return
+  if ((component.type === 'button' || component.type === 'composite' || component.type === 'collider' || component.type === 'sprite') && key === 'enabled') {
     if (typeof value !== 'boolean') throw new Error('enabled expects true or false.')
     current.enabled = value
     return
@@ -407,6 +440,73 @@ function assignProperty(
   throw new Error(`Cannot set ${key} on this ${component.type}.`)
 }
 
+function assignSprite(
+  component: SpriteComponent,
+  current: ComponentOverride,
+  key: string,
+  value: Exclude<ScriptValue, null>,
+  assets: Iterable<Asset>
+): boolean {
+  if (key === 'playing' || key === 'finished') throw new Error(`${key} cannot be changed.`)
+  if (key === 'flipX' || key === 'flipY') {
+    if (typeof value !== 'boolean') throw new Error(`${key} expects true or false.`)
+    current[key] = value
+    return true
+  }
+  if (key === 'sprite') {
+    const path = expectAsset(assets, value, 'sprite')
+    const before = readComponentProperty(component, current, assets, 'sprite')
+    if (before === path) return true
+    current.spriteRef = path
+    restartSprite(current)
+    delete current.animation
+    return true
+  }
+  if (key === 'animation') {
+    if (typeof value !== 'string') throw new Error('animation expects an animation name.')
+    const view = spriteView(component, current, assets)
+    if (!view) throw new Error('Choose a sprite before setting its animation.')
+    if (!animationByName(view.sprite, value)) throw new Error(`No animation "${value}" on that sprite.`)
+    if (view.animation?.name === value) return true
+    current.animation = value
+    restartSprite(current)
+    return true
+  }
+  if (key === 'frame') {
+    const count = spriteView(component, current, assets)?.animation?.frames.length ?? 0
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > count) {
+      throw new Error(count > 0 ? `frame expects a whole number from 1 to ${count}.` : 'That animation has no frames.')
+    }
+    current.frame = value - 1
+    current.frameTime = 0
+    current.finished = false
+    current.reported = true
+    return true
+  }
+  return false
+}
+
+/** `nil` returns a sprite or animation to the editor's choice and starts it from the first frame. */
+function clearSprite(current: ComponentOverride, key: string): boolean {
+  if (key === 'playing' || key === 'finished') throw new Error(`${key} cannot be changed.`)
+  if (key !== 'sprite' && key !== 'animation') return false
+  const chosen = key === 'sprite' ? current.spriteRef !== undefined : current.animation !== undefined
+  if (!chosen) return true
+  if (key === 'sprite') delete current.spriteRef
+  delete current.animation
+  restartSprite(current)
+  return true
+}
+
+/** Back to the first frame and playing. */
+export function restartSprite(current: ComponentOverride): void {
+  delete current.reported
+  current.frame = 0
+  current.frameTime = 0
+  current.playing = true
+  current.finished = false
+}
+
 function controlValue(component: MenuComponent, current: ComponentOverride, value: Exclude<ScriptValue, null>): string | number | boolean | string[] {
   if (component.type === 'text' || component.type === 'textarea') {
     if (typeof value !== 'string') throw new Error('value expects text.')
@@ -445,6 +545,10 @@ function groupWrite(component: ToggleGroupComponent, value: Exclude<ScriptValue,
 }
 
 function fieldKey(component: MenuComponent, key: string): keyof ComponentOverride {
+  if (component.type === 'sprite') {
+    if (key === 'sprite') return 'spriteRef'
+    if (key === 'animation' || key === 'frame' || key === 'flipX' || key === 'flipY') return key
+  }
   if (component.type === 'image' && key === 'image') return 'imageRef'
   if (component.type === 'button' && key === 'button') return 'buttonRef'
   if (usesPanel(component) && key === 'panel') return 'panelRef'
@@ -456,7 +560,7 @@ function fieldKey(component: MenuComponent, key: string): keyof ComponentOverrid
   if (component.type === 'pageViewer' && key === 'rate') return 'rate'
   if (key === 'text' && (component.type === 'button' || component.type === 'label' || component.type === 'toggle' || component.type === 'textBlock')) return 'text'
   if (isFrame(component) && (key === 'gap' || key === 'padding' || key === 'alignMain' || key === 'alignCross' || key === 'count' || key === 'flow' || key === 'sizing' || key === 'cellWidth' || key === 'cellHeight' || key === 'frameStyle')) return key
-  if (key === 'enabled' && (component.type === 'button' || component.type === 'composite' || component.type === 'collider')) return 'enabled'
+  if (key === 'enabled' && (component.type === 'button' || component.type === 'composite' || component.type === 'collider' || component.type === 'sprite')) return 'enabled'
   if (component.type === 'collider' && key === 'tags') return 'tags'
   if (isImageField(key) && component.type === 'button') return key
   if (key === 'value' && acceptsValue(component)) return 'value'
@@ -481,8 +585,8 @@ function acceptsValue(component: MenuComponent): boolean {
   )
 }
 
-function usesPanel(component: MenuComponent): component is Exclude<MenuComponent, { type: 'image' | 'button' | 'composite' | 'sceneViewer' | 'tile' | 'tilemap' | 'collider' | 'zField' }> {
-  return component.type !== 'image' && component.type !== 'button' && component.type !== 'composite' && component.type !== 'sceneViewer' && component.type !== 'tile' && component.type !== 'tilemap' && component.type !== 'collider' && component.type !== 'zField'
+function usesPanel(component: MenuComponent): component is Exclude<MenuComponent, { type: 'image' | 'button' | 'composite' | 'sceneViewer' | 'tile' | 'tilemap' | 'collider' | 'zField' | 'sprite' }> {
+  return component.type !== 'sprite' && component.type !== 'image' && component.type !== 'button' && component.type !== 'composite' && component.type !== 'sceneViewer' && component.type !== 'tile' && component.type !== 'tilemap' && component.type !== 'collider' && component.type !== 'zField'
 }
 
 function cleanTags(tags: readonly string[]): string[] {
@@ -496,7 +600,7 @@ function isImageField(key: string): key is ImageField {
   return key === 'defaultImage' || key === 'pressedImage' || key === 'disabledImage'
 }
 
-function expectAsset(assets: Iterable<Asset>, value: Exclude<ScriptValue, null>, type: 'image' | 'button' | 'panel' | 'book' | 'scene'): string {
+function expectAsset(assets: Iterable<Asset>, value: Exclude<ScriptValue, null>, type: 'image' | 'button' | 'panel' | 'book' | 'scene' | 'sprite'): string {
   if (typeof value !== 'string' || !value) throw new Error(`A ${type} path is required.`)
   if (!findAssetByLocation(assets, value, type)) throw new Error(`No ${type} at "${value}".`)
   return value

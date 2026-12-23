@@ -94,7 +94,7 @@ describe('script suggestions', () => {
     expect(scriptSuggestions('self.card:', nested).map((item) => item.label)).toEqual(['collisionAt', 'getMousePosition', 'remove', 'setPosition'])
     expect(scriptSuggestions('game.currentMenu.camera.hero:', nested).map((item) => item.label)).toEqual(['collisionWith', 'remove', 'setPosition'])
     expect(scriptSuggestions('game.currentMenu.new.', menu).map((item) => item.label)).toEqual([
-      'composite', 'image', 'button', 'panel', 'scene', 'label', 'text', 'collider'
+      'composite', 'image', 'button', 'panel', 'scene', 'sprite', 'label', 'text', 'collider'
     ])
     expect(scriptSuggestions('game.currentMenu.new:', menu)).toEqual([])
     expect(scriptSuggestions('self.card.new.', nested).map((item) => item.label)).toContain('label')

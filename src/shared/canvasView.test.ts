@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { actualSize, clientToWorld, fitBounds, fitContent, isMiddleDoubleClick, layoutPoint, panBy, zoomAt } from './canvasView'
+import { actualSize, clientToWorld, fitBounds, fitContent, gridPath, isMiddleDoubleClick, layoutPoint, panBy, worldToClient, zoomAt } from './canvasView'
 
 describe('canvas view', () => {
   it('keeps the point under the cursor fixed while zooming', () => {
@@ -47,5 +47,19 @@ describe('canvas view', () => {
     expect(isMiddleDoubleClick(first, 1500, 40, 50)).toBe(true)
     expect(isMiddleDoubleClick(first, 1501, 40, 50)).toBe(false)
     expect(isMiddleDoubleClick(first, 1200, 49, 50)).toBe(false)
+  })
+
+  it('places a world rectangle on the stage for chrome drawn outside the zoom', () => {
+    const view = { panX: 30, panY: -10, zoom: 4 }
+    const box = worldToClient(view, { x: 8, y: 5, width: 16, height: 2 })
+    expect(box).toEqual({ x: 62, y: 10, width: 64, height: 8 })
+    expect(clientToWorld(view, box.x, box.y)).toEqual({ x: 8, y: 5 })
+  })
+
+  it('draws every grid line in stage pixels, closing an edge only on a whole cell', () => {
+    const view = { panX: 10, panY: 20, zoom: 2 }
+    expect(gridPath(view, { x: 0, y: 0, width: 32, height: 24 }, 16, 16)).toBe('M10 20v48M42 20v48M74 20v48M10 20h64M10 52h64')
+    expect(gridPath(view, { x: 0, y: 0, width: 32, height: 24 }, 0, 16)).toBe('')
+    expect(gridPath(view, { x: 0, y: 0, width: 0, height: 24 }, 16, 16)).toBe('')
   })
 })

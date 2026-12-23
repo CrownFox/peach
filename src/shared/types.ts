@@ -1,6 +1,6 @@
-export const FORMAT_VERSION = 3
+export const FORMAT_VERSION = 4
 
-export type AssetType = 'menu' | 'button' | 'image' | 'audio' | 'script' | 'panel' | 'collection' | 'book' | 'composite' | 'scene' | 'tileset' | 'mixin'
+export type AssetType = 'menu' | 'button' | 'image' | 'audio' | 'script' | 'panel' | 'collection' | 'book' | 'composite' | 'scene' | 'tileset' | 'mixin' | 'sprite'
 
 export type PageInputStyle = { text: string; dropdown: string }
 
@@ -331,6 +331,18 @@ export type ZFieldComponent = ComponentBase & {
   children: MenuComponent[]
 }
 
+/** `x` and `y` are where the animation's origin sits. `width` and `height` size the starting animation. */
+export type SpriteComponent = ComponentBase & {
+  type: 'sprite'
+  spriteId: string | null
+  /** The starting animation. Null follows the sprite's default. */
+  animationId: string | null
+  playOnOpen: boolean
+  flipX: boolean
+  flipY: boolean
+  enabled: boolean
+}
+
 export type MenuComponent =
   | ImageComponent
   | ButtonComponent
@@ -354,6 +366,7 @@ export type MenuComponent =
   | VerticalFrameComponent
   | HorizontalFrameComponent
   | GridFrameComponent
+  | SpriteComponent
 
 export const DEFAULT_MENU_WIDTH = 880
 export const DEFAULT_MENU_HEIGHT = 495
@@ -418,6 +431,51 @@ export type TilesetAsset = {
 }
 
 export type CanvasAsset = MenuAsset | CompositeAsset | SceneAsset
+
+/** A picture file owned by a sprite. A whole sheet is one picture. */
+export type SpritePicture = {
+  id: string
+  file: string
+  width: number
+  height: number
+}
+
+/** `x`, `y`, `width`, `height` are the part of the picture shown. `offsetX`, `offsetY` place it on the canvas. */
+export type SpriteFrame = {
+  id: string
+  pictureId: string
+  x: number
+  y: number
+  width: number
+  height: number
+  offsetX: number
+  offsetY: number
+  /** A name passed to `onFrameEvent` when play reaches this frame. */
+  event?: string
+}
+
+export type SpriteAnimation = {
+  id: string
+  name: string
+  /** Canvas size. Zero until the first frame is added. */
+  width: number
+  height: number
+  originX: number
+  originY: number
+  fps: number
+  loop: boolean
+  frames: SpriteFrame[]
+}
+
+export type SpriteAsset = {
+  id: string
+  type: 'sprite'
+  name: string
+  relativePath: string
+  animations: SpriteAnimation[]
+  defaultAnimationId: string | null
+  pictures: SpritePicture[]
+}
 
 export type ScriptAsset = {
   id: string
@@ -495,7 +553,7 @@ export type PageField = {
   default: string | boolean
 }
 
-export type Asset = MenuAsset | ButtonAsset | ImageAsset | AudioAsset | ScriptAsset | PanelAsset | CollectionAsset | BookAsset | CompositeAsset | SceneAsset | TilesetAsset | MixinAsset
+export type Asset = MenuAsset | ButtonAsset | ImageAsset | AudioAsset | ScriptAsset | PanelAsset | CollectionAsset | BookAsset | CompositeAsset | SceneAsset | TilesetAsset | MixinAsset | SpriteAsset
 
 export type WorkspaceWindow = {
   assetId: string
@@ -516,6 +574,7 @@ export type Workspace = {
   openSceneIds: string[]
   openCollectionIds: string[]
   openBookIds: string[]
+  openSpriteIds: string[]
   openPageTabs: string[]
   openScriptTabs: string[]
   tabOrder: string[]

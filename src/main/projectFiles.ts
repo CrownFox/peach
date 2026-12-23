@@ -3,14 +3,17 @@ import fs from 'fs/promises'
 import path from 'path'
 import {
   assetDocument,
+  assetFiles,
   createAsset,
+  mapAssetFiles,
   entryClearedByDelete,
   globalScriptsAfterDelete,
   parseAsset,
   parseMeta,
   planDuplicate,
-  retargetImageFiles
+  retargetAssetFiles
 } from '@shared/assets'
+import { headerImageSize } from '@shared/imageSize'
 import { assetFileName, joinPath, parentPath, sanitizeFileStem, stemOfAssetFile, uniqueName } from '@shared/paths'
 import { planTreeMove, remapMovedPaths } from '@shared/tree'
 import type { Asset, MutationResult, ProjectSnapshot } from '@shared/types'
@@ -76,6 +79,7 @@ export async function readProject(projectDir: string): Promise<ProjectSnapshot> 
     openCompositeIds: workspace.openCompositeIds.filter((id) => assets.some((asset) => asset.id === id && asset.type === 'composite')),
     openSceneIds: workspace.openSceneIds.filter((id) => assets.some((asset) => asset.id === id && asset.type === 'scene')),
     openCollectionIds: workspace.openCollectionIds.filter((id) => known.has(id)),
+    openSpriteIds: workspace.openSpriteIds.filter((id) => assets.some((asset) => asset.id === id && asset.type === 'sprite')),
     openBookIds: [...new Set([...workspace.openBookIds, ...workspace.openPageTabs.filter((tab) => pageTabAlive(tab, assets)).map((tab) => tab.slice(0, tab.indexOf('/')))])].filter(
       (id) => assets.some((asset) => asset.id === id && asset.type === 'book')
     ),
@@ -103,6 +107,25 @@ export async function saveAsset(projectDir: string, asset: Asset): Promise<void>
   await writeJson(resolveInside(projectDir, asset.relativePath), assetDocument(asset))
 }
 
+/** Saves an edit from the editor, and removes sprite pictures the edit dropped. */
+export async function saveEditedAsset(projectDir: string, asset: Asset): Promise<void> {
+  const dropped = asset.type === 'sprite' ? await droppedPictures(projectDir, asset) : []
+  await saveAsset(projectDir, asset)
+  if (dropped.length === 0) return
+  const { assets } = await readProject(projectDir)
+  for (const file of dropped) await deleteFileIfUnused(projectDir, assets, file, '')
+}
+
+async function droppedPictures(projectDir: string, asset: Asset): Promise<string[]> {
+  try {
+    const previous = parseAsset(JSON.parse(await fs.readFile(resolveInside(projectDir, asset.relativePath), 'utf8')), asset.relativePath)
+    const kept = new Set(assetFiles(asset))
+    return assetFiles(previous).filter((file) => !kept.has(file))
+  } catch {
+    return []
+  }
+}
+
 export async function createFolder(projectDir: string, parentRelative: string): Promise<MutationResult> {
   const parentAbs = resolveInside(projectDir, parentRelative)
   const stem = uniqueName(await siblingStems(parentAbs), 'Folder')
@@ -114,7 +137,8 @@ export async function createFolder(projectDir: string, parentRelative: string): 
 export async function createAssetFile(
   projectDir: string,
   parentRelative: string,
-  type: Asset['type']
+  type: Asset['type'],
+  name?: string
 ): Promise<MutationResult> {
   const parentAbs = resolveInside(projectDir, parentRelative)
   const label =
@@ -140,12 +164,23 @@ export async function createAssetFile(
                         ? 'Composite'
                         : type === 'tileset'
                           ? 'Tileset'
-                          : 'Image'
-  const stem = uniqueName(await siblingStems(parentAbs), label)
+                          : type === 'sprite'
+                            ? 'Sprite'
+                            : 'Image'
+  const stem = uniqueName(await siblingStems(parentAbs), name ? sanitizeFileStem(name) : label)
   const relative = joinPath(parentRelative, assetFileName(stem, type))
   const asset = createAsset(type, stem, relative)
   await writeJson(resolveInside(projectDir, relative), assetDocument(asset))
+  if (type === 'sprite') await raiseFormatVersion(projectDir)
   return { snapshot: await readProject(projectDir), createdPath: relative, createdId: asset.id }
+}
+
+/** Marks a project that holds newer data, so an older editor warns when it opens it. */
+async function raiseFormatVersion(projectDir: string): Promise<void> {
+  const file = path.join(projectDir, 'project.json')
+  const meta = JSON.parse(await fs.readFile(file, 'utf8')) as Record<string, unknown>
+  if (typeof meta.formatVersion === 'number' && meta.formatVersion >= FORMAT_VERSION) return
+  await writeJson(file, { ...meta, formatVersion: FORMAT_VERSION })
 }
 
 export async function renameNode(projectDir: string, relativePath: string, nextName: string): Promise<ProjectSnapshot> {
@@ -163,8 +198,8 @@ export async function renameNode(projectDir: string, relativePath: string, nextN
   const stat = await fs.stat(abs)
   if (stat.isDirectory()) {
     const destination = joinPath(parent, stem)
-    for (const image of retargetImageFiles(snapshot.assets, relativePath, destination)) {
-      await saveAsset(projectDir, image)
+    for (const owner of retargetAssetFiles(snapshot.assets, relativePath, destination)) {
+      await saveAsset(projectDir, owner)
     }
     await renamePath(abs, resolveInside(projectDir, destination))
     return readProject(projectDir)
@@ -195,33 +230,34 @@ export async function moveNode(projectDir: string, relativePath: string, destFol
   })
   if (!plan) return snapshot
   if (sourceIsFolder) {
-    for (const image of retargetImageFiles(snapshot.assets, relativePath, plan.destination)) {
-      await saveAsset(projectDir, image)
+    for (const owner of retargetAssetFiles(snapshot.assets, relativePath, plan.destination)) {
+      await saveAsset(projectDir, owner)
     }
     await fs.mkdir(resolveInside(projectDir, destFolder), { recursive: true })
     await renamePath(abs, resolveInside(projectDir, plan.destination))
   } else {
     const asset = snapshot.assets.find((item) => item.relativePath === relativePath)
     if (!asset) throw new Error('That file is not a project asset.')
-    let next: Asset = { ...asset, relativePath: plan.destination }
-    let movedFile: { from: string; to: string } | null = null
-    if ((next.type === 'image' || next.type === 'audio') && next.file && parentPath(next.file) === parentPath(relativePath)) {
-      const currentFile = next.file
-      const shared = snapshot.assets.some((item) => (item.type === 'image' || item.type === 'audio') && item.id !== next.id && item.file === currentFile)
-      if (!shared) {
-        const extension = path.extname(next.file)
-        const stem = path.basename(next.file, extension)
-        await fs.mkdir(resolveInside(projectDir, destFolder), { recursive: true })
-        const filename = await uniqueFilename(resolveInside(projectDir, destFolder), stem, extension)
-        const file = joinPath(destFolder, filename)
-        if (file !== next.file) movedFile = { from: next.file, to: file }
-        next = { ...next, file }
-      }
+    const moves = new Map<string, string>()
+    for (const file of assetFiles(asset)) {
+      if (parentPath(file) !== parentPath(relativePath) || snapshot.assets.some((item) => item.id !== asset.id && assetFiles(item).includes(file))) continue
+      const extension = path.extname(file)
+      await fs.mkdir(resolveInside(projectDir, destFolder), { recursive: true })
+      const taken = [...moves.values()].map((item) => item.split('/').pop() ?? '')
+      const filename = await uniqueFilename(resolveInside(projectDir, destFolder), path.basename(file, extension), extension, taken)
+      const target = joinPath(destFolder, filename)
+      if (target !== file) moves.set(file, target)
     }
+    const next: Asset = { ...mapAssetFiles(asset, (file) => moves.get(file) ?? file), relativePath: plan.destination }
     await writeJson(resolveInside(projectDir, next.relativePath), assetDocument(next))
+    const moved: [string, string][] = []
     try {
-      if (movedFile) await renamePath(resolveInside(projectDir, movedFile.from), resolveInside(projectDir, movedFile.to))
+      for (const [from, to] of moves) {
+        await renamePath(resolveInside(projectDir, from), resolveInside(projectDir, to))
+        moved.push([from, to])
+      }
     } catch (error) {
+      for (const [from, to] of moved) await renamePath(resolveInside(projectDir, to), resolveInside(projectDir, from))
       await fs.rm(resolveInside(projectDir, next.relativePath), { force: true })
       throw error
     }
@@ -247,13 +283,18 @@ export async function duplicateNode(projectDir: string, relativePath: string): P
   for (const folder of plan.folders) {
     await fs.mkdir(resolveInside(projectDir, folder), { recursive: true })
   }
+  const renamed = new Map<string, string>()
   for (const copy of plan.copies) {
     const from = resolveInside(projectDir, copy.fromRelative)
-    const to = resolveInside(projectDir, copy.toRelative)
-    await fs.mkdir(path.dirname(to), { recursive: true })
-    await fs.copyFile(from, to)
+    const folder = parentPath(copy.toRelative)
+    await fs.mkdir(resolveInside(projectDir, folder), { recursive: true })
+    const extension = path.extname(copy.toRelative)
+    const filename = await uniqueFilename(resolveInside(projectDir, folder), path.basename(copy.toRelative, extension), extension)
+    const target = joinPath(folder, filename)
+    if (target !== copy.toRelative) renamed.set(copy.toRelative, target)
+    await fs.copyFile(from, resolveInside(projectDir, target))
   }
-  for (const asset of plan.assets) await saveAsset(projectDir, asset)
+  for (const asset of plan.assets) await saveAsset(projectDir, mapAssetFiles(asset, (file) => renamed.get(file) ?? file))
   return readProject(projectDir)
 }
 
@@ -262,8 +303,9 @@ export async function deleteNode(projectDir: string, relativePath: string): Prom
   const snapshot = await readProject(projectDir)
   const abs = resolveInside(projectDir, relativePath)
   const asset = snapshot.assets.find((item) => item.relativePath === relativePath)
-  if (asset?.type === 'image' && asset.file) await deleteImageFileIfUnused(projectDir, snapshot.assets, asset.file, asset.id)
-  if (asset?.type === 'audio' && asset.file) await deleteAudioFileIfUnused(projectDir, snapshot.assets, asset.file, asset.id)
+  if (asset) {
+    for (const file of assetFiles(asset)) await deleteFileIfUnused(projectDir, snapshot.assets, file, asset.id)
+  }
   await fs.rm(abs, { recursive: true, force: true })
   const globalScriptIds = globalScriptsAfterDelete(snapshot.meta.globalScriptIds, snapshot.assets, relativePath)
   const clearEntry = entryClearedByDelete(snapshot.meta.entryMenuId, snapshot.assets, relativePath)
@@ -286,17 +328,17 @@ export async function importGameIcon(projectDir: string, sourcePath: string): Pr
   const extension = path.extname(sourcePath).toLowerCase()
   if (!IMAGE_EXTENSIONS.has(extension)) throw new Error('Import a PNG, JPEG, WebP, or GIF file.')
   const preferred = `${ICON_STEM}${extension}`
-  const ownedByImage = snapshot.assets.some((asset) => asset.type === 'image' && asset.file === preferred)
-  const file = ownedByImage ? await uniqueFilename(projectDir, ICON_STEM, extension) : preferred
+  const ownedByAsset = snapshot.assets.some((asset) => assetFiles(asset).includes(preferred))
+  const file = ownedByAsset ? await uniqueFilename(projectDir, ICON_STEM, extension) : preferred
   await fs.copyFile(sourcePath, resolveInside(projectDir, file))
-  if (snapshot.meta.icon && snapshot.meta.icon !== file) await deleteImageFileIfUnused(projectDir, snapshot.assets, snapshot.meta.icon, '')
+  if (snapshot.meta.icon && snapshot.meta.icon !== file) await deleteFileIfUnused(projectDir, snapshot.assets, snapshot.meta.icon, '')
   await saveMeta(projectDir, { ...snapshot.meta, icon: file })
   return readProject(projectDir)
 }
 
 export async function clearGameIcon(projectDir: string): Promise<ProjectSnapshot> {
   const snapshot = await readProject(projectDir)
-  if (snapshot.meta.icon) await deleteImageFileIfUnused(projectDir, snapshot.assets, snapshot.meta.icon, '')
+  if (snapshot.meta.icon) await deleteFileIfUnused(projectDir, snapshot.assets, snapshot.meta.icon, '')
   await saveMeta(projectDir, { ...snapshot.meta, icon: null })
   return readProject(projectDir)
 }
@@ -313,9 +355,8 @@ export async function importImage(projectDir: string, relativePath: string, sour
   const file = joinPath(parent, filename)
   const destination = resolveInside(projectDir, file)
   await fs.copyFile(sourcePath, destination)
-  const decoded = nativeImage.createFromPath(destination)
-  const size = decoded.isEmpty() ? { width: 0, height: 0 } : decoded.getSize()
-  if (asset.file && asset.file !== file) await deleteImageFileIfUnused(projectDir, snapshot.assets, asset.file, asset.id)
+  const size = await readImageSize(destination)
+  if (asset.file && asset.file !== file) await deleteFileIfUnused(projectDir, snapshot.assets, asset.file, asset.id)
   const next: Asset = {
     ...asset,
     file,
@@ -325,6 +366,32 @@ export async function importImage(projectDir: string, relativePath: string, sour
   }
   await saveAsset(projectDir, next)
   return readProject(projectDir)
+}
+
+async function readImageSize(file: string): Promise<{ width: number; height: number }> {
+  const decoded = nativeImage.createFromPath(file)
+  if (!decoded.isEmpty()) return decoded.getSize()
+  return headerImageSize(await fs.readFile(file)) ?? { width: 0, height: 0 }
+}
+
+/** Copies pictures beside a sprite. Returns their project paths in the order given. */
+export async function importSpritePictures(projectDir: string, relativePath: string, sourcePaths: string[]): Promise<string[]> {
+  if (!relativePath.toLowerCase().endsWith('.sprite.json')) throw new Error('Choose a sprite before importing.')
+  await fs.access(resolveInside(projectDir, relativePath))
+  if (sourcePaths.some((source) => !IMAGE_EXTENSIONS.has(path.extname(source).toLowerCase()))) {
+    throw new Error('Import a PNG, JPEG, WebP, or GIF file.')
+  }
+  const parent = parentPath(relativePath)
+  const files: string[] = []
+  for (const source of sourcePaths) {
+    const extension = path.extname(source).toLowerCase()
+    const stem = sanitizeFileStem(path.basename(source, path.extname(source)))
+    const filename = await uniqueFilename(resolveInside(projectDir, parent), stem, extension)
+    const file = joinPath(parent, filename)
+    await fs.copyFile(source, resolveInside(projectDir, file))
+    files.push(file)
+  }
+  return files
 }
 
 export async function importAudio(projectDir: string, relativePath: string, sourcePath: string): Promise<ProjectSnapshot> {
@@ -339,7 +406,7 @@ export async function importAudio(projectDir: string, relativePath: string, sour
   const file = joinPath(parent, filename)
   const destination = resolveInside(projectDir, file)
   await fs.copyFile(sourcePath, destination)
-  if (asset.file && asset.file !== file) await deleteAudioFileIfUnused(projectDir, snapshot.assets, asset.file, asset.id)
+  if (asset.file && asset.file !== file) await deleteFileIfUnused(projectDir, snapshot.assets, asset.file, asset.id)
   const next: Asset = {
     ...asset,
     file,
@@ -400,14 +467,13 @@ function currentStem(relativePath: string): string {
   return stemOfAssetFile(base)?.stem ?? base
 }
 
-async function deleteImageFileIfUnused(
+async function deleteFileIfUnused(
   projectDir: string,
   assets: Asset[],
   file: string,
   exceptId: string
 ): Promise<void> {
-  const used = assets.some((asset) => asset.type === 'image' && asset.id !== exceptId && asset.file === file)
-  if (used) return
+  if (assets.some((asset) => asset.id !== exceptId && assetFiles(asset).includes(file))) return
   await fs.rm(resolveInside(projectDir, file), { force: true })
 }
 
@@ -437,17 +503,6 @@ function wavDuration(buffer: Buffer): number {
   return dataSize / bytes
 }
 
-async function deleteAudioFileIfUnused(
-  projectDir: string,
-  assets: Asset[],
-  file: string,
-  exceptId: string
-): Promise<void> {
-  const used = assets.some((asset) => asset.type === 'audio' && asset.id !== exceptId && asset.file === file)
-  if (used) return
-  await fs.rm(resolveInside(projectDir, file), { force: true })
-}
-
 async function renamePath(from: string, to: string): Promise<void> {
   if (from === to) return
   try {
@@ -458,8 +513,8 @@ async function renamePath(from: string, to: string): Promise<void> {
   }
 }
 
-async function uniqueFilename(directory: string, stem: string, extension: string): Promise<string> {
-  const entries = new Set((await fs.readdir(directory)).map((name) => name.toLowerCase()))
+async function uniqueFilename(directory: string, stem: string, extension: string, taken: string[] = []): Promise<string> {
+  const entries = new Set([...(await fs.readdir(directory)), ...taken].map((name) => name.toLowerCase()))
   let filename = `${stem}${extension}`
   let index = 2
   while (entries.has(filename.toLowerCase())) {

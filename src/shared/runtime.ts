@@ -52,6 +52,10 @@ const onLoad: ApiEntry = { name: 'onLoad', label: 'onLoad()', kind: 'event', det
 const onShow: ApiEntry = { name: 'onShow', label: 'onShow()', kind: 'event', detail: 'Runs when this is shown on the visit. Back does not run it again.' }
 const onUpdate: ApiEntry = { name: 'onUpdate', label: 'onUpdate(dt)', kind: 'event', detail: 'Runs every frame while this is on screen. dt is seconds.' }
 const onInteract: ApiEntry = { name: 'onInteract', label: 'onInteract()', kind: 'event', detail: 'Runs when this is clicked.' }
+const onFrame: ApiEntry = { name: 'onFrame', label: 'onFrame(frame, animation)', kind: 'event', detail: 'Runs for each frame play reaches. 1 is the first frame.' }
+const onFrameEvent: ApiEntry = { name: 'onFrameEvent', label: 'onFrameEvent(event)', kind: 'event', detail: 'Runs when play reaches a frame that has an event.' }
+const onLoop: ApiEntry = { name: 'onLoop', label: 'onLoop(animation)', kind: 'event', detail: 'Runs when a looping animation starts over.' }
+const onFinish: ApiEntry = { name: 'onFinish', label: 'onFinish(animation)', kind: 'event', detail: 'Runs when an animation with loop off reaches its end.' }
 const onChange: ApiEntry = { name: 'onChange', label: 'onChange()', kind: 'event', detail: 'Runs when the player edits the value.' }
 const onMouseDown: ApiEntry = { name: 'onMouseDown', label: 'onMouseDown()', kind: 'event', detail: 'Runs when the pointer presses this.' }
 const onMouseUp: ApiEntry = { name: 'onMouseUp', label: 'onMouseUp()', kind: 'event', detail: 'Runs when the pointer is released over this.' }
@@ -155,6 +159,27 @@ class Image extends Component {
   static override own: ApiEntry[] = [{ name: 'image', kind: 'property', detail: 'An image path.' }, clickCall, onInteract]
 }
 
+class Sprite extends Component {
+  static override own: ApiEntry[] = [
+    { name: 'sprite', kind: 'property', detail: 'A sprite path. Changing it starts that sprite\'s default animation.' },
+    { name: 'animation', kind: 'property', detail: 'The animation name. A different name starts from the first frame and plays. The current name leaves it running.' },
+    { name: 'frame', kind: 'property', detail: 'Position in the animation. 1 is the first frame.' },
+    { name: 'playing', kind: 'property', detail: 'True while frames are advancing. It cannot be set.' },
+    { name: 'finished', kind: 'property', detail: 'True after an animation with loop off reaches its end. It cannot be set.' },
+    { name: 'flipX', kind: 'property', detail: 'True mirrors the picture left to right around the origin.' },
+    { name: 'flipY', kind: 'property', detail: 'True mirrors the picture top to bottom around the origin.' },
+    { name: 'start', label: 'start()', kind: 'call', insertText: 'start()', detail: 'Plays from the first frame.' },
+    { name: 'stop', label: 'stop()', kind: 'call', insertText: 'stop()', detail: 'Holds the current frame.' },
+    { name: 'resume', label: 'resume()', kind: 'call', insertText: 'resume()', detail: 'Continues from the held frame.' },
+    clickCall,
+    onInteract,
+    onFrame,
+    onFrameEvent,
+    onLoop,
+    onFinish
+  ]
+}
+
 class Panel extends Component {
   static override own = [panelEntry]
 }
@@ -235,6 +260,7 @@ export function spawnSurface(): ApiEntry[] {
     { name: 'button', kind: 'call', insertText: 'button("${1:Buttons/Play}")', detail: 'Adds a button. A second argument sets the script id.' },
     { name: 'panel', kind: 'call', insertText: 'panel("${1:Panels/Frame}")', detail: 'Adds a panel. A second argument sets the script id.' },
     { name: 'scene', kind: 'call', insertText: 'scene("${1:Scenes/Town}")', detail: 'Adds a scene viewer. A second argument sets the script id.' },
+    { name: 'sprite', kind: 'call', insertText: 'sprite("${1:sprites/Hero}")', detail: 'Adds a sprite. A second argument sets the script id.' },
     { name: 'label', kind: 'call', insertText: 'label("${1:Hello}")', detail: 'Adds a label. A second argument sets the script id.' },
     { name: 'text', kind: 'call', insertText: 'text("${1}")', detail: 'Adds a text field. A second argument sets the script id.' },
     { name: 'collider', kind: 'call', insertText: 'collider("${1:square}")', detail: 'Adds a collider. "square" or "circle". A second argument sets the script id.' }
@@ -338,7 +364,8 @@ const componentClass: Record<MenuComponent['type'], typeof Component> = {
   textBlock: TextBlock,
   verticalFrame: VerticalFrame,
   horizontalFrame: HorizontalFrame,
-  gridFrame: GridFrame
+  gridFrame: GridFrame,
+  sprite: Sprite
 }
 
 const canvasClass = { menu: Menu, scene: Scene } as const
@@ -378,7 +405,7 @@ export function hasBox(component: MenuComponent): boolean {
 
 export function readEnabled(component: MenuComponent, override: { enabled?: boolean } | undefined): boolean {
   if (typeof override?.enabled === 'boolean') return override.enabled
-  if (component.type === 'button' || component.type === 'composite' || component.type === 'collider') return component.enabled
+  if (component.type === 'button' || component.type === 'composite' || component.type === 'collider' || component.type === 'sprite') return component.enabled
   return true
 }
 
@@ -490,7 +517,8 @@ const typeTitle: Record<MenuComponent['type'], string> = {
   textBlock: 'Text Block',
   verticalFrame: 'Vertical Frame',
   horizontalFrame: 'Horizontal Frame',
-  gridFrame: 'Grid Frame'
+  gridFrame: 'Grid Frame',
+  sprite: 'Sprite'
 }
 
 function blocksFrom(shared: ApiEntry[], own: ApiEntry[]): ApiBlock[] {

@@ -1,5 +1,5 @@
 {
-  "formatVersion": 3,
+  "formatVersion": 4,
   "id": "ba9110d7-36d3-4069-9e2f-fc8f177f001e",
   "name": "Test Scene",
   "width": 768,
@@ -7,7 +7,7 @@
   "gridSize": 32,
   "snapToGrid": true,
   "scriptId": null,
-  "script": "function onLoad()\nend\n\nfunction onUpdate(dt)\nend\n\nfunction onMouseDown()\n  local mousePos = self.getMousePosition()\n\n  local barrel = self.zfield.new.composite(\"Composites/Props/Barrel\")\n  barrel.x = mousePos.x\n  barrel.y = mousePos.y\n  barrel.z = barrel.y\nend",
+  "script": "function onLoad()\nend\n\n-- The walker paces back and forth. Click it to make it stand still.\nlocal heading = 1\n\nfunction onUpdate(dt)\nend\n\nfunction onMouseDown()\n  local mousePos = self.getMousePosition()\n\n  local barrel = self.zfield.new.composite(\"Composites/Props/Barrel\")\n  barrel.x = mousePos.x\n  barrel.y = mousePos.y\n  barrel.z = barrel.y\nend",
   "components": [
     {
       "id": "63eef3cc-d5f1-4c77-a256-245048aac121",
@@ -4351,6 +4351,266 @@
           "tilesetId": "aa694bd0-ee51-49dd-ab5a-bbcc1ef30942"
         }
       ]
+    },
+    {
+      "id": "fad17d93-bafc-464a-ba01-4446c3c2b2a4",
+      "name": "Stone Collider",
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "x": 512,
+      "y": 128,
+      "width": 32,
+      "height": 320,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "stone"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "0bd8c437-866d-426f-a257-7822ce0ab6b0",
+      "name": "Stone Collider",
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "x": 224,
+      "y": 416,
+      "width": 288,
+      "height": 32,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "stone"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "a2efe974-40ae-4468-89cf-597f9859102f",
+      "name": "Stone Collider",
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "x": 224,
+      "y": 448,
+      "width": 32,
+      "height": 224,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "stone"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "bc132e3c-5a35-40ef-b897-1c3450a0c2a5",
+      "name": "Grass Collider",
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 416,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "grass"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "66d89ec8-8830-4edb-8a95-3ee5b714a28c",
+      "name": "Grass Collider",
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "x": 256,
+      "y": 0,
+      "width": 512,
+      "height": 128,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "grass"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "29e3411c-ea3d-4dcf-8342-8129df4ca4e1",
+      "name": "Grass Collider",
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "x": 256,
+      "y": 128,
+      "width": 224,
+      "height": 64,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "grass"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "b13d5f90-6cf6-4e55-899f-01348570c9c8",
+      "name": "Grass Collider",
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "x": 544,
+      "y": 128,
+      "width": 224,
+      "height": 576,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "grass"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "6c733b38-db83-4771-95b9-a0d4d7674786",
+      "name": "Grass Collider",
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "x": 256,
+      "y": 448,
+      "width": 288,
+      "height": 256,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "grass"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ed8d9ca2-2034-43e0-b129-5ddfba1f9963",
+      "name": "Grass Collider",
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "x": 0,
+      "y": 416,
+      "width": 224,
+      "height": 288,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "grass"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "70bb5fe6-eabe-43b1-a736-523ef245227a",
+      "name": "Grass Collider",
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "x": 224,
+      "y": 672,
+      "width": 32,
+      "height": 32,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "grass"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "80fafe78-e10b-4da2-80bb-34bb48331d0c",
+      "name": "Grass Collider",
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "x": 320,
+      "y": 288,
+      "width": 96,
+      "height": 96,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "grass"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "4ac33477-f5ab-498b-80df-1eed4eeaa1e4",
+      "name": "Grass Collider",
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "x": 256,
+      "y": 384,
+      "width": 256,
+      "height": 32,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "grass"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ac01459b-bfb7-4388-9427-3414f7638b61",
+      "name": "Grass Collider",
+      "handle": "",
+      "scriptId": null,
+      "script": "",
+      "properties": {},
+      "tint": "#ffffff",
+      "visible": true,
+      "x": 480,
+      "y": 128,
+      "width": 32,
+      "height": 256,
+      "type": "collider",
+      "shape": "square",
+      "tags": [
+        "grass"
+      ],
+      "enabled": true
     }
   ],
   "type": "scene",

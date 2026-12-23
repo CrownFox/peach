@@ -1,0 +1,545 @@
+{
+  "formatVersion": 4,
+  "id": "e5ecf66b-7763-4063-854a-6342acef2567",
+  "type": "sprite",
+  "name": "Player",
+  "animations": [
+    {
+      "id": "dad3e997-cb39-4d95-b930-a5d21cb97c58",
+      "name": "Idle",
+      "width": 100,
+      "height": 100,
+      "originX": 50,
+      "originY": 57,
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "id": "44183bff-920d-4b67-a694-4eb9893a7cd1",
+          "pictureId": "1108c001-4bd1-471a-ad71-13989aa6ab34",
+          "x": 0,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "c6d2e066-cb92-4ab9-aacb-bb44469e4c27",
+          "pictureId": "1108c001-4bd1-471a-ad71-13989aa6ab34",
+          "x": 100,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "f2b2dfae-1b6c-480a-9f6a-e8674c3d25fd",
+          "pictureId": "1108c001-4bd1-471a-ad71-13989aa6ab34",
+          "x": 200,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "3c245eb1-8cdf-4b2c-bb03-4f4ff1bf49ce",
+          "pictureId": "1108c001-4bd1-471a-ad71-13989aa6ab34",
+          "x": 300,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "0ec185e5-5655-499d-b42e-689fd6ef683c",
+          "pictureId": "1108c001-4bd1-471a-ad71-13989aa6ab34",
+          "x": 400,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "fae44cd3-9da2-41d1-97d3-ad2a1fab74d1",
+          "pictureId": "1108c001-4bd1-471a-ad71-13989aa6ab34",
+          "x": 500,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ]
+    },
+    {
+      "id": "36c097c9-9f92-4647-8b0f-8fab37005761",
+      "name": "Walk",
+      "width": 100,
+      "height": 100,
+      "originX": 50,
+      "originY": 57,
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "id": "058c7237-2c19-48c4-ae37-0c2adec2bf4d",
+          "pictureId": "c8ed7055-b34d-4111-99af-ad8904e017e7",
+          "x": 0,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "8506c2dd-d3b3-44a2-aa7b-da3b7d8c1437",
+          "pictureId": "c8ed7055-b34d-4111-99af-ad8904e017e7",
+          "x": 100,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "8c93eb1d-4c6e-4180-a3f9-3b56c2cb0570",
+          "pictureId": "c8ed7055-b34d-4111-99af-ad8904e017e7",
+          "x": 200,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "96f9192d-6651-41a6-bdb3-01e2cef4d754",
+          "pictureId": "c8ed7055-b34d-4111-99af-ad8904e017e7",
+          "x": 300,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0,
+          "event": "Step"
+        },
+        {
+          "id": "8333d301-b792-4da0-b6db-55cfe175fe31",
+          "pictureId": "c8ed7055-b34d-4111-99af-ad8904e017e7",
+          "x": 400,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "fb6e036d-683c-472a-8e44-b9aa63b96b45",
+          "pictureId": "c8ed7055-b34d-4111-99af-ad8904e017e7",
+          "x": 500,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "25767ec4-69d0-4520-b712-7a9589baf3a1",
+          "pictureId": "c8ed7055-b34d-4111-99af-ad8904e017e7",
+          "x": 600,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "02b2f432-e1f5-42c4-b017-212a84b28784",
+          "pictureId": "c8ed7055-b34d-4111-99af-ad8904e017e7",
+          "x": 700,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0,
+          "event": "Step"
+        }
+      ]
+    },
+    {
+      "id": "32605a29-ec24-4fcf-b3ec-3c53c10a9cb1",
+      "name": "Attack",
+      "width": 100,
+      "height": 100,
+      "originX": 50,
+      "originY": 57,
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "id": "42425381-ef7c-4e78-9fd5-09a927d2c11a",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 0,
+          "y": 200,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "b7ac3b91-bdc9-4013-9023-c901488315cc",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 100,
+          "y": 200,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "4cad3643-fcfd-4cd5-80fe-6fb1c002c686",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 200,
+          "y": 200,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "374af3be-02ff-431f-a5f9-44194298f6c1",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 300,
+          "y": 200,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "764e027d-42a6-4224-8662-06e5c6c51d32",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 400,
+          "y": 200,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "6cd357a1-56cd-4dc3-9e80-9f328ab99cfa",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 500,
+          "y": 200,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ]
+    },
+    {
+      "id": "60c717ba-e526-4234-bb4d-8289a84d09c4",
+      "name": "Attack 2",
+      "width": 100,
+      "height": 100,
+      "originX": 50,
+      "originY": 57,
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "id": "50e41903-a792-4e01-8bdb-ebb7053638af",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 0,
+          "y": 300,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "cdb5c5a2-6df7-4158-a28f-15b9a2a4f91f",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 100,
+          "y": 300,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "c9cc6742-bd64-42de-aa5c-7dd1a5c5ecf8",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 200,
+          "y": 300,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "0764ad23-fbf2-4475-9052-dc7a0e14822b",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 300,
+          "y": 300,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "1bc6c4e0-a90a-49b4-be01-50ee648be1ea",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 400,
+          "y": 300,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "4ff7cdae-fc62-461e-8abc-70e080918feb",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 500,
+          "y": 300,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ]
+    },
+    {
+      "id": "8ea0959e-5a5c-4df4-9b96-ddf2000a3519",
+      "name": "Bow",
+      "width": 100,
+      "height": 100,
+      "originX": 50,
+      "originY": 57,
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "id": "1a61778e-fde1-418e-bc81-d13c1ecaf62f",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 0,
+          "y": 400,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "9979b4a4-637c-4b6a-a83e-6a738d5627c7",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 100,
+          "y": 400,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "a0df52ec-2f47-4d47-bf9e-6376a769e740",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 200,
+          "y": 400,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "2c3d3f01-8bb7-4220-90ff-00fa7cd1d952",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 300,
+          "y": 400,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "28ecb067-0246-4fc2-a68b-8549ee4018cd",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 400,
+          "y": 400,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "39b7a105-d407-4410-be89-2d8130d7911e",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 500,
+          "y": 400,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "409b6073-6854-4379-9d2d-5720faedea72",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 600,
+          "y": 400,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "e3f6bd2f-c4d9-455e-a994-498b34e5ad2d",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 700,
+          "y": 400,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "75cc8a9a-ef75-4732-92c4-0a7945407859",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 800,
+          "y": 400,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ]
+    },
+    {
+      "id": "7ed892ee-cdc8-4644-a550-1cf6fada771a",
+      "name": "Hurt",
+      "width": 100,
+      "height": 100,
+      "originX": 50,
+      "originY": 57,
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "id": "b982e226-76df-4d98-a93e-4364866a6bac",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 0,
+          "y": 500,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "c0f41f18-fc61-4675-96c6-b442ed6cc5b4",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 100,
+          "y": 500,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "1134c90d-666e-4764-b373-88dfcfa8da47",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 200,
+          "y": 500,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "02782a29-0684-41b0-bb6b-dc0bceb0bc0c",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 300,
+          "y": 500,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ]
+    },
+    {
+      "id": "83ce656a-35b9-428f-b5e1-9f9b66bd8e76",
+      "name": "Death",
+      "width": 100,
+      "height": 100,
+      "originX": 50,
+      "originY": 57,
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "id": "07d8052b-b7de-41b3-a9d5-2b81cd0db169",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 0,
+          "y": 600,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "e507cf48-4436-4979-be1c-dc7a0c6e6e6f",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 100,
+          "y": 600,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "a02b2e2d-19df-49dc-aae3-694b04a224f3",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 200,
+          "y": 600,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "6de7d4b4-faa1-4a46-a6ab-a23e682cb2c7",
+          "pictureId": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+          "x": 300,
+          "y": 600,
+          "width": 100,
+          "height": 100,
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ]
+    }
+  ],
+  "defaultAnimationId": "dad3e997-cb39-4d95-b930-a5d21cb97c58",
+  "pictures": [
+    {
+      "id": "1108c001-4bd1-471a-ad71-13989aa6ab34",
+      "file": "Sprites/Soldier_Idle.png",
+      "width": 600,
+      "height": 100
+    },
+    {
+      "id": "c8ed7055-b34d-4111-99af-ad8904e017e7",
+      "file": "Sprites/Soldier_Walk.png",
+      "width": 800,
+      "height": 100
+    },
+    {
+      "id": "a2da3f71-53ca-44fc-9ad8-08373caf68c7",
+      "file": "Sprites/Soldier.png",
+      "width": 900,
+      "height": 700
+    }
+  ]
+}

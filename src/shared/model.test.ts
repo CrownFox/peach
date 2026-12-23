@@ -594,7 +594,7 @@ describe('documents', () => {
 
   it('reads a game title, author, and icon from project data', () => {
     expect(parseMeta({ name: 'Peach', author: 'Ada', icon: 'game-icon.png', entryMenuId: 'menu' }, 'Folder')).toEqual({
-      formatVersion: 3,
+      formatVersion: 4,
       name: 'Peach',
       author: 'Ada',
       icon: 'game-icon.png',

@@ -244,7 +244,9 @@ export class PlaySession {
     this.tickAudio(elapsedMs)
     this.advanceText(elapsedMs)
     const top = this.modals.at(-1) ?? this.frames[this.index]
-    if (top) this.host?.advanceUpdate(top, elapsedMs)
+    if (top && this.host?.advanceSprites(top, elapsedMs)) this.onChange()
+    // A sprite event can open another menu, which starts updating on the next tick.
+    if (top && top === (this.modals.at(-1) ?? this.frames[this.index])) this.host?.advanceUpdate(top, elapsedMs)
     this.syncHover()
   }
 

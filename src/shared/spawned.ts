@@ -7,7 +7,7 @@ import type { Asset, MenuComponent, SceneAsset } from './types'
 
 export type AddedMap = Record<string, MenuComponent[]>
 
-export const spawnKinds = ['composite', 'image', 'button', 'panel', 'scene', 'label', 'text', 'collider'] as const
+export const spawnKinds = ['composite', 'image', 'button', 'panel', 'scene', 'sprite', 'label', 'text', 'collider'] as const
 
 export type SpawnKind = (typeof spawnKinds)[number]
 
@@ -90,7 +90,8 @@ const pathKind = {
   image: 'image',
   button: 'button',
   panel: 'panel',
-  scene: 'scene'
+  scene: 'scene',
+  sprite: 'sprite'
 } as const
 
 export function buildSpawned(kind: SpawnKind, request: SpawnRequest, siblings: readonly MenuComponent[], assets: Iterable<Asset>): MenuComponent {
@@ -133,6 +134,7 @@ export function buildSpawned(kind: SpawnKind, request: SpawnRequest, siblings: r
   if (component.type === 'image' && asset.type === 'image') component.imageId = asset.id
   if (component.type === 'button' && asset.type === 'button') component.buttonId = asset.id
   if (component.type === 'panel' && asset.type === 'panel') component.panelId = asset.id
+  if (component.type === 'sprite' && asset.type === 'sprite') component.spriteId = asset.id
   if (component.type === 'sceneViewer' && asset.type === 'scene') {
     component.sceneId = asset.id
     fitScene(component, asset)

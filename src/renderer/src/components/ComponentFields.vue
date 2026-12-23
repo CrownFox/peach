@@ -112,7 +112,7 @@ function setTextRate(event: Event): void {
 
 function setPanel(id: string | null): void {
   patch((component) => {
-    if (component.type === 'image' || component.type === 'button' || component.type === 'composite' || component.type === 'sceneViewer' || component.type === 'tile' || component.type === 'tilemap' || component.type === 'collider' || component.type === 'zField') return
+    if (component.type === 'sprite' || component.type === 'image' || component.type === 'button' || component.type === 'composite' || component.type === 'sceneViewer' || component.type === 'tile' || component.type === 'tilemap' || component.type === 'collider' || component.type === 'zField') return
     component.panelId = id
     if (component.type === 'panel' && id) applyIntrinsicSize(component, project.assets)
   })
@@ -295,7 +295,7 @@ function toggleSelected(id: string, event: Event): void {
 
 <template>
   <AssetSelect
-    v-if="component.type !== 'image' && component.type !== 'button' && component.type !== 'composite' && component.type !== 'sceneViewer' && component.type !== 'tile' && component.type !== 'tilemap' && component.type !== 'collider' && component.type !== 'zField'"
+    v-if="component.type !== 'sprite' && component.type !== 'image' && component.type !== 'button' && component.type !== 'composite' && component.type !== 'sceneViewer' && component.type !== 'tile' && component.type !== 'tilemap' && component.type !== 'collider' && component.type !== 'zField'"
     label="Panel"
     type="panel"
     clearable

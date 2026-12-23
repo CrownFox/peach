@@ -15,7 +15,9 @@
     "Images",
     "Images/Map",
     "Composites/Map",
-    "Books/Maps"
+    "Books/Maps",
+    "Sprites",
+    "Audio/SFX"
   ],
   "windows": [
     {
@@ -24,7 +26,7 @@
       "y": -160,
       "width": 704,
       "height": 960,
-      "z": 934
+      "z": 972
     },
     {
       "assetId": "10b011cc-84a9-4b67-9c55-b99529c7030c",
@@ -169,77 +171,71 @@
       "width": 440,
       "height": 520,
       "z": 949
+    },
+    {
+      "assetId": "718262dc-60d9-47b0-917a-da67483398c6",
+      "x": 448,
+      "y": 1376,
+      "width": 440,
+      "height": 520,
+      "z": 956
+    },
+    {
+      "assetId": "f2cc8811-ae1c-4c38-b448-8dac6dcebf6d",
+      "x": 1184,
+      "y": -160,
+      "width": 440,
+      "height": 520,
+      "z": 961
+    },
+    {
+      "assetId": "290e36c8-655d-4edf-8d19-a774d8c2a913",
+      "x": 1184,
+      "y": 384,
+      "width": 440,
+      "height": 520,
+      "z": 969
     }
   ],
   "editorGrid": 32,
   "editorSnap": true,
-  "openMenuIds": [
-    "579a6628-8928-4fd7-9b87-901bb30c8cda",
-    "15281534-5343-4033-8275-a49467806186",
-    "817c03b6-e560-4f68-81ef-e2592dea3bc5",
-    "fc4babfb-9a71-4688-a78a-a6cfe32033cf"
-  ],
+  "openMenuIds": [],
   "openCompositeIds": [
-    "5089f2ad-4b3f-4954-8a4e-0cbc4d8266f4",
-    "c4ca5495-d74d-4135-94ab-7e3b39b4c21b",
-    "8aabd5e5-9828-4a88-ab7e-1f3bb8139225"
+    "c01d48f5-86fa-4d55-83fb-3e4ddcf69c83",
+    "110149d7-494a-4582-b7d5-6ab10abd921b"
   ],
   "openSceneIds": [
-    "ba9110d7-36d3-4069-9e2f-fc8f177f001e",
-    "65db534b-ba13-4b61-a7a5-93a1b02225b2"
+    "ba9110d7-36d3-4069-9e2f-fc8f177f001e"
   ],
   "openCollectionIds": [],
-  "openBookIds": [
-    "56200192-4b93-44cd-bcf9-60494f88bd57"
+  "openBookIds": [],
+  "openSpriteIds": [
+    "e5ecf66b-7763-4063-854a-6342acef2567"
   ],
   "openPageTabs": [],
   "openScriptTabs": [
-    "component:5089f2ad-4b3f-4954-8a4e-0cbc4d8266f4:201fedf0-1d55-4153-b03c-4dde25c66610",
-    "menu:fc4babfb-9a71-4688-a78a-a6cfe32033cf",
-    "asset:e6c20378-3333-48ce-80f7-076d87536ec9",
-    "asset:aa664bfb-a23f-4d84-93e3-abfe1e71b4f3",
-    "menu:817c03b6-e560-4f68-81ef-e2592dea3bc5",
-    "composite:5089f2ad-4b3f-4954-8a4e-0cbc4d8266f4",
-    "composite:c4ca5495-d74d-4135-94ab-7e3b39b4c21b"
+    "composite:110149d7-494a-4582-b7d5-6ab10abd921b",
+    "component:110149d7-494a-4582-b7d5-6ab10abd921b:8c3370c4-97eb-43fe-b22d-5988677ac5d1",
+    "scene:ba9110d7-36d3-4069-9e2f-fc8f177f001e"
   ],
   "tabOrder": [
-    "menu:579a6628-8928-4fd7-9b87-901bb30c8cda",
-    "menu:15281534-5343-4033-8275-a49467806186",
+    "sprite:e5ecf66b-7763-4063-854a-6342acef2567",
     "scene:ba9110d7-36d3-4069-9e2f-fc8f177f001e",
-    "menu:817c03b6-e560-4f68-81ef-e2592dea3bc5",
-    "composite:5089f2ad-4b3f-4954-8a4e-0cbc4d8266f4",
-    "script:component:5089f2ad-4b3f-4954-8a4e-0cbc4d8266f4:201fedf0-1d55-4153-b03c-4dde25c66610",
-    "menu:fc4babfb-9a71-4688-a78a-a6cfe32033cf",
-    "script:menu:fc4babfb-9a71-4688-a78a-a6cfe32033cf",
-    "script:asset:e6c20378-3333-48ce-80f7-076d87536ec9",
-    "script:asset:aa664bfb-a23f-4d84-93e3-abfe1e71b4f3",
-    "book:56200192-4b93-44cd-bcf9-60494f88bd57",
-    "script:menu:817c03b6-e560-4f68-81ef-e2592dea3bc5",
-    "script:composite:5089f2ad-4b3f-4954-8a4e-0cbc4d8266f4",
-    "scene:65db534b-ba13-4b61-a7a5-93a1b02225b2",
-    "composite:c4ca5495-d74d-4135-94ab-7e3b39b4c21b",
-    "composite:8aabd5e5-9828-4a88-ab7e-1f3bb8139225",
-    "script:composite:c4ca5495-d74d-4135-94ab-7e3b39b4c21b"
+    "composite:c01d48f5-86fa-4d55-83fb-3e4ddcf69c83",
+    "composite:110149d7-494a-4582-b7d5-6ab10abd921b",
+    "script:composite:110149d7-494a-4582-b7d5-6ab10abd921b",
+    "script:component:110149d7-494a-4582-b7d5-6ab10abd921b:8c3370c4-97eb-43fe-b22d-5988677ac5d1",
+    "script:scene:ba9110d7-36d3-4069-9e2f-fc8f177f001e"
   ],
   "tabHistory": [
-    "menu:579a6628-8928-4fd7-9b87-901bb30c8cda",
+    "sprite:e5ecf66b-7763-4063-854a-6342acef2567",
+    "composite:c01d48f5-86fa-4d55-83fb-3e4ddcf69c83",
+    "script:component:110149d7-494a-4582-b7d5-6ab10abd921b:8c3370c4-97eb-43fe-b22d-5988677ac5d1",
+    "script:composite:110149d7-494a-4582-b7d5-6ab10abd921b",
     "editor",
-    "composite:8aabd5e5-9828-4a88-ab7e-1f3bb8139225",
-    "script:asset:e6c20378-3333-48ce-80f7-076d87536ec9",
-    "script:asset:aa664bfb-a23f-4d84-93e3-abfe1e71b4f3",
-    "book:56200192-4b93-44cd-bcf9-60494f88bd57",
-    "scene:ba9110d7-36d3-4069-9e2f-fc8f177f001e",
-    "menu:15281534-5343-4033-8275-a49467806186",
-    "menu:817c03b6-e560-4f68-81ef-e2592dea3bc5",
-    "menu:fc4babfb-9a71-4688-a78a-a6cfe32033cf",
-    "script:menu:fc4babfb-9a71-4688-a78a-a6cfe32033cf",
-    "composite:c4ca5495-d74d-4135-94ab-7e3b39b4c21b",
-    "composite:5089f2ad-4b3f-4954-8a4e-0cbc4d8266f4",
-    "script:component:5089f2ad-4b3f-4954-8a4e-0cbc4d8266f4:201fedf0-1d55-4153-b03c-4dde25c66610",
-    "game",
-    "scene:65db534b-ba13-4b61-a7a5-93a1b02225b2",
-    "script:composite:5089f2ad-4b3f-4954-8a4e-0cbc4d8266f4",
-    "script:menu:817c03b6-e560-4f68-81ef-e2592dea3bc5"
+    "composite:110149d7-494a-4582-b7d5-6ab10abd921b",
+    "script:scene:ba9110d7-36d3-4069-9e2f-fc8f177f001e",
+    "game"
   ],
-  "activeTab": "script:composite:c4ca5495-d74d-4135-94ab-7e3b39b4c21b"
+  "activeTab": "scene:ba9110d7-36d3-4069-9e2f-fc8f177f001e"
 }

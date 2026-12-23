@@ -14,10 +14,11 @@ import {
   importGameIcon,
   importAudio,
   importImage,
+  importSpritePictures,
   moveNode,
   readProject,
   renameNode,
-  saveAsset,
+  saveEditedAsset,
   saveMeta,
   saveWorkspace
 } from './projectFiles'
@@ -129,6 +130,23 @@ ipcMain.handle('dialog:image', async () => {
   return result.canceled ? null : result.filePaths[0]
 })
 
+ipcMain.handle('dialog:spriteImages', async () => {
+  const result = await dialog.showOpenDialog({
+    properties: ['openFile', 'multiSelections'],
+    filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }]
+  })
+  if (result.canceled) return []
+  const order = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+  const files = [...result.filePaths].sort((left, right) => order.compare(path.basename(left), path.basename(right)))
+  return Promise.all(
+    files.map(async (file) => {
+      const extension = path.extname(file).slice(1).toLowerCase()
+      const type = extension === 'jpg' ? 'jpeg' : extension
+      return { path: file, name: path.basename(file), url: `data:image/${type};base64,${(await readFile(file)).toString('base64')}` }
+    })
+  )
+})
+
 ipcMain.handle('dialog:audio', async () => {
   const result = await dialog.showOpenDialog({
     properties: ['openFile'],
@@ -186,8 +204,8 @@ ipcMain.handle('project:createFolder', (_event, projectDir: string, parentRelati
   createFolder(projectDir, parentRelative)
 )
 
-ipcMain.handle('project:createAsset', (_event, projectDir: string, parentRelative: string, type: AssetType) =>
-  createAssetFile(projectDir, parentRelative, type)
+ipcMain.handle('project:createAsset', (_event, projectDir: string, parentRelative: string, type: AssetType, name?: string) =>
+  createAssetFile(projectDir, parentRelative, type, name)
 )
 
 ipcMain.handle('project:rename', (_event, projectDir: string, relativePath: string, nextName: string) =>
@@ -206,7 +224,7 @@ ipcMain.handle('project:delete', (_event, projectDir: string, relativePath: stri
   deleteNode(projectDir, relativePath)
 )
 
-ipcMain.handle('project:saveAsset', (_event, projectDir: string, asset: Asset) => saveAsset(projectDir, asset))
+ipcMain.handle('project:saveAsset', (_event, projectDir: string, asset: Asset) => saveEditedAsset(projectDir, asset))
 
 ipcMain.handle('project:saveMeta', async (_event, projectDir: string, meta: ProjectSnapshot['meta']) => {
   await saveMeta(projectDir, meta)
@@ -219,6 +237,10 @@ ipcMain.handle('project:saveWorkspace', (_event, projectDir: string, workspace: 
 
 ipcMain.handle('project:importImage', (_event, projectDir: string, relativePath: string, sourcePath: string) =>
   importImage(projectDir, relativePath, sourcePath)
+)
+
+ipcMain.handle('project:importSpritePictures', (_event, projectDir: string, relativePath: string, sourcePaths: string[]) =>
+  importSpritePictures(projectDir, relativePath, sourcePaths)
 )
 
 ipcMain.handle('project:importAudio', (_event, projectDir: string, relativePath: string, sourcePath: string) =>

@@ -1,3 +1,4 @@
+import { startingAnimation } from './sprites'
 import type { Asset, MenuComponent } from './types'
 
 function imageSize(assets: Iterable<Asset>, id: string | null): { width: number; height: number } | null {
@@ -31,6 +32,13 @@ export function intrinsicSize(component: MenuComponent, assets: Iterable<Asset>)
       if (asset.type === 'tileset' && asset.id === component.tilesetId && asset.tileWidth > 0 && asset.tileHeight > 0) {
         return { width: asset.tileWidth, height: asset.tileHeight }
       }
+    }
+  }
+  if (component.type === 'sprite') {
+    for (const asset of assets) {
+      if (asset.type !== 'sprite' || asset.id !== component.spriteId) continue
+      const animation = startingAnimation(asset, component.animationId)
+      if (animation && animation.width > 0 && animation.height > 0) return { width: animation.width, height: animation.height }
     }
   }
   if (component.type === 'composite') {

@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia'
 import { doodadScripts } from '@shared/books'
 import { createMenuComponent, duplicateMenuComponent } from '@shared/assets'
+import { createId } from '@shared/ids'
+import { rescaleSpriteComponents } from '@shared/spritePlay'
+import { importSpriteFrames, type FitChoices, type FrameSource, type SpriteImportTarget } from '@shared/sprites'
 import { isFrame, isGrid, nextCell } from '@shared/frameLayout'
 import { canvasComponents, enclosingFrame, findComponent, placeInCanvas, type LayerPlace } from '@shared/zField'
 import { componentScriptTemplate } from '@shared/componentScript'
@@ -9,7 +12,7 @@ import { buildTree, expandFolderPath } from '@shared/tree'
 import { setGlobalInputStyle } from '@shared/inputStyle'
 import { editorTabIds, moveTab, reconcileTabs, rememberActive, tabAfterClose, withTabOpened, withoutTabs } from '@shared/editorShortcuts'
 import { defaultWorkspace, GAME_PROPERTIES_WINDOW, INPUT_STYLE_WINDOW } from '@shared/workspace'
-import type { Asset, AssetType, MenuComponent, PageInputStyle, ProjectSnapshot, WorkspaceWindow } from '@shared/types'
+import type { Asset, AssetType, MenuComponent, PageInputStyle, ProjectSnapshot, SpriteAsset, SpritePicture, WorkspaceWindow } from '@shared/types'
 import { isCanvas, isMenu } from '@shared/types'
 import { ipcError } from '@/ipcError'
 import { usePlayStore } from './play'
@@ -262,6 +265,7 @@ export const useProjectStore = defineStore('project', {
       else if (asset.type === 'book') this.openListedTab(this.workspace.openBookIds, id, `book:${id}`)
       else if (asset.type === 'composite') this.openListedTab(this.workspace.openCompositeIds, id, `composite:${id}`)
       else if (asset.type === 'scene') this.openListedTab(this.workspace.openSceneIds, id, `scene:${id}`)
+      else if (asset.type === 'sprite') this.openListedTab(this.workspace.openSpriteIds, id, `sprite:${id}`)
       else if (asset.type === 'script' || asset.type === 'mixin') this.openScriptTab(`asset:${id}`)
       else {
         const wide = asset.type === 'button' || asset.type === 'panel' || asset.type === 'tileset'
@@ -546,6 +550,79 @@ export const useProjectStore = defineStore('project', {
           useSessionStore().selectedComponentId = null
         }
       }
+    },
+    closeSprite(id: string) {
+      const before = editorTabIds(this.workspace)
+      this.workspace.openSpriteIds = this.workspace.openSpriteIds.filter((spriteId) => spriteId !== id)
+      this.finishClose(before, [`sprite:${id}`])
+    },
+    /** Applies a sprite change and keeps every placed copy of it the same size on screen. */
+    patchSprite(id: string, recipe: (sprite: SpriteAsset) => SpriteAsset) {
+      const index = this.assets.findIndex((asset) => asset.id === id)
+      const current = this.assets[index]
+      if (current?.type !== 'sprite') return
+      const before = cloneData(current)
+      const next = cloneData(recipe(cloneData(current)))
+      if (JSON.stringify(next) === JSON.stringify(before)) return
+      this.assets[index] = next
+      this.scheduleAssetSave(id)
+      for (let position = 0; position < this.assets.length; position += 1) {
+        const canvas = this.assets[position]
+        if (!canvas || !isCanvas(canvas)) continue
+        const copy = cloneData(canvas)
+        if (!rescaleSpriteComponents(copy.components, before, next)) continue
+        this.assets[position] = copy
+        this.scheduleAssetSave(copy.id)
+      }
+    },
+    /** Copies the chosen pictures beside the sprite and adds their frames. */
+    async importSprite(options: {
+      target: { kind: 'tree'; folder: string; name: string } | ({ spriteId: string } & SpriteImportTarget)
+      pictures: { id: string; path: string; width: number; height: number }[]
+      groups: FrameSource[][]
+      choices: FitChoices
+    }) {
+      await this.structural(async () => {
+        const target = options.target
+        let spriteId: string
+        if (target.kind === 'tree') {
+          this.expandFolder(target.folder)
+          const result = await window.peach.createAsset(this.requireDir(), target.folder, 'sprite', target.name)
+          this.applySnapshot(result.snapshot, false, target.folder)
+          if (!result.createdId) return
+          spriteId = result.createdId
+          useSessionStore().selectedTreePath = result.createdPath ?? target.folder
+        } else spriteId = target.spriteId
+        const sprite = this.asset(spriteId)
+        if (sprite?.type !== 'sprite') return
+        const files = await window.peach.importSpritePictures(
+          this.requireDir(),
+          sprite.relativePath,
+          options.pictures.map((picture) => picture.path)
+        )
+        const pictures: SpritePicture[] = options.pictures.map((picture, index) => ({
+          id: picture.id,
+          file: files[index] ?? '',
+          width: picture.width,
+          height: picture.height
+        }))
+        let received: string | null = null
+        this.patchSprite(spriteId, (current) => {
+          const imported = importSpriteFrames(
+            current,
+            pictures,
+            options.groups,
+            target.kind === 'tree' ? { kind: 'animations' } : target,
+            options.choices,
+            createId
+          )
+          received = imported.animationId
+          return imported.sprite
+        })
+        if (received) useSessionStore().spriteAnimation = { spriteId, animationId: received }
+        await this.flushAsset(spriteId)
+        this.openAsset(spriteId)
+      })
     },
     closeCollection(id: string) {
       const before = editorTabIds(this.workspace)

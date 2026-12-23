@@ -245,6 +245,7 @@ function run(input: ShortcutInput, event: KeyboardEvent | null): void {
     else if (target.kind === 'scene') project.closeScene(target.id)
     else if (target.kind === 'collection') project.closeCollection(target.id)
     else if (target.kind === 'book') project.closeBook(target.id)
+    else if (target.kind === 'sprite') project.closeSprite(target.id)
     else if (target.kind === 'script') project.closeScriptTab(target.key)
     else project.closePage(target.key)
     return

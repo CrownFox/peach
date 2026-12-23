@@ -96,3 +96,32 @@ export function fitBounds(
 export function actualSize(view: CanvasView, viewWidth: number, viewHeight: number): CanvasView {
   return zoomAt(view, viewWidth / 2, viewHeight / 2, 1)
 }
+
+type Area = { x: number; y: number; width: number; height: number }
+
+/**
+ * Where a world rectangle lands on the stage. Chrome drawn above the canvas with this
+ * (outlines, handles, guides) keeps its size on screen at every zoom.
+ */
+export function worldToClient(view: CanvasView, rect: Area): Area {
+  return {
+    x: view.panX + rect.x * view.zoom,
+    y: view.panY + rect.y * view.zoom,
+    width: rect.width * view.zoom,
+    height: rect.height * view.zoom
+  }
+}
+
+/** SVG path for the lines of a grid laid over `rect`, in stage pixels. */
+export function gridPath(view: CanvasView, rect: Area, cellWidth: number, cellHeight: number): string {
+  if (!(cellWidth > 0) || !(cellHeight > 0) || !(rect.width > 0) || !(rect.height > 0)) return ''
+  const box = worldToClient(view, rect)
+  const lines: string[] = []
+  for (let column = 0; column <= Math.floor(rect.width / cellWidth + 1e-6); column += 1) {
+    lines.push(`M${box.x + column * cellWidth * view.zoom} ${box.y}v${box.height}`)
+  }
+  for (let row = 0; row <= Math.floor(rect.height / cellHeight + 1e-6); row += 1) {
+    lines.push(`M${box.x} ${box.y + row * cellHeight * view.zoom}h${box.width}`)
+  }
+  return lines.join('')
+}

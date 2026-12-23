@@ -28,7 +28,7 @@ export type ScriptHints = {
   globals?: string[]
 }
 
-export type PathKind = 'menu' | 'button' | 'image' | 'audio' | 'panel' | 'collection' | 'book' | 'composite' | 'scene' | 'tileset' | 'page'
+export type PathKind = 'menu' | 'button' | 'image' | 'audio' | 'panel' | 'collection' | 'book' | 'composite' | 'scene' | 'tileset' | 'sprite' | 'page'
 
 export type PathCatalog = Record<PathKind, readonly string[]>
 
@@ -40,7 +40,7 @@ export type Suggestion = {
 }
 
 const componentTypes = [
-  'button', 'image', 'panel', 'label', 'meter', 'text', 'textarea', 'toggle', 'toggleGroup', 'slider', 'dropdown',
+  'button', 'image', 'sprite', 'panel', 'label', 'meter', 'text', 'textarea', 'toggle', 'toggleGroup', 'slider', 'dropdown',
   'pageViewer', 'composite', 'sceneViewer', 'tile', 'tilemap', 'collider', 'zField', 'textBlock', 'verticalFrame', 'horizontalFrame', 'gridFrame'
 ] as const satisfies readonly MenuComponent['type'][]
 
@@ -60,7 +60,11 @@ const globals: Suggestion[] = [
   { label: 'onLoad', insertText: 'onLoad', kind: 'function', detail: 'Called when this menu, scene, composite, or component opens' },
   { label: 'onShow', insertText: 'onShow', kind: 'function', detail: 'Called when a scene or composite is shown on this visit' },
   { label: 'onUpdate', insertText: 'onUpdate', kind: 'function', detail: 'Called every frame while a menu, scene, or composite is on screen' },
-  { label: 'onInteract', insertText: 'onInteract', kind: 'function', detail: 'Called when a button or image is clicked' },
+  { label: 'onInteract', insertText: 'onInteract', kind: 'function', detail: 'Called when a button, image, or sprite is clicked' },
+  { label: 'onFrame', insertText: 'onFrame', kind: 'function', detail: 'Called for each frame a sprite reaches' },
+  { label: 'onFrameEvent', insertText: 'onFrameEvent', kind: 'function', detail: 'Called when a sprite reaches a frame that has an event' },
+  { label: 'onLoop', insertText: 'onLoop', kind: 'function', detail: 'Called when a looping sprite animation starts over' },
+  { label: 'onFinish', insertText: 'onFinish', kind: 'function', detail: 'Called when a sprite animation with loop off ends' },
   { label: 'onChange', insertText: 'onChange', kind: 'function', detail: 'Called when the player edits an input' },
   { label: 'onMouseDown', insertText: 'onMouseDown', kind: 'function', detail: 'Called when the pointer presses this component or canvas' },
   { label: 'onMouseUp', insertText: 'onMouseUp', kind: 'function', detail: 'Called when the pointer is released over this component or canvas' },

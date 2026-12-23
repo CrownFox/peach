@@ -9,6 +9,7 @@ import { boxIntersects, clipInset, sceneById, sceneNodeId, viewerCamera, viewerS
 import { imageForTileset, mapSize, pruneCells, tileDraws, tilemapCellSize, tilemapDraws, tileSheet, tilesetFor, type TileStamp } from './tiles'
 import { childCell, isFrame, layoutFrame, type LayoutItem } from './frameLayout'
 import { canvasList, type AddedMap } from './spawned'
+import { frameAnchor, spriteBox, spriteStamps, spriteView } from './spritePlay'
 import { orderZChildren } from './zField'
 import type { Asset, ButtonAsset, ButtonSlices, CanvasAsset, FrameComponent, ImageAsset, LabelAlignX, LabelAlignY, MenuComponent, PageInputStyle, PanelAsset, ScrollEdge, SliceFill } from './types'
 
@@ -308,7 +309,7 @@ function expand(
     }
     const id = instanceId(parent, component.id)
     const placed = options?.overrides?.[id]
-    const span = componentSpan(component, placed)
+    const span = component.type === 'sprite' ? spriteBox(component, placed, componentSpan(component, placed), assets.values()) : componentSpan(component, placed)
     const signed = camera
       ? {
           x: camera.view.x + (span.x - camera.viewX) * camera.menuPerScene,
@@ -438,6 +439,7 @@ function expand(
         const place = laid.places.find((item) => item.id === child.id)
         if (!place) continue
         const childId = instanceId(id, child.id)
+        const anchor = frameAnchor(child, options?.overrides?.[childId], place, assets.values())
         expand(
           [child],
           childRoot.width,
@@ -455,7 +457,7 @@ function expand(
             ...options,
             overrides: {
               ...options?.overrides,
-              [childId]: { ...options?.overrides?.[childId], x: place.x, y: place.y, width: place.width, height: place.height }
+              [childId]: { ...options?.overrides?.[childId], x: anchor.x, y: anchor.y, width: place.width, height: place.height }
             }
           },
           childNodes,
@@ -588,6 +590,7 @@ function componentNode(
   boxHeight: number
 ): SceneNode {
   const override = options?.overrides?.[frame.id]
+  if (component.type === 'sprite') return spriteNode(frame, component, override, assets, options)
   if (component.type === 'composite') {
     const node = emptyNode(frame, 'label')
     noteMissing(node, 'Composite', options)
@@ -701,6 +704,31 @@ function componentNode(
   const label = component.options.find((option) => option.id === selected)?.label ?? ''
   node.text = styledText(label, component, 'left', 'center', boxHeight)
   node.control = { kind: 'dropdown', value: selected, options: component.options.map(choice) }
+  return node
+}
+
+/** A sprite draws like an image, from the cells of its current frame. */
+function spriteNode(
+  frame: { id: string; name: string; x: number; y: number; width: number; height: number },
+  component: Extract<MenuComponent, { type: 'sprite' }>,
+  override: ComponentOverride | undefined,
+  assets: Map<string, Asset>,
+  options: SceneOptions | undefined
+): SceneNode {
+  const node = emptyNode(frame, 'image')
+  const view = spriteView(component, override, assets.values())
+  if (!view) {
+    noteMissing(node, referenced(component.spriteId, override?.spriteRef ?? undefined) ? 'Missing sprite' : 'No sprite', options)
+    return node
+  }
+  const drawing = view.animation ? spriteStamps(view.sprite, view.animation, view.frame) : null
+  if (!drawing) {
+    noteMissing(node, 'No frames', options)
+    return node
+  }
+  node.imagePath = drawing.imagePath
+  node.sheet = drawing.stamps
+  node.crisp = true
   return node
 }
 

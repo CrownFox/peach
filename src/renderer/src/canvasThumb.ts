@@ -1,6 +1,8 @@
 import { reactive } from 'vue'
 import { buildScene, nineSliceLayout, snapNineSlice, type SceneNode } from '@shared/scene'
-import { isCanvas, type Asset, type CanvasAsset } from '@shared/types'
+import { startingAnimation } from '@shared/sprites'
+import { spriteStamps } from '@shared/spritePlay'
+import { isCanvas, type Asset, type CanvasAsset, type SpriteAsset } from '@shared/types'
 import type { PageDisplay } from '@shared/books'
 import { fileUrl, thumbnailFile } from './thumbs'
 
@@ -23,12 +25,56 @@ export function thumbnailUrl(assets: Asset[], id: string | null): string {
   if (file) return fileUrl(file)
   if (!id) return ''
   const asset = assets.find((item) => item.id === id)
+  if (asset?.type === 'sprite') return spriteThumbUrl(asset)
   if (!asset || !isCanvas(asset)) return ''
   const stamp = canvasThumbStamp(asset, assets)
   const slot = slots[id]
   if (slot?.stamp === stamp) return slot.url
   if (wanted.get(id) !== stamp) schedule(asset, assets, stamp)
   return ''
+}
+
+/** The first frame of the default animation. */
+function spriteThumbUrl(sprite: SpriteAsset): string {
+  const animation = startingAnimation(sprite)
+  const drawing = animation ? spriteStamps(sprite, animation, 0) : null
+  if (!animation || !drawing) return ''
+  const stamp = hash(`${animation.width}x${animation.height}:${JSON.stringify(drawing.stamps)}`)
+  const slot = slots[sprite.id]
+  if (slot?.stamp === stamp) return slot.url
+  if (wanted.get(sprite.id) !== stamp) {
+    wanted.set(sprite.id, stamp)
+    jobs.push(async () => {
+      const url = await renderSpriteThumb(animation.width, animation.height, drawing.stamps)
+      if (wanted.get(sprite.id) === stamp) slots[sprite.id] = { stamp, url }
+    })
+    void pump()
+  }
+  return slot?.url ?? ''
+}
+
+async function renderSpriteThumb(width: number, height: number, stamps: NonNullable<SceneNode['sheet']>): Promise<string> {
+  if (typeof document === 'undefined' || !(width > 0) || !(height > 0)) return ''
+  const fit = Math.min(LONG_SIDE / width, LONG_SIDE / height)
+  const scale = fit >= 1 ? Math.floor(fit) : fit
+  const view = document.createElement('canvas')
+  view.width = Math.max(1, Math.round(width * scale))
+  view.height = Math.max(1, Math.round(height * scale))
+  const ctx = view.getContext('2d')
+  if (!ctx) return ''
+  ctx.imageSmoothingEnabled = false
+  for (const stamp of stamps) {
+    if (!stamp.imagePath || stamp.crop.width <= 0 || stamp.crop.height <= 0) continue
+    const image = await loadImage(fileUrl(stamp.imagePath))
+    if (!image) continue
+    const { x, y, crop } = stamp
+    ctx.drawImage(image, crop.x, crop.y, crop.width, crop.height, x * scale, y * scale, stamp.width * scale, stamp.height * scale)
+  }
+  try {
+    return view.toDataURL('image/png')
+  } catch {
+    return ''
+  }
 }
 
 function schedule(canvas: CanvasAsset, assets: Asset[], stamp: string): void {

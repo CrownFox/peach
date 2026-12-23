@@ -13,6 +13,7 @@ const PATH_LABEL: Record<PathKind, string> = {
   composite: 'Composite',
   scene: 'Scene',
   tileset: 'Tileset',
+  sprite: 'Sprite',
   page: 'Page'
 }
 
@@ -21,6 +22,7 @@ const ASSIGN_KIND: Record<string, PathKind> = {
   pressedImage: 'image',
   disabledImage: 'image',
   tileset: 'tileset',
+  sprite: 'sprite',
   scene: 'scene',
   button: 'button',
   image: 'image',
@@ -44,6 +46,7 @@ export function pathCatalog(assets: readonly Asset[]): PathCatalog {
     composite: [],
     scene: [],
     tileset: [],
+    sprite: [],
     page: []
   }
   for (const asset of assets) {
@@ -121,9 +124,9 @@ function pathKind(beforeQuote: string): PathKind | null {
   if (/(?:^|[^\w])load\s*\(\s*$/.test(text)) return 'book'
   if (/(?:^|[^\w])saveSlot\s*\(\s*[^,()]*,\s*$/.test(text)) return 'image'
   if (/(?:^|[^\w])setTile\s*\(\s*$/.test(text) || /(?:^|[^\w])setTile\s*\(\s*[^,()]*,\s*[^,()]*,\s*$/.test(text)) return 'tileset'
-  const spawned = /\.(composite|image|button|panel|scene)\s*(?:\(\s*)?$/.exec(text)
+  const spawned = /\.(composite|image|button|panel|scene|sprite)\s*(?:\(\s*)?$/.exec(text)
   if (spawned?.[1] && isPathKind(spawned[1])) return spawned[1]
-  const assigned = /(?:^|[^\w])(defaultImage|pressedImage|disabledImage|tileset|scene|button|image|panel|book|page|sound)\s*=\s*$/.exec(text)
+  const assigned = /(?:^|[^\w])(defaultImage|pressedImage|disabledImage|tileset|sprite|scene|button|image|panel|book|page|sound)\s*=\s*$/.exec(text)
   return assigned?.[1] ? ASSIGN_KIND[assigned[1]] ?? null : null
 }
 
@@ -156,5 +159,5 @@ function openString(before: string): { quoteAt: number } | null {
 }
 
 function isPathKind(type: Asset['type'] | string): type is PathKind {
-  return type === 'menu' || type === 'button' || type === 'image' || type === 'audio' || type === 'panel' || type === 'collection' || type === 'book' || type === 'composite' || type === 'scene' || type === 'tileset'
+  return type === 'menu' || type === 'button' || type === 'image' || type === 'audio' || type === 'panel' || type === 'collection' || type === 'book' || type === 'composite' || type === 'scene' || type === 'tileset' || type === 'sprite'
 }

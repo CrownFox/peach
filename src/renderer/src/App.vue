@@ -15,6 +15,8 @@ import GameView from './components/GameView.vue'
 import InspectorPanel from './components/InspectorPanel.vue'
 import MenuEditor from './components/MenuEditor.vue'
 import ScriptEditor from './components/ScriptEditor.vue'
+import SpriteEditor from './components/SpriteEditor.vue'
+import SpriteImport from './components/SpriteImport.vue'
 import Modal from './components/Modal.vue'
 import ProjectTree from './components/ProjectTree.vue'
 import WelcomeScreen from './components/WelcomeScreen.vue'
@@ -60,6 +62,13 @@ const openBooks = computed(() =>
   project.workspace.openBookIds.flatMap((id) => {
     const asset = project.asset(id)
     return asset?.type === 'book' ? [asset] : []
+  })
+)
+
+const openSprites = computed(() =>
+  project.workspace.openSpriteIds.flatMap((id) => {
+    const asset = project.asset(id)
+    return asset?.type === 'sprite' ? [asset] : []
   })
 )
 
@@ -148,6 +157,7 @@ function stripTitle(tab: string): string | null {
   if (tab.startsWith('scene:')) return named(tab.slice('scene:'.length), 'scene')
   if (tab.startsWith('collection:')) return named(tab.slice('collection:'.length), 'collection')
   if (tab.startsWith('book:')) return named(tab.slice('book:'.length), 'book')
+  if (tab.startsWith('sprite:')) return named(tab.slice('sprite:'.length), 'sprite')
   if (tab.startsWith('script:')) return scriptTitle(tab.slice('script:'.length))
   return null
 }
@@ -160,6 +170,7 @@ function closeStrip(id: string): void {
   else if (target.kind === 'scene') project.closeScene(target.id)
   else if (target.kind === 'collection') project.closeCollection(target.id)
   else if (target.kind === 'book') project.closeBook(target.id)
+  else if (target.kind === 'sprite') project.closeSprite(target.id)
   else if (target.kind === 'script') project.closeScriptTab(target.key)
   else project.closePage(target.key)
 }
@@ -370,6 +381,13 @@ function scriptTitle(key: string): string {
             :key="`${project.projectDir}:${item.id}`"
             :book-id="item.id"
           />
+          <SpriteEditor
+            v-for="item in openSprites"
+            v-show="project.workspace.activeTab === `sprite:${item.id}`"
+            :key="`${project.projectDir}:${item.id}`"
+            :sprite-id="item.id"
+            :active="project.workspace.activeTab === `sprite:${item.id}`"
+          />
           <ScriptEditor
             v-if="project.workspace.openScriptTabs.length > 0"
             v-show="activeScript"
@@ -396,5 +414,6 @@ function scriptTitle(key: string): string {
       </label>
     </Modal>
     <AssetBrowser />
+    <SpriteImport />
   </div>
 </template>

@@ -53,7 +53,7 @@ describe('editor shortcuts', () => {
       openCompositeIds: [],
       openSceneIds: ['scene'],
       openCollectionIds: [],
-      openBookIds: [],
+      openBookIds: [], openSpriteIds: [],
       openScriptTabs: ['asset:script']
     })
     expect(tabs).toEqual(['game', 'editor', 'menu:menu', 'scene:scene', 'script:asset:script'])
@@ -69,7 +69,7 @@ describe('editor shortcuts', () => {
       openCompositeIds: [],
       openSceneIds: ['scene'],
       openCollectionIds: [],
-      openBookIds: [],
+      openBookIds: [], openSpriteIds: [],
       openScriptTabs: ['asset:script'],
       tabOrder: ['script:asset:script', 'menu:menu']
     })

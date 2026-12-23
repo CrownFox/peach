@@ -24,7 +24,9 @@ import {
 import { canvasColliders, containingPoint, overlapping, type WorldCollider } from './collisions'
 import { menuPoint, surveyPointer, type MouseTarget, type Point } from './pointer'
 import { componentCall, componentProperty, componentSharedKeys, componentSpan, readEnabled } from './runtime'
-import { compositeById, instanceEnabled, instanceId, instanceVisible, resolvePiece, scenePieceAllows, visitPieces } from './composites'
+import { compositeById, instanceEnabled, instanceId, instanceVisible, resolvePiece, scenePieceAllows, visitPieces, type Piece } from './composites'
+import { advancePlayback, spriteView, playbackSteps, type PlaybackStep, type SpritePlayback } from './spritePlay'
+import { restartSprite, type ComponentOverride } from './overrides'
 import { childCell, isFrame, isGrid, layoutFrame, moveCell, nextCell } from './frameLayout'
 import { canvasComponents, directPieces, findByHandle, findInList, handleTaken } from './zField'
 import { readComponentProperty, writeComponentProperty, type SceneOverrides, type ScriptValue } from './overrides'
@@ -35,9 +37,9 @@ import { KEYS } from './keys'
 import { type SavedOverride, type SavedPiece, type SavedScene, type SavedScriptEnv, type SavedUpvalue, type SavedValue, type SaveKind, slotNumber } from './saves'
 import { snapshotBook, clipDisplay, decodeBookPage, displayLength, doodadScripts, findPage, inputValue, mixinFaces, mixinScripts, pageFieldValue, playDisplay, type LoadedBook, type PageDisplay } from './books'
 import { componentProperties, scriptPropertyNumber, type ScriptPropertyType } from './scriptProperties'
-import { binPlace, buildSpawned, canvasList, fieldBin, isSpawnKind, type AddedMap, type SpawnKind, type SpawnRequest } from './spawned'
+import { binPlace, buildSpawned, canvasList, fieldBin, isSpawnKind, spawnKinds, type AddedMap, type SpawnKind, type SpawnRequest } from './spawned'
 import type { AudioEngine } from './audioEngine'
-import type { Asset, BookPage, CompositeAsset, ImageAsset, MenuAsset, MenuComponent, PageField, SceneAsset } from './types'
+import type { SpriteAnimation, Asset, BookPage, CompositeAsset, ImageAsset, MenuAsset, MenuComponent, PageField, SceneAsset } from './types'
 
 export type PlayFrame = {
   menuId: string
@@ -64,6 +66,22 @@ type HostHooks = {
   globalScripts: () => string[]
   audio: () => AudioEngine
 }
+
+type DueSprite = {
+  id: string
+  name: string
+  animation: SpriteAnimation
+  /** The sprite's playback when it was planned, to see whether another handler took it over. */
+  before: string
+  steps: PlaybackStep[]
+  next: SpritePlayback
+}
+
+const positionStamp = (state: ComponentOverride | undefined): string =>
+  JSON.stringify([state?.spriteRef, state?.animation, state?.frame, state?.frameTime, state?.reported])
+
+const playbackStamp = (state: ComponentOverride | undefined): string =>
+  JSON.stringify([positionStamp(state), state?.playing, state?.finished])
 
 type CompiledScene = {
   envRef: number
@@ -156,6 +174,7 @@ export class LuaHost {
   private readonly held = new Set<string>()
   private readonly updateFailed = new Set<PlayFrame>()
   private readonly compositeFailed = new Map<PlayFrame, Set<string>>()
+  private readonly spriteFailed = new Map<PlayFrame, Set<string>>()
   private readonly presented = new Map<PlayFrame, Set<string>>()
   private typing = false
   private displayScale = 1
@@ -197,6 +216,7 @@ export class LuaHost {
     this.dropKeys(frame)
     this.updateFailed.delete(frame)
     this.compositeFailed.delete(frame)
+    this.spriteFailed.delete(frame)
     this.presented.delete(frame)
     this.reveals.delete(frame)
     const compiled = this.compiled.get(frame)
@@ -230,7 +250,7 @@ export class LuaHost {
     const component = menu && target ? resolvePiece(menu, this.hooks.assets(), target.id, this.added.get(frame))?.component : null
     if (!menu || !target || !component) return
     if (!target.allowed) return
-    if (component.type !== 'button' && component.type !== 'image') return
+    if (component.type !== 'button' && component.type !== 'image' && component.type !== 'sprite') return
     this.prepare(frame, false)
     const compiled = this.compiled.get(frame)
     const env = compiled?.components.get(target.id)
@@ -464,19 +484,24 @@ export class LuaHost {
     lua.lua_settop(this.state, top)
   }
 
-  private callHook(envRef: number, name: string, label: string): void {
+  /** Runs a function defined on `envRef`, when there is one. False when it raised an error. */
+  private callHook(envRef: number, name: string, label: string, args: readonly (string | number)[] = []): boolean {
     const top = lua.lua_gettop(this.state)
     this.pushRef(envRef)
     lua.lua_pushstring(this.state, S(name))
     lua.lua_rawget(this.state, -2)
     if (!lua.lua_isfunction(this.state, -1)) {
       lua.lua_settop(this.state, top)
-      return
+      return true
     }
-    if (lua.lua_pcall(this.state, 0, 0, 0) !== lua.LUA_OK) {
-      this.hooks.log('error', `${label}: ${this.errorText()}`)
+    for (const value of args) {
+      if (typeof value === 'number') lua.lua_pushinteger(this.state, value)
+      else lua.lua_pushstring(this.state, S(value))
     }
+    const passed = lua.lua_pcall(this.state, args.length, 0, 0) === lua.LUA_OK
+    if (!passed) this.hooks.log('error', `${label}: ${this.errorText()}`)
     lua.lua_settop(this.state, top)
+    return passed
   }
 
   private openLibraries(): void {
@@ -642,6 +667,85 @@ export class LuaHost {
     this.runMenuUpdate(frame, dt)
     this.runSceneShows(frame)
     this.runSceneUpdates(frame, dt)
+  }
+
+  /** Moves the sprites on this menu and its shown scenes forward and runs their playback events. True when a picture changed. */
+  advanceSprites(frame: PlayFrame, elapsedMs: number): boolean {
+    const menu = this.menu(frame.menuId)
+    const elapsed = Math.min(Math.max(elapsedMs, 0), 500)
+    if (!menu || elapsed <= 0) return false
+    const assets = this.hooks.assets()
+    const added = this.added.get(frame)
+    const due: DueSprite[] = []
+    const step = ({ instanceId: id, component }: Piece): void => {
+      if (component.type !== 'sprite') return
+      const current = frame.overrides[id]
+      const view = spriteView(component, current, assets)
+      if (!view?.animation || !view.playing || view.finished || view.animation.frames.length === 0) return
+      const steps = playbackSteps(view.animation, view, elapsed)
+      if (!current?.reported) steps.unshift({ frame: view.frame, time: view.time, playing: true, finished: false, looped: false })
+      const next = advancePlayback(view.animation, view, elapsed)
+      due.push({ id, name: component.name, animation: view.animation, before: playbackStamp(current), steps, next })
+    }
+    visitPieces(menu, assets, step, added)
+    for (const sceneId of this.compiled.get(frame)?.scenes.keys() ?? []) {
+      if (!this.sceneShown(frame, sceneId)) continue
+      const scene = sceneById(assets, sceneId)
+      if (scene) visitPieces(scene, assets, step, added, `scene:${sceneId}`)
+    }
+    // Events run after every sprite is planned, because a handler can change, add, or remove sprites.
+    const compiled = this.compiled.get(frame)
+    const shown = this.modalFrame ?? this.menuFrame
+    const onScreen = (): boolean => this.compiled.get(frame) === compiled && (this.modalFrame ?? this.menuFrame) === shown
+    for (const sprite of due) {
+      if (!onScreen()) break
+      this.playSprite(frame, sprite, onScreen)
+    }
+    return due.some((sprite) => sprite.steps.length > 0)
+  }
+
+  /**
+   * Walks a sprite through the frames it reached, running its events at each one.
+   * A handler that changes what the sprite is doing, or leaves the menu, ends the walk there.
+   */
+  private playSprite(frame: PlayFrame, sprite: DueSprite, onScreen: () => boolean): void {
+    const { id, animation } = sprite
+    if (playbackStamp(frame.overrides[id]) !== sprite.before) return
+    const write = (state: SpritePlayback): ComponentOverride =>
+      (frame.overrides[id] = { ...frame.overrides[id], frame: state.frame, frameTime: state.time, playing: state.playing, finished: state.finished, reported: true })
+    const env = this.compiled.get(frame)?.components.get(id)
+    if (env !== undefined) {
+      for (const reached of sprite.steps) {
+        const written = write(reached)
+        const events: [string, (string | number)[]][] = []
+        if (reached.finished) {
+          events.push(['onFinish', [animation.name]])
+        } else {
+          if (reached.looped) events.push(['onLoop', [animation.name]])
+          events.push(['onFrame', [reached.frame + 1, animation.name]])
+          const named = animation.frames[reached.frame]?.event
+          if (named) events.push(['onFrameEvent', [named]])
+        }
+        for (const [hook, args] of events) {
+          this.fireSpriteHook(frame, env, id, sprite.name, hook, args)
+          if (!onScreen() || this.compiled.get(frame)?.components.get(id) !== env) return
+          // Holding the sprite still lets this frame report. A new position does not.
+          if (positionStamp(frame.overrides[id]) !== positionStamp(written)) return
+        }
+        if (playbackStamp(frame.overrides[id]) !== playbackStamp(written)) return
+      }
+    }
+    write(sprite.next)
+  }
+
+  /** A handler that fails is written once and stays off until the menu opens again. */
+  private fireSpriteHook(frame: PlayFrame, env: number, id: string, name: string, hook: string, args: (string | number)[]): void {
+    const key = `${id} ${hook}`
+    if (this.spriteFailed.get(frame)?.has(key)) return
+    this.setSelf(env, { kind: 'component', frame, componentId: id })
+    if (this.callHook(env, hook, `${name} ${hook}`, args)) return
+    const failed = this.spriteFailed.get(frame) ?? new Set<string>()
+    this.spriteFailed.set(frame, failed.add(key))
   }
 
   private runMenuUpdate(frame: PlayFrame, dt: number): void {
@@ -2984,7 +3088,7 @@ export class LuaHost {
       if (key === 'getMousePosition') return this.pushBound(L, (state) => this.canvasMouse(state))
       if (key === 'remove') return this.pushBound(L, (state) => this.removePiece(state))
       if (componentSharedKeys.has(key)) {
-        this.pushValue(L, readComponentProperty(piece.component, object.frame.overrides[object.instanceId], this.hooks.assets(), key))
+        this.pushProperty(L, key, readComponentProperty(piece.component, object.frame.overrides[object.instanceId], this.hooks.assets(), key))
         return 1
       }
       const env = this.compiled.get(object.frame)?.composites.get(object.instanceId)
@@ -3028,7 +3132,7 @@ export class LuaHost {
       if (key === 'setPosition') return this.pushBound(L, (state) => this.placeInGrid(state))
       if ((key === 'x' || key === 'y' || key === 'width' || key === 'height') && this.pushLaidOut(L, object.frame, object.instanceId, key)) return 1
       if (componentSharedKeys.has(key) || componentProperty(piece.component.type, key)) {
-        this.pushValue(L, readComponentProperty(piece.component, object.frame.overrides[object.instanceId], this.hooks.assets(), key))
+        this.pushProperty(L, key, readComponentProperty(piece.component, object.frame.overrides[object.instanceId], this.hooks.assets(), key))
         return 1
       }
       const env = this.compiled.get(object.frame)?.components.get(object.instanceId)
@@ -3039,7 +3143,7 @@ export class LuaHost {
     if (key === 'remove') return this.pushBound(L, (state) => this.removePiece(state))
     if (key === 'click') {
       const clicked = this.component(object)
-      if (clicked?.type !== 'button' && clicked?.type !== 'image') {
+      if (clicked?.type !== 'button' && clicked?.type !== 'image' && clicked?.type !== 'sprite') {
         lua.lua_pushnil(L)
         return 1
       }
@@ -3063,6 +3167,11 @@ export class LuaHost {
         this.pushPiece(object.frame, sharedSceneId(scene.id, child.id), child)
         return 1
       }
+    }
+    if (component.type === 'sprite' && (key === 'start' || key === 'stop' || key === 'resume')) {
+      lua.lua_pushinteger(L, lua.lua_tointeger(L, lua.lua_upvalueindex(1)))
+      lua.lua_pushcclosure(L, (state: unknown) => this.spriteCommand(state, key), 1)
+      return 1
     }
     if (component.type === 'collider' && key === 'collisionWith') return this.pushBound(L, (state) => this.collisionWith(state))
     if (component.type === 'tile' && key === 'setTile') {
@@ -3111,7 +3220,7 @@ export class LuaHost {
       const env = this.compiled.get(object.frame)?.components.get(object.componentId)
       if (env !== undefined && this.pushRawField(env, key)) return 1
     }
-    this.pushValue(L, readComponentProperty(component, object.frame.overrides[object.componentId], this.hooks.assets(), key, this.displayScale))
+    this.pushProperty(L, key, readComponentProperty(component, object.frame.overrides[object.componentId], this.hooks.assets(), key, this.displayScale))
     return 1
   }
 
@@ -3293,10 +3402,28 @@ export class LuaHost {
     return { kind: 'component', frame, componentId: target.id }
   }
 
+  private spriteCommand(L: unknown, action: 'start' | 'stop' | 'resume'): number {
+    const object = this.objects.get(lua.lua_tointeger(L, lua.lua_upvalueindex(1)))
+    if (!object || object.kind !== 'component' || this.component(object)?.type !== 'sprite') return this.fail(L, 'That sprite is no longer here.')
+    const current = { ...(object.frame.overrides[object.componentId] ?? {}) }
+    if (action === 'start') restartSprite(current)
+    else if (action === 'stop') current.playing = false
+    else if (!current.finished) current.playing = true
+    object.frame.overrides[object.componentId] = current
+    this.hooks.changed()
+    return 0
+  }
+
   private clickProxy(L: unknown): number {
     const object = this.objects.get(lua.lua_tointeger(L, lua.lua_upvalueindex(1)))
     if (object?.kind === 'component') this.activate(object.frame, object.componentId)
     return 0
+  }
+
+  /** A sprite frame number is a whole number in Lua, so it prints as 1. */
+  private pushProperty(L: unknown, key: string, value: ScriptValue): void {
+    if (key === 'frame' && typeof value === 'number') lua.lua_pushinteger(L, value)
+    else this.pushValue(L, value)
   }
 
   private pushValue(L: unknown, value: ScriptValue): void {
@@ -3780,7 +3907,7 @@ export class LuaHost {
   private pushConstructors(L: unknown): number {
     const id = lua.lua_tointeger(L, lua.lua_upvalueindex(1))
     lua.lua_newtable(L)
-    for (const kind of ['composite', 'image', 'button', 'panel', 'scene', 'label', 'text', 'collider'] as const) {
+    for (const kind of spawnKinds) {
       lua.lua_pushinteger(L, id)
       lua.lua_pushstring(L, S(kind))
       lua.lua_pushcclosure(L, (state: unknown) => this.spawnCall(state), 2)

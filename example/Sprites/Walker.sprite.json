@@ -1,0 +1,101 @@
+{
+  "formatVersion": 4,
+  "id": "6a654831-6231-4421-b8e7-05d0463d78bd",
+  "type": "sprite",
+  "name": "Walker",
+  "animations": [
+    {
+      "id": "54b4a66c-b2c5-4903-8444-1e974f413224",
+      "name": "idle",
+      "width": 16,
+      "height": 24,
+      "originX": 8,
+      "originY": 24,
+      "fps": 2,
+      "loop": true,
+      "frames": [
+        {
+          "id": "531d7510-5def-4b40-afef-2a34511db535",
+          "pictureId": "f802ec4f-0473-4315-9d68-431a4d3bcc0c",
+          "x": 0,
+          "y": 0,
+          "width": 16,
+          "height": 24,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "e8545481-dde4-4b1e-9171-8c0e549c30a9",
+          "pictureId": "f802ec4f-0473-4315-9d68-431a4d3bcc0c",
+          "x": 16,
+          "y": 0,
+          "width": 16,
+          "height": 24,
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ]
+    },
+    {
+      "id": "d3b098f5-9cd2-4837-a61a-109228756dfb",
+      "name": "walk",
+      "width": 16,
+      "height": 24,
+      "originX": 8,
+      "originY": 24,
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "id": "f3af9529-5edb-44de-abe7-4d3c9c0b98a7",
+          "pictureId": "f802ec4f-0473-4315-9d68-431a4d3bcc0c",
+          "x": 0,
+          "y": 24,
+          "width": 16,
+          "height": 24,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "4ce7cef5-187d-4176-8a6c-d6f769c85945",
+          "pictureId": "f802ec4f-0473-4315-9d68-431a4d3bcc0c",
+          "x": 16,
+          "y": 24,
+          "width": 16,
+          "height": 24,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "8a9e8066-6cb4-4ab6-9b5a-a1164266a194",
+          "pictureId": "f802ec4f-0473-4315-9d68-431a4d3bcc0c",
+          "x": 32,
+          "y": 24,
+          "width": 16,
+          "height": 24,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        {
+          "id": "c0a15ba2-1356-4428-a3d8-6d5602c1e797",
+          "pictureId": "f802ec4f-0473-4315-9d68-431a4d3bcc0c",
+          "x": 48,
+          "y": 24,
+          "width": 16,
+          "height": 24,
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      ]
+    }
+  ],
+  "defaultAnimationId": "54b4a66c-b2c5-4903-8444-1e974f413224",
+  "pictures": [
+    {
+      "id": "f802ec4f-0473-4315-9d68-431a4d3bcc0c",
+      "file": "Sprites/Walker.png",
+      "width": 64,
+      "height": 48
+    }
+  ]
+}

@@ -9,6 +9,7 @@ export const COMPONENT_MENU: ComponentMenuGroup[] = [
     category: 'Graphics',
     items: [
       { type: 'image', label: 'Image' },
+      { type: 'sprite', label: 'Sprite' },
       { type: 'panel', label: 'Panel' },
       { type: 'label', label: 'Label' },
       { type: 'meter', label: 'Meter' },

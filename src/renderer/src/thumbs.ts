@@ -1,6 +1,6 @@
 import type { Asset, AssetType } from '@shared/types'
 
-const THUMBNAIL_TYPES = new Set<AssetType>(['image', 'button', 'panel', 'tileset', 'menu', 'scene', 'composite'])
+const THUMBNAIL_TYPES = new Set<AssetType>(['image', 'button', 'panel', 'tileset', 'menu', 'scene', 'composite', 'sprite'])
 
 export function hasThumbnail(type: AssetType): boolean {
   return THUMBNAIL_TYPES.has(type)

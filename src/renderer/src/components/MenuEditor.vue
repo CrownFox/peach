@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { minimumCanvasSize, rectPercent } from '@shared/assets'
-import { centerContent, actualSize, fitContent } from '@shared/canvasView'
+import { minimumCanvasSize } from '@shared/assets'
+import { centerContent, actualSize, fitContent, gridPath, worldToClient } from '@shared/canvasView'
 import { storedFromVisual, visualRect } from '@shared/composites'
 import { alignMove, alignResize } from '@shared/align'
 import type { Rect } from '@shared/resize'
@@ -65,15 +65,6 @@ const stroke = ref<{ x: number; y: number }[] | null>(null)
 const showBelow = ref(true)
 const showAbove = ref(true)
 const alignGuides = ref<{ x: number | null; y: number | null }>({ x: null, y: null })
-const alignGuideStyle = computed(() => {
-  const canvas = menu.value
-  const guide = alignGuides.value
-  if (!canvas || canvas.width <= 0 || canvas.height <= 0) return { x: '', y: '' }
-  return {
-    x: guide.x === null ? '' : `${(guide.x / canvas.width) * 100}%`,
-    y: guide.y === null ? '' : `${(guide.y / canvas.height) * 100}%`
-  }
-})
 const editing = computed(() => {
   const key = session.tilemapEdit
   if (!key || !menu.value || !key.startsWith(`${props.menuId}/`)) return null
@@ -105,17 +96,6 @@ const metrics = computed(() => {
   const box = hitRect(component)
   const size = mapSize(box.width, box.height, cell.tileWidth, cell.tileHeight)
   return { ...box, cols: size.cols, rows: size.rows, cellW: box.width / size.cols, cellH: box.height / size.rows }
-})
-const cellGridStyle = computed(() => {
-  const grid = metrics.value
-  if (!grid) return {}
-  return {
-    left: `${grid.x}px`,
-    top: `${grid.y}px`,
-    width: `${grid.width}px`,
-    height: `${grid.height}px`,
-    backgroundSize: `${grid.cellW}px ${grid.cellH}px`
-  }
 })
 const ghosts = computed(() => {
   const grid = metrics.value
@@ -174,21 +154,51 @@ const nodes = computed(() => {
   return buildScene({ ...menu.value, components }, project.assets, { displayScale: zoom.value, showColliders: true })
 })
 const selected = computed(() => (menu.value ? findComponent(menu.value.components, session.selectedComponentId ?? '') : null))
+// The outlines, grids, handles, and guides are drawn above the zoomed canvas, so they are placed in stage pixels.
+const stretch = computed(() => ({
+  x: menu.value && menu.value.width > 0 ? frame.value.width / menu.value.width : 1,
+  y: menu.value && menu.value.height > 0 ? frame.value.height / menu.value.height : 1
+}))
+/** A rectangle in the menu's pixels, as it lies on the canvas preview. */
+function inFrame(rect: Rect): Rect {
+  const { x, y } = stretch.value
+  return { x: rect.x * x, y: rect.y * y, width: rect.width * x, height: rect.height * y }
+}
+const onStage = (rect: Rect): Rect => worldToClient(view.value, inFrame(rect))
+/** A box whose 1px border is centred on the edges of `rect`. */
+function outlineStyle(rect: Rect): Record<string, string> {
+  return { left: `${rect.x - 0.5}px`, top: `${rect.y - 0.5}px`, width: `${rect.width + 1}px`, height: `${rect.height + 1}px` }
+}
+const frameBox = computed(() => worldToClient(view.value, { x: 0, y: 0, ...frame.value }))
+const boundStyle = computed(() => outlineStyle(frameBox.value))
+const gripStyle = computed(() => ({ left: `${frameBox.value.x + frameBox.value.width}px`, top: `${frameBox.value.y + frameBox.value.height}px` }))
 const marqueeStyle = computed(() => {
   if (!selected.value || !menu.value) return {}
   const hit = sceneHits(nodes.value, menu.value.width, menu.value.height).find((item) => item.id === selected.value?.id)
-  const placed = hit ?? visualRect(selected.value, project.assets)
-  const percent = rectPercent(placed, menu.value.width, menu.value.height)
-  return { left: `${percent.x}%`, top: `${percent.y}%`, width: `${percent.width}%`, height: `${percent.height}%` }
+  // The box is the exact rectangle, so the handles centre on its corners. Its line is drawn around it.
+  const box = onStage(hit ?? visualRect(selected.value, project.assets))
+  return { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` }
 })
-const designGridStyle = computed(() => {
+const alignGuideStyle = computed(() => {
+  const { x, y } = alignGuides.value
+  const box = frameBox.value
+  return {
+    x: x === null ? null : { left: `${onStage({ x, y: 0, width: 0, height: 0 }).x}px`, top: `${box.y}px`, height: `${box.height}px` },
+    y: y === null ? null : { top: `${onStage({ x: 0, y, width: 0, height: 0 }).y}px`, left: `${box.x}px`, width: `${box.width}px` }
+  }
+})
+const designGrid = computed(() => {
   const size = menu.value?.snapToGrid ? menu.value.gridSize : 0
-  if (!size) return {}
-  return { backgroundSize: `${size}px ${size}px` }
+  return size ? gridPath(view.value, { x: 0, y: 0, ...frame.value }, size, size) : ''
+})
+const cellGrid = computed(() => {
+  const grid = editing.value ? metrics.value : null
+  return grid ? gridPath(view.value, inFrame(grid), grid.cellW * stretch.value.x, grid.cellH * stretch.value.y) : ''
 })
 const originStyle = computed(() => {
-  if (menu.value?.type !== 'composite' || menu.value.width <= 0 || menu.value.height <= 0) return {}
-  return { left: `${(menu.value.originX / menu.value.width) * 100}%`, top: `${(menu.value.originY / menu.value.height) * 100}%` }
+  if (menu.value?.type !== 'composite') return {}
+  const point = onStage({ x: menu.value.originX, y: menu.value.originY, width: 0, height: 0 })
+  return { left: `${point.x}px`, top: `${point.y}px` }
 })
 
 function hitRect(component: MenuComponent): { x: number; y: number; width: number; height: number } {
@@ -820,7 +830,7 @@ let tookPointer = false
 
 function onFrame(event: PointerEvent): boolean {
   const target = event.target instanceof Element ? event.target : null
-  return !!target?.closest('.menu-frame, .frame-grip')
+  return !!target?.closest('.menu-frame, .frame-grip, .handle')
 }
 
 function onStagePointerDown(event: PointerEvent): void {
@@ -950,20 +960,24 @@ watch(
         <div class="menu-frame-wrap" :style="{ width: `${frame.width}px`, height: `${frame.height}px` }">
           <div ref="frameEl" class="menu-frame" @pointerdown="onPointerDown" @pointermove="hoverCell = editing ? pointerCell($event) : null" @pointerleave="hoverCell = null">
             <SceneView :nodes="nodes" show-overflow />
-            <div v-if="menu?.snapToGrid" class="design-grid" :style="designGridStyle"></div>
-            <div v-if="editing && metrics" class="tilemap-cells" :style="cellGridStyle"></div>
-            <div v-if="menu?.type === 'composite'" class="origin-mark" :style="originStyle"></div>
-            <div class="canvas-bound" aria-hidden="true"></div>
             <div class="overlay" :class="{ 'is-painting': editing }">
               <div v-for="ghost in ghosts" :key="ghost.key" class="tile-ghost" :class="{ 'is-erase': ghost.erase }" :style="ghost.style"></div>
-              <div v-if="alignGuideStyle.x" class="align-guide align-guide-x" :style="{ left: alignGuideStyle.x }"></div>
-              <div v-if="alignGuideStyle.y" class="align-guide align-guide-y" :style="{ top: alignGuideStyle.y }"></div>
-              <div v-if="selected && selected.type !== 'zField'" class="marquee" :style="marqueeStyle">
-                <i v-for="handle in handles" v-show="!editing" :key="handle" class="handle" :class="`handle-${handle}`" :data-handle="handle"></i>
-              </div>
             </div>
           </div>
-          <button class="frame-grip" type="button" aria-label="Resize canvas preview" @pointerdown="resizeFrame"></button>
+        </div>
+      </div>
+      <div class="canvas-chrome">
+        <svg class="canvas-grid" aria-hidden="true">
+          <path v-if="designGrid" class="design" :d="designGrid" />
+          <path v-if="cellGrid" class="cells" :d="cellGrid" />
+        </svg>
+        <div class="canvas-bound" aria-hidden="true" :style="boundStyle"></div>
+        <div v-if="menu?.type === 'composite'" class="origin-mark" :style="originStyle"></div>
+        <button class="frame-grip" type="button" aria-label="Resize canvas preview" :style="gripStyle" @pointerdown="resizeFrame"></button>
+        <div v-if="alignGuideStyle.x" class="align-guide align-guide-x" :style="alignGuideStyle.x"></div>
+        <div v-if="alignGuideStyle.y" class="align-guide align-guide-y" :style="alignGuideStyle.y"></div>
+        <div v-if="selected && selected.type !== 'zField'" class="marquee" :style="marqueeStyle">
+          <i v-for="handle in handles" v-show="!editing" :key="handle" class="handle" :class="`handle-${handle}`" :data-handle="handle" @pointerdown="onPointerDown"></i>
         </div>
       </div>
     </div>

@@ -30,6 +30,20 @@ ${onLoadScript}function onInteract()
 end
 `
 
+const spriteScript = `${componentNote}-- Called when this sprite is clicked.
+-- self.sprite     a sprite path, such as "sprites/Hero"
+-- self.animation  the animation name. A different name starts it.
+-- self.frame      1 is the first frame
+-- self.playing    self.finished
+-- self.flipX      self.flipY
+-- self:start()    self:stop()    self:resume()
+-- Playback events: onFrame(frame, animation), onFrameEvent(event),
+-- onLoop(animation), onFinish(animation)
+${onLoadScript}function onInteract()
+
+end
+`
+
 function onChangeScript(comment: string): string {
   return `${componentNote}${comment}
 ${onLoadScript}function onChange()
@@ -41,6 +55,7 @@ end
 export function componentScriptTemplate(type: MenuComponent['type']): string {
   if (type === 'button') return buttonScript
   if (type === 'image') return imageScript
+  if (type === 'sprite') return spriteScript
   if (type === 'panel') return `${componentNote}-- self.panel   a panel path, such as "ui/Frame"\n${onLoadScript}`
   if (type === 'label') return `${componentNote}-- self.text    the label\n-- self.panel   a panel path, such as "ui/Frame"\n${onLoadScript}`
   if (type === 'meter') {
